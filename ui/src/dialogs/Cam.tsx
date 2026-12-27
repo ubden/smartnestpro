@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { call, failure } from "../api";
+import { call, failure, web } from "../api";
 import { camMeta } from "../cam";
 import { len, type Text, t, unitName } from "../i18n";
 import { actions, notify, useApp } from "../store";
@@ -62,11 +62,11 @@ export function CamPage() {
           {(document.documentElement.lang === "en" ? post.meta.notes.en : post.meta.notes.tr).map((n) => <p className="note" key={n}>{n}</p>)}
           {post.meta.properties.filter((p) => !p.for?.length || p.for.includes(m.process)).map((p) => <Property key={`${m.post}.${p.id}`} p={p} value={props[p.id] ?? p.default} onChange={(v) => save({ props: { ...c.props, [m.post]: { ...props, [p.id]: v } } })} />)}
           <Tried post={post} onChange={(v) => save({ verified: [...c.verified.filter((x) => x.mark !== post.mark), ...(v ? [v] : [])] })} />
-          <p className="links">
+          {!web && <p className="links">
             <button className="link" onClick={() => void call<{ key: string }>("cam.post.copy", { post: m.post }).then((x) => (save({ post: x.key }), notify({ message: t("postCopied", x.key.slice(6)), good: true })), (e) => notify(failure(e)))}>{t("postCopy")}</button>
             <button className="link" onClick={() => void call("cam.post.folder").catch((e) => notify(failure(e)))}>{t("postFolder")}</button>
             <button className="link" onClick={() => void load()}>{t("postReload")}</button>
-          </p>
+          </p>}
         </>
       )}
       {m.broken.map((b) => <p className="problem" key={b.key}><Icon name="warn" size={16} /><span>{b.key.replace("dosya:", "")}: {b.error}</span></p>)}

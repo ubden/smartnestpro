@@ -1,11 +1,10 @@
-/** Çekirdeğin kendisi. Dosya ve post okuma yalıtılmış ikinci kopyada, arama ayrı işçidedir. */
+/** Çekirdeğin kendisi. Dosya ve post okuma yalıtılmış ikinci kopyada, arama sayfanın açtığı ayrı işçidedir. */
 import * as core from "./pkg/snp.js";
 import * as aside from "./pkg/aside.js";
 import wasm from "./pkg/snp_bg.wasm?url";
 import { drop, read, write } from "./keep";
 
 const RECOVERY = "/veri/kurtarma.snest", SETTINGS = "/veri/ayarlar.db";
-const solvers = new Map<number, Worker>();
 const post = (m: unknown, move: Transferable[] = []) => (self as unknown as Worker).postMessage(m, move);
 
 let begun = false;
@@ -25,15 +24,8 @@ async function open() {
   if (recovery) core.put(RECOVERY, recovery);
   core.open(
     (mode: string, input: Uint8Array) => ask(module, mode, input),
-    (id: number, _mode: string, request: string) => {
-      const w = new Worker(new URL("./solver.ts", import.meta.url), { type: "module" });
-      solvers.set(id, w);
-      const end = () => (w.terminate(), solvers.delete(id), core.line(id, undefined));
-      w.onmessage = ({ data }: MessageEvent<string | null>) => (data === null ? end() : core.line(id, data));
-      w.onerror = end;
-      w.postMessage({ module, request });
-    },
-    (id: number) => (solvers.get(id)?.terminate(), void solvers.delete(id)),
+    (id: number, _mode: string, request: string) => post({ start: id, module, request }),
+    (id: number) => post({ stop: id }),
   );
   return !!recovery;
 }
@@ -58,8 +50,9 @@ function keep() {
   kept = now;
 }
 
-type Ask = { id: number; name?: string; args?: string; put?: string; bytes?: Uint8Array; take?: string };
+type Ask = { id: number; name?: string; args?: string; put?: string; bytes?: Uint8Array; take?: string } | { line: number; text: string | null };
 self.onmessage = async ({ data: d }: MessageEvent<Ask>) => {
+  if ("line" in d) return core.line(d.line, d.text ?? undefined);
   try {
     await ready;
     if (d.put) return core.put(d.put, d.bytes!), post({ id: d.id });

@@ -100,8 +100,12 @@ export function setLocale(s: Pick<Settings, "language" | "unit">) {
 
 export const getLanguage = () => language;
 
+const ONE = /(?<![\d.,])1 (label|remnant|warning|stage|sheet|program|row|revision|record|project|pc|pass(?=es)|part|piece|page|outline|order|object|line|file|cut|curve|cell|arc|hour)(?:e?s)\b(?: (are|were|have|do)\b)?/g;
+
 export function t(key: Text, ...args: (string | number)[]): string {
-  return args.reduce<string>((s, a, i) => s.replace(`{${i}}`, String(a)), (language === "en" ? en : tr)[key]);
+  const s = args.reduce<string>((s, a, i) => s.replace(`{${i}}`, String(a)), (language === "en" ? en : tr)[key]);
+  // İngilizcede "1 parts" olmaz; Türkçede ad zaten tekildir.
+  return language === "en" ? s.replace(ONE, (_, noun: string, verb?: string) => `1 ${noun}${verb ? { are: " is", were: " was", have: " has", do: " does" }[verb] : ""}`) : s;
 }
 
 export function warning(w: { code: string; detail: string }): string {

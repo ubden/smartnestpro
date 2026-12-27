@@ -74,7 +74,7 @@ function Empty() {
         <button onClick={() => actions.sample(own)}>{t("trySample")}</button>
       </div>
       <p>{(["shapes", "table", "fromLibrary", "samples"] as const).map((id) => <button className="link" key={id} onClick={command(id).run}>{t(id)}</button>)}</p>
-      {!!boot!.recent.length && (
+      {!web && !!boot!.recent.length && (
         <nav aria-label={t("recent")}>
           <h2>{t("recent")}</h2>
           {boot!.recent.slice(0, 5).map((r) => <button className="link" key={r.path} title={r.path} onClick={() => actions.openPath(r.path)}>{r.name || r.path}</button>)}
@@ -109,7 +109,7 @@ export function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  if (!s.boot || !s.view) return s.notice ? <p className="center">{s.notice.message}</p> : null;
+  if (!s.boot || !s.view) return s.notice ? <p className="center">{s.notice.message}</p> : web ? <p className="center">{navigator.language.startsWith("tr") ? "SmartNestPro yükleniyor…" : "Loading SmartNestPro…"}</p> : null;
   if (!s.boot.settings.ready) return <Wizard />;
   const job = s.page === "job", some = job && (s.view.files.length > 0 || s.view.released.length > 0);
   return (

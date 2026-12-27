@@ -1,11 +1,30 @@
 /** Tarayıcı demosu: çekirdek ayrı bir Web Worker'da çalışır, bu dosya onunla konuşur. */
 import type { Failure } from "../types";
 
+type Search = { start: number; module: WebAssembly.Module; request: string } | { stop: number };
 type Reply = { id: number; ok?: string; bad?: string; bytes?: Uint8Array };
 
 const brain = new Worker(new URL("./brain.ts", import.meta.url), { type: "module" });
 const waiting = new Map<number, { done: (r: Reply) => void; fail: (e: Failure) => void }>();
 let next = 1;
+
+/** Aramalar. Her biri ayrı işçidir ve buradan açılır; işçi içinden işçi açmayı her tarayıcı desteklemez. */
+const solvers = new Map<number, Worker>();
+function stop(id: number) {
+  solvers.get(id)?.terminate();
+  solvers.delete(id);
+}
+function search(id: number, module: WebAssembly.Module, request: string) {
+  const w = new Worker(new URL("./solver.ts", import.meta.url), { type: "module" });
+  solvers.set(id, w);
+  const line = (text: string | null) => {
+    if (text === null) stop(id);
+    brain.postMessage({ line: id, text });
+  };
+  w.onmessage = ({ data }: MessageEvent<string | null>) => line(data);
+  w.onerror = () => line(null);
+  w.postMessage({ module, request });
+}
 
 /** Çekirdek çöktüyse sayfa yenilenir; son iş kurtarma dosyasından geri gelir. */
 function broken(detail: string) {
@@ -14,7 +33,9 @@ function broken(detail: string) {
   waiting.forEach((w) => w.fail(e));
   waiting.clear();
 }
-brain.onmessage = ({ data }: MessageEvent<Reply | { broken: string }>) => {
+brain.onmessage = ({ data }: MessageEvent<Reply | Search | { broken: string }>) => {
+  if ("start" in data) return search(data.start, data.module, data.request);
+  if ("stop" in data) return stop(data.stop);
   if ("broken" in data) return broken(data.broken);
   const w = waiting.get(data.id);
   waiting.delete(data.id);

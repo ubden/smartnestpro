@@ -34,12 +34,12 @@ Your files are never sent anywhere. No account, no subscription, no ads. English
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/gorsel/kesim-yolu.png" alt="Toolpath and simulation"><br><b>Toolpath.</b> Play the order, pierces and rapid moves on the sheet.</td>
-    <td width="50%"><img src="docs/gorsel/olcu-onayi.png" alt="Size check"><br><b>Size check.</b> A wrong unit is caught before it wastes material.</td>
+    <td width="50%"><img src="docs/gorsel/kesim-yolu-en.png" alt="Toolpath and simulation"><br><b>Toolpath.</b> Play the order, pierces and rapid moves on the sheet.</td>
+    <td width="50%"><img src="docs/gorsel/olcu-onayi-en.png" alt="Size check"><br><b>Size check.</b> A wrong unit is caught before it wastes material.</td>
   </tr>
   <tr>
-    <td><img src="docs/gorsel/teknik-resim.png" alt="Technical drawing with title block"><br><b>Technical drawing.</b> Dimensions, hole table and your title block are filled in.</td>
-    <td><img src="docs/gorsel/maliyet.png" alt="Costs and quote"><br><b>Costs.</b> Every amount shows how it was calculated and becomes a quote with one click.</td>
+    <td><img src="docs/gorsel/teknik-resim-en.png" alt="Technical drawing with title block"><br><b>Technical drawing.</b> Dimensions, hole table and your title block are filled in.</td>
+    <td><img src="docs/gorsel/maliyet-en.png" alt="Costs and quote"><br><b>Costs.</b> Every amount shows how it was calculated and becomes a quote with one click.</td>
   </tr>
 </table>
 

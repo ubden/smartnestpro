@@ -84,7 +84,7 @@ jobs:
       - run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
       - run: npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run web:core
       - name: Yerel geliştirme için C kitaplıkları
-        run: mkdir -p dist/wasm-c && find target/wasm32-unknown-unknown/release/build \( -name libwsqlite3.a -o -name libquickjs.a \) -exec cp {} dist/wasm-c/ \;
+        run: mkdir -p dist/wasm-c && cp -r ui/src/web/pkg dist/wasm-c/ && find target/wasm32-unknown-unknown/release/build \( -name libwsqlite3.a -o -name libquickjs.a \) -exec cp {} dist/wasm-c/ \;
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: wasm-c, path: dist/wasm-c/ }
       - run: npm --prefix ui run web
