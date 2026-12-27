@@ -18,6 +18,10 @@ runs:
       shell: bash
       run: rustup toolchain install && rustc -vV
     - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+    - name: Motorun sürümü (Windows dosyası uygulamanın sürümünü taşır)
+      id: surum
+      shell: bash
+      run: if [ "$RUNNER_OS" = Windows ]; then echo "v=-$(node -p "require('./ui/package.json').version")" >> "$GITHUB_OUTPUT"; fi
     - name: Motorlar (saklanan)
       id: motor
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -27,7 +31,7 @@ runs:
           vendor/dunnock/macos
           vendor/packingsolver/*-x64
           vendor/packingsolver/macos
-        key: motor-${{ runner.os }}-${{ hashFiles('tools/paket/motor.mjs', 'vendor/packingsolver/kaynak/**') }}
+        key: motor-${{ runner.os }}${{ steps.surum.outputs.v }}-${{ hashFiles('tools/paket/motor.mjs', 'vendor/packingsolver/kaynak/**') }}
     - name: Motorlar
       if: steps.motor.outputs.cache-hit != 'true'
       shell: bash

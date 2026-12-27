@@ -4199,7 +4199,7 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 
 [[package]]
 name = "smartnestpro"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "rustls",
  "serde",
@@ -4215,7 +4215,7 @@ dependencies = [
 
 [[package]]
 name = "snp-app"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -4232,7 +4232,7 @@ dependencies = [
 
 [[package]]
 name = "snp-cam"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "rquickjs",
@@ -4246,16 +4246,17 @@ dependencies = [
 
 [[package]]
 name = "snp-cli"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "serde_json",
  "snp-app",
+ "tauri-winres",
 ]
 
 [[package]]
 name = "snp-dunnock"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "libloading 0.8.9",
@@ -4263,7 +4264,7 @@ dependencies = [
 
 [[package]]
 name = "snp-engine"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "nestbolt-core",
@@ -4276,7 +4277,7 @@ dependencies = [
 
 [[package]]
 name = "snp-export"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "acadrust",
  "anyhow",
@@ -4294,7 +4295,7 @@ dependencies = [
 
 [[package]]
 name = "snp-geom"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "clipper2-rust",
@@ -4305,14 +4306,14 @@ dependencies = [
 
 [[package]]
 name = "snp-host"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "web-time",
 ]
 
 [[package]]
 name = "snp-import"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "acadrust",
  "anyhow",
@@ -4330,7 +4331,7 @@ dependencies = [
 
 [[package]]
 name = "snp-web"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "getrandom 0.4.4",
  "js-sys",

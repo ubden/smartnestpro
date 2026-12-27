@@ -1,0 +1,28 @@
+#pragma code_page(65001)
+#include <winver.h>
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION @SNP_VERSION_COMMAS@
+PRODUCTVERSION @SNP_VERSION_COMMAS@
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Ubden"
+      VALUE "ProductName", "SmartNestPro"
+      VALUE "ProductVersion", "@SNP_VERSION@"
+      VALUE "FileVersion", "@SNP_VERSION@"
+      VALUE "FileDescription", "SmartNestPro panel saw solver, based on PackingSolver"
+      VALUE "LegalCopyright", "© 2026 Ubden®; PackingSolver © 2020 Florian Fontan (MIT)"
+      VALUE "InternalName", "snp-saw"
+      VALUE "OriginalFilename", "snp-saw.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END

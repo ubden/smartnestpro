@@ -18,3 +18,6 @@ workspace = true
 anyhow.workspace = true
 serde_json.workspace = true
 snp-app.workspace = true
+
+[target.'cfg(windows)'.build-dependencies]
+tauri-winres = "0.3.7"

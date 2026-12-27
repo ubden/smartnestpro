@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../.."), out = join(root, "dist/deneme"), packages = join(root, "dist/paket");
+const version = JSON.parse(readFileSync(join(root, "ui/package.json"), "utf8")).version;
 const what = process.argv[2], exe = what === "windows" ? ".exe" : "", lib = { windows: "dll", macos: "dylib", linux: "so" }[what];
 if (!process.env.CI) throw new Error("bu betik program kurar; yalnız derleme makinesinde çalışır");
 mkdirSync(out, { recursive: true });
@@ -57,13 +58,23 @@ async function twice(cmd, args, data, name, shot) {
   await open(cmd, [...args, join(root, "tools/paket/ornek.snest")], data, `${name}-proje`, shot);
 }
 
+/** Dosya özelliklerindeki ürün adı ve sürüm; imza için hepsinde aynı olmalı. */
+function labelled(path) {
+  const said = execFileSync("powershell", ["-NoProfile", "-Command", `$v=(Get-Item -LiteralPath '${path}').VersionInfo; "$($v.ProductName) $($v.ProductVersion)"`], { encoding: "utf8" }).trim();
+  if (said !== `SmartNestPro ${version}`) throw new Error(`${path}: ürün bilgisi "${said}"`);
+}
+
 if (what === "windows") {
-  const at = join(process.env.LOCALAPPDATA, "SmartNestPro");
-  run(file("x64-setup.exe"), ["/S"]);
+  const at = join(process.env.LOCALAPPDATA, "SmartNestPro"), setup = file(`${version}_x64-setup.exe`);
+  run(setup, ["/S"]);
+  for (const f of [setup, join(at, "smartnestpro.exe"), join(at, "snp-saw.exe"), join(root, "target/release/snp.exe")]) labelled(f);
   engines(at);
   await twice(join(at, "smartnestpro.exe"), [], join(process.env.LOCALAPPDATA, "org.smartnestpro.app"), "windows", (shot) =>
     run("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${shot}')`]));
-  run(join(at, "uninstall.exe"), ["/S"]);
+  // winget'in kullandığı komut: kayıt defterinden okunur, pencere açmadan bitmeli.
+  const said = execFileSync("reg", ["query", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SmartNestPro", "/v", "QuietUninstallString"], { encoding: "utf8" });
+  const [, program, args] = /REG_SZ\s+"([^"]+)" (.+?)\s*$/.exec(said);
+  run(program, args.split(" "));
   await sleep(8000);
   if (existsSync(join(at, "smartnestpro.exe"))) throw new Error("kaldırma eksik kaldı");
 } else if (what === "macos") {
@@ -90,5 +101,5 @@ if (what === "windows") {
   await open(session, ["--", file(".AppImage"), join(root, "tools/paket/ornek.snest")], data, "linux-appimage", shot);
   screen.kill();
 }
-writeFileSync(join(out, "tamam.txt"), `${what} ${JSON.parse(readFileSync(join(root, "ui/package.json"), "utf8")).version}\n`);
+writeFileSync(join(out, "tamam.txt"), `${what} ${version}\n`);
 process.exit(0);

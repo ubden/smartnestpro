@@ -23,7 +23,7 @@ Adres: https://ubden.github.io/smartnestpro/. Pages kaynağı "GitHub Actions" o
 
 ## 5. winget
 
-Yayın iş akışının `winget` dosyasında hazır bildirimler vardır. Yayım tamamlandıktan sonra en yeni winget ile Windows'ta dene, sonra gönder. Paketler imzasızken `winget install --manifest` SmartScreen onayı sorar.
+Yayın iş akışının `winget` dosyasında hazır bildirimler vardır. Yayım tamamlandıktan sonra en yeni winget ile Windows'ta dene, sonra gönder. Paketler imzasızken `winget install --manifest` SmartScreen onayı sorar. `winget uninstall`, kurulumun yazdığı `QuietUninstallString` sayesinde pencere açmaz (1.0.1 ve sonrası).
 
 ```
 winget validate --manifest manifests\u\Ubden\SmartNestPro\1.0.0

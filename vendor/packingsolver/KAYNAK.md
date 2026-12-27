@@ -6,7 +6,8 @@
   SHA-256 `e5ba53ea60d2c44693d842631f190657e80bbca9e10a80ce1fbe4b43842fff07`
 - Uygulama onu ayrı bir süreç olarak çalıştırır; ağ kullanmaz, dosya yazmaz. Dosya yoksa kendi giyotin aramamız tek başına çalışır.
 - Yayımlanan paketlerdeki dosya her sistemde kaynaktan yeniden derlenir: `node tools/paket/motor.mjs packingsolver`.
-  Depodaki Windows dosyası geliştirme içindir.
+  Depodaki Windows dosyası geliştirme içindir ve sürüm bilgisi taşımaz; yayımlananda `kaynak/surum.rc.in` ile
+  ürün adı ve uygulamanın sürümü yazar.
 
 ## İçine giren kitaplıklar
 

@@ -1,5 +1,19 @@
 # Değişiklikler / Changelog
 
+## 1.0.1
+
+Windows paketinde iki küçük düzeltme; yerleşim ve çıktılar aynı. / Two small fixes in the Windows package; nesting and output are unchanged.
+
+**Türkçe**
+
+- `winget uninstall` programı pencere açmadan, sessizce kaldırır. Projelerin ve ayarların yerinde kalır.
+- `snp.exe` ve `snp-saw.exe` dosyalarının özelliklerinde ürün adı ve sürüm yazar.
+
+**English**
+
+- `winget uninstall` removes the program silently, without opening a window. Your projects and settings stay.
+- The file properties of `snp.exe` and `snp-saw.exe` show the product name and version.
+
 ## 1.0.0
 
 İlk kararlı sürüm. Bu depodaki eski web uygulamasının (SmartNest Pro 2.0) yerini bütünüyle yeni bir program aldı. / First stable release. A completely new program replaces the earlier web app in this repository.
