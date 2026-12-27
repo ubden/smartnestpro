@@ -13,7 +13,7 @@
   <a href="https://www.ubden.com"><img src="https://img.shields.io/badge/Powered%20by-Ubden%C2%AE-1c2429" alt="Powered by Ubden®"></a>
 </p>
 
-<p align="center"><a href="#installation">Installation</a> · <a href="docs/GUIDE.md">User guide</a> · <a href="https://www.ubden.com/services/software-development/products/smartnestpro">Product page</a> · <a href="README.md">Türkçe</a></p>
+<p align="center"><a href="https://ubden.github.io/smartnestpro/"><b>Try it in your browser</b></a> · <a href="#installation">Installation</a> · <a href="docs/GUIDE.md">User guide</a> · <a href="https://www.ubden.com/services/software-development/products/smartnestpro">Product page</a> · <a href="README.md">Türkçe</a></p>
 
 ---
 
@@ -45,7 +45,7 @@ Your files are never sent anywhere. No account, no subscription, no ads. English
 
 ## Installation
 
-Packages are on the [latest release page](https://github.com/ubden/smartnestpro/releases/latest).
+You can [try it in your browser](https://ubden.github.io/smartnestpro/) before installing; your files never leave the page. Packages are on the [latest release page](https://github.com/ubden/smartnestpro/releases/latest).
 
 | System | File | How |
 |---|---|---|

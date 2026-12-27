@@ -19,7 +19,7 @@ git push origin v1.0.0
 
 ## 4. Demo sayfası
 
-Depo ayarlarında Pages kaynağını bir kez "GitHub Actions" yap, sonra "Demo sayfası" iş akışını elle başlat.
+Adres: https://ubden.github.io/smartnestpro/. Pages kaynağı "GitHub Actions" olarak ayarlıdır. Demoyu yenilemek için "Demo sayfası" iş akışını elle başlat; yeni sürüm yayımlamak demoyu kendiliğinden değiştirmez.
 
 ## 5. winget
 

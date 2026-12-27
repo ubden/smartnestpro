@@ -13,7 +13,7 @@
   <a href="https://www.ubden.com"><img src="https://img.shields.io/badge/Powered%20by-Ubden%C2%AE-1c2429" alt="Powered by Ubden®"></a>
 </p>
 
-<p align="center"><a href="#kurulum">Kurulum</a> · <a href="docs/KILAVUZ.md">Kılavuz</a> · <a href="https://www.ubden.com/services/software-development/products/smartnestpro">Ürün sayfası</a> · <a href="README.en.md">English</a></p>
+<p align="center"><a href="https://ubden.github.io/smartnestpro/"><b>Tarayıcıda dene</b></a> · <a href="#kurulum">Kurulum</a> · <a href="docs/KILAVUZ.md">Kılavuz</a> · <a href="https://www.ubden.com/services/software-development/products/smartnestpro">Ürün sayfası</a> · <a href="README.en.md">English</a></p>
 
 ---
 
@@ -45,7 +45,7 @@ Dosyaların hiçbir yere gönderilmez. Hesap, abonelik ve reklam yoktur. Türkç
 
 ## Kurulum
 
-Paketler [son sürüm sayfasında](https://github.com/ubden/smartnestpro/releases/latest).
+Kurmadan önce [tarayıcıda deneyebilirsin](https://ubden.github.io/smartnestpro/); dosyaların sayfadan çıkmaz. Paketler [son sürüm sayfasında](https://github.com/ubden/smartnestpro/releases/latest).
 
 | Sistem | Dosya | Nasıl |
 |---|---|---|
