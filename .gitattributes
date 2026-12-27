@@ -3,6 +3,7 @@
 *.dxf -text
 *.dwg binary
 *.pdf binary
+*.snest binary
 *.png binary
 *.dll binary
 *.exe binary

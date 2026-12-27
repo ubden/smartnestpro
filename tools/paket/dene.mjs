@@ -6,6 +6,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { DatabaseSync } from "node:sqlite";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../.."), out = join(root, "dist/deneme"), packages = join(root, "dist/paket");
 const what = process.argv[2], exe = what === "windows" ? ".exe" : "", lib = { windows: "dll", macos: "dylib", linux: "so" }[what];
@@ -31,26 +32,37 @@ function engines(resources) {
   if (placed_parts !== requested_parts || engines.length !== 3) throw new Error(`eksik: ${engines}`);
 }
 
-/** Uygulama 25 saniye açık kalmalı ve veri klasörünü kurmalı. */
-async function open(cmd, args, data, shot) {
-  const app = spawn(cmd, args, { stdio: "inherit" });
+/** Uygulama 20 saniye açık kalmalı, veri klasörünü kurmalı ve ekranda bir şey göstermeli. */
+async function open(cmd, args, data, name, shot) {
+  const app = spawn(cmd, args, { stdio: "inherit" }), image = join(out, `${name}.png`);
   let ended = null;
   app.on("exit", (code) => (ended = code));
-  await sleep(25_000);
-  shot();
+  await sleep(20_000);
+  shot(image);
   if (ended !== null) throw new Error(`uygulama kapandı: ${ended}`);
   if (!existsSync(join(data, "ayarlar.db"))) throw new Error(`veri klasörü kurulmadı: ${data}`);
-  return app;
+  // Boş ekranın PNG'si birkaç yüz bayttır.
+  if (statSync(image).size < 10_000) throw new Error(`ekran boş: ${image}`);
+  app.kill();
+  if (what === "linux") try { run("pkill", ["-x", "smartnestpro"]); } catch {}
+  await sleep(3000);
+}
+/** İlk açılış sihirbazı, sonra yerleşimli bir proje: çizim ekranı (WebGL) da sınanır. */
+async function twice(cmd, args, data, name, shot) {
+  await open(cmd, args, data, name, shot);
+  const db = new DatabaseSync(join(data, "ayarlar.db"));
+  const old = db.prepare("SELECT json FROM setting WHERE key = 'settings'").get();
+  db.prepare("INSERT OR REPLACE INTO setting VALUES ('settings', ?)").run(JSON.stringify({ ...JSON.parse(old?.json ?? "{}"), ready: true, language: "en" }));
+  db.close();
+  await open(cmd, [...args, join(root, "tools/paket/ornek.snest")], data, `${name}-proje`, shot);
 }
 
 if (what === "windows") {
-  const at = join(process.env.LOCALAPPDATA, "SmartNestPro"), shot = join(out, "windows.png");
+  const at = join(process.env.LOCALAPPDATA, "SmartNestPro");
   run(file("x64-setup.exe"), ["/S"]);
   engines(at);
-  const app = await open(join(at, "smartnestpro.exe"), [], join(process.env.LOCALAPPDATA, "org.smartnestpro.app"), () =>
+  await twice(join(at, "smartnestpro.exe"), [], join(process.env.LOCALAPPDATA, "org.smartnestpro.app"), "windows", (shot) =>
     run("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${shot}')`]));
-  app.kill();
-  await sleep(3000);
   run(join(at, "uninstall.exe"), ["/S"]);
   await sleep(8000);
   if (existsSync(join(at, "smartnestpro.exe"))) throw new Error("kaldırma eksik kaldı");
@@ -60,8 +72,7 @@ if (what === "windows") {
   run("codesign", ["--verify", "--deep", "--strict", "--verbose=2", "/Applications/SmartNestPro.app"]);
   run("lipo", ["-info", "/Applications/SmartNestPro.app/Contents/MacOS/smartnestpro"]);
   engines("/Applications/SmartNestPro.app/Contents/Resources");
-  const app = await open("/Applications/SmartNestPro.app/Contents/MacOS/smartnestpro", [], join(homedir(), "Library/Application Support/org.smartnestpro.app"), () => run("screencapture", ["-x", join(out, "macos.png")]));
-  app.kill();
+  await twice("/Applications/SmartNestPro.app/Contents/MacOS/smartnestpro", [], join(homedir(), "Library/Application Support/org.smartnestpro.app"), "macos", (shot) => run("screencapture", ["-x", shot]));
 } else {
   const display = { ...process.env, DISPLAY: ":77", WEBKIT_DISABLE_DMABUF_RENDERER: "1" }, data = join(homedir(), ".local/share/org.smartnestpro.app");
   const screen = spawn("Xvfb", [":77", "-screen", "0", "1400x900x24"], { stdio: "ignore" });
@@ -71,13 +82,12 @@ if (what === "windows") {
   // Önizleme PDF gösterir: sistemin WebKitGTK kopyasında görüntüleyici olmalı.
   run("bash", ["-c", "lib=$(ldconfig -p | grep -o '/.*libwebkit2gtk-4.1.so.0' | head -1); echo \"$lib pdfjs: $(strings -a $lib | grep -c pdfjs)\""]);
   engines("/usr/lib/SmartNestPro");
-  const app = await open("/usr/bin/smartnestpro", [], data, () => run("import", ["-window", "root", join(out, "linux-deb.png")]));
-  app.kill();
-  await sleep(2000);
+  // Makinenin kendi oturum veri yolunda masaüstü hizmetleri açılamaz ve GTK 25 saniye bekler.
+  const session = "dbus-run-session", shot = (image) => run("import", ["-window", "root", image]);
+  await twice(session, ["--", "/usr/bin/smartnestpro"], data, "linux-deb", shot);
   run("chmod", ["+x", file(".AppImage")]);
   Object.assign(process.env, { APPIMAGE_EXTRACT_AND_RUN: "1" });
-  const second = await open(file(".AppImage"), [], data, () => run("import", ["-window", "root", join(out, "linux-appimage.png")]));
-  second.kill();
+  await open(session, ["--", file(".AppImage"), join(root, "tools/paket/ornek.snest")], data, "linux-appimage", shot);
   screen.kill();
 }
 writeFileSync(join(out, "tamam.txt"), `${what} ${JSON.parse(readFileSync(join(root, "ui/package.json"), "utf8")).version}\n`);

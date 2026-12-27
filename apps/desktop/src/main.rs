@@ -82,7 +82,14 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     match App::new(config) {
         Ok(core) => {
             app.manage(core);
-            tauri::WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?.build()?;
+            let window = tauri::WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?.build()?;
+            // Pencere küçük ekrana (1366 × 768 gibi) sığmaz; orada tüm ekranı kaplar.
+            if let Ok(Some(m)) = window.current_monitor() {
+                let screen = m.size().to_logical::<f64>(m.scale_factor());
+                if screen.width < 1400.0 || screen.height < 920.0 {
+                    window.maximize().ok();
+                }
+            }
         }
         // Pencere açılamıyorsa bile neden gösterilir.
         Err(e) => {

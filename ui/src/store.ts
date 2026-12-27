@@ -306,8 +306,10 @@ export async function start() {
   setLocale(boot.settings);
   applyTheme(boot.settings.theme);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => state.boot && applyTheme(state.boot.settings.theme));
-  set({ boot, sectors: await call<Sector[]>("sector.list"), dialog: boot.recovery ? "recover" : null });
+  set({ boot, sectors: await call<Sector[]>("sector.list"), dialog: boot.recovery && !web ? "recover" : null });
   show(await call<View>("project.get"));
+  // Demoda sayfayı yenilemek olağandır; iş sorulmadan geri açılır.
+  if (web && boot.recovery) await actions.recover();
   if (state.view?.result || state.view?.released.length) set({ tab: "layout" });
   if (state.view?.running) void poll();
   if (!desktop) return;
