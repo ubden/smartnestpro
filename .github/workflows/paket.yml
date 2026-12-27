@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
-    branches: ["hazirlik/**"]
+    branches: ["hazirlik/**", "web/**"]
 permissions:
   contents: read
 concurrency:
@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   windows:
+    if: "!startsWith(github.ref, 'refs/heads/web/')"
     runs-on: windows-2022
     timeout-minutes: 90
     defaults: { run: { shell: bash } }
@@ -32,6 +33,7 @@ jobs:
         if: always()
         with: { name: deneme-windows, path: dist/deneme/ }
   macos:
+    if: "!startsWith(github.ref, 'refs/heads/web/')"
     runs-on: macos-15
     timeout-minutes: 90
     steps:
@@ -52,6 +54,7 @@ jobs:
         if: always()
         with: { name: deneme-macos, path: dist/deneme/ }
   linux:
+    if: "!startsWith(github.ref, 'refs/heads/web/')"
     # En eski desteklenen glibc: paket Ubuntu 22.04, Debian 12 ve sonrasında çalışır.
     runs-on: ubuntu-22.04
     timeout-minutes: 90
@@ -79,13 +82,14 @@ jobs:
       - run: rustup toolchain install && sudo apt-get install -y -qq clang llvm
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
-      - run: npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run web:core && npm --prefix ui run web
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: web, path: ui/dist-web/, if-no-files-found: error }
+      - run: npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run web:core
       - name: Yerel geliştirme için C kitaplıkları
         run: mkdir -p dist/wasm-c && find target/wasm32-unknown-unknown/release/build \( -name libwsqlite3.a -o -name libquickjs.a \) -exec cp {} dist/wasm-c/ \;
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: wasm-c, path: dist/wasm-c/ }
+      - run: npm --prefix ui run web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: web, path: ui/dist-web/, if-no-files-found: error }
   yayin:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [windows, macos, linux, web]

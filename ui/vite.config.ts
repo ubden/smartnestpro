@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     clearScreen: false,
     base: web ? "./" : "/",
-    resolve: { alias: { "#page": web ? "/src/web/host.ts" : "/src/web/none.ts" } },
+    resolve: { alias: { "#page": web ? "/src/web/host.ts" : "/src/web/none.ts", env: "/src/web/env.ts" } },
     server: { host: "127.0.0.1", port: web ? 5181 : 5180, strictPort: true, fs: { allow: [".."] }, proxy: web ? undefined : { "/call": "http://127.0.0.1:5178" } },
     preview: { host: "127.0.0.1", port: 5182, strictPort: true },
     worker: { format: "es" },

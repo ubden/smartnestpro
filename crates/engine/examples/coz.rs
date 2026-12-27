@@ -1,5 +1,5 @@
 //! Bir işi iki motorla çözer: `cargo run --release -p snp-engine --example coz -- <is.json> <saniye> [tohum]`
-use std::{path::Path, time::Duration};
+use std::time::Duration;
 
 use snp_engine::{
     Job, SolveOptions,

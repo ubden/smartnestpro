@@ -1,5 +1,4 @@
 //! Giyotin aramalarını yan yana dener: `testere <saniye> [tohum…]`.
-use std::path::PathBuf;
 
 use snp_engine::{
     Job, Margins, Mode, Part, Polygon, Rotations, Saw, SolveOptions, Stock, Terms, Units,

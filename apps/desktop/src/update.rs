@@ -63,9 +63,10 @@ fn newer(there: &str, here: &str) -> bool {
     number(there).zip(number(here)).is_some_and(|(a, b)| a > b)
 }
 
-/// Yalnız Windows kurulumu kendiliğinden güncellenir; diğerlerinde indirme sayfası açılır.
+/// Yalnız kurulmuş Windows uygulaması kendini günceller; kurulumsuz kopyada ve diğer sistemlerde indirme sayfası açılır.
 fn wanted(version: &str) -> Option<String> {
-    cfg!(all(windows, target_arch = "x86_64")).then(|| format!("SmartNestPro_{version}_x64-setup.exe"))
+    let installed = std::env::current_exe().is_ok_and(|e| e.with_file_name("uninstall.exe").is_file());
+    (cfg!(all(windows, target_arch = "x86_64")) && installed).then(|| format!("SmartNestPro_{version}_x64-setup.exe"))
 }
 
 fn read(body: &str, here: &str, wanted: Option<&str>) -> Option<Release> {
