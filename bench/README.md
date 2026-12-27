@@ -4,6 +4,8 @@ Rakamlar yalnız açık kaynak programlarla karşılaştırılır. Ticari progra
 
 ## Deepnest ile
 
+Sonuç: [sonuc-deepnest.md](sonuc-deepnest.md).
+
 Soru: *Deepnest'in 10 dakikada bulduğu yerleşim kadar iyisine SmartNestPro kaç saniyede ulaşıyor?*
 
 | | |

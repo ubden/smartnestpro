@@ -12,6 +12,7 @@
 - GitHub üzerinden güncelleme: izin verirsen yeni sürümü haber verir, Windows'ta indirip özetini doğrular ve kurar.
 - Hakkında sayfası, kullanım koşulları ve lisanslar uygulamanın içinde.
 - `snp` komut satırı aracı paketlerle birlikte gelir; seçenekleri Türkçe ve İngilizce yazılabilir.
+- Deepnest ile 20 işlik ölçüm, yöntemi ve ham verisiyle birlikte `bench` klasöründe.
 
 **English**
 
@@ -21,6 +22,7 @@
 - Updates through GitHub: with your permission it tells you about new versions; on Windows it downloads, verifies the checksum and installs.
 - About page, terms of use and licences inside the app.
 - The `snp` command line tool ships with the packages; options can be written in Turkish or English.
+- A 20-job measurement against Deepnest, with its method and raw data, is in the `bench` folder.
 
 ## 0.9.0
 

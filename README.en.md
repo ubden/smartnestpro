@@ -78,7 +78,7 @@ Details are in the [user guide](docs/GUIDE.md).
 - **The bundled posts have not been tried on a real machine.** The software reads the written code back and compares it with the path, but do a dry run before your first cut.
 - Reading DWG and LightBurn files is in beta.
 - Drawings are laid out after ISO 5457, ISO 7200 and ASME; there is no certificate of conformity.
-<!-- KIYAS -->
+- **Speed was measured against Deepnest only.** In [20 jobs](bench/sonuc-deepnest.md), SmartNestPro reached the result Deepnest finds in 10 minutes within 30 seconds every time; in 17 jobs that was at least 5 times sooner than Deepnest, in 3 jobs Deepnest was quicker. After two minutes it used a median 10% less sheet. We have not compared it with commercial programs.
 
 ## Development
 

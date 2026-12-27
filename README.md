@@ -78,7 +78,7 @@ Ayrıntılar [kullanım kılavuzunda](docs/KILAVUZ.md).
 - **Hazır post'lar gerçek bir makinede denenmedi.** Yazılan kod yazılımla geri okunup yolla karşılaştırılır, ama ilk kesimden önce kuru çalıştırma yap.
 - DWG ve LightBurn okuma beta aşamasında.
 - Teknik resimler ISO 5457, ISO 7200 ve ASME düzeninde hazırlanır; uygunluk belgesi yoktur.
-<!-- KIYAS -->
+- **Hız yalnız Deepnest ile ölçüldü.** [20 işlik ölçümde](bench/sonuc-deepnest.md) SmartNestPro, Deepnest'in 10 dakikada bulduğu sonuca her işte 30 saniye dolmadan ulaştı; 17 işte bu, Deepnest'ten en az 5 kat önceydi, 3 işte Deepnest daha çabuktu. İki dakikanın sonunda plakadan ortanca %10 daha az yer kullandı. Ticari programlarla karşılaştırma yapmadık.
 
 ## Geliştirme
 

@@ -10,3 +10,4 @@
 vendor/** -text linguist-vendored
 bench/jobs/** linguist-generated
 THIRD_PARTY_NOTICES.md linguist-documentation
+bench/veri/*.json -diff linguist-generated
