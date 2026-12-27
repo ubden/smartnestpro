@@ -95,7 +95,10 @@ fn agent(limit: Duration) -> ureq::Agent {
 
 /// Son sürüm. `None`: henüz yayımlanmış sürüm yok.
 pub fn latest() -> Result<Option<Release>, Failed> {
-    let here = env!("CARGO_PKG_VERSION");
+    latest_for(env!("CARGO_PKG_VERSION"))
+}
+
+fn latest_for(here: &str) -> Result<Option<Release>, Failed> {
     let mut r = match agent(Duration::from_secs(20)).get(LATEST).header("Accept", "application/vnd.github+json").call() {
         Ok(r) => r,
         Err(ureq::Error::StatusCode(404)) => return Ok(None),
@@ -234,6 +237,20 @@ mod tests {
     fn gercek_kurulum() {
         let path = |name| PathBuf::from(std::env::var_os(name).unwrap());
         install(&path("SNP_KURULUM"), &path("SNP_UYGULAMA")).unwrap();
+    }
+
+    /// Elle: yayımlanan sürümü GitHub'dan sorar, indirir, doğrular ve kurar. Test programı, kurulu eski
+    /// sürümün klasörüne kopyalanıp oradan `--ignored gercek_guncelleme --nocapture` ile çalıştırılır.
+    #[cfg(windows)]
+    #[test]
+    #[ignore]
+    fn gercek_guncelleme() {
+        let r = latest_for("0.9.0").unwrap().unwrap();
+        println!("{} yeni={} boy={:?}", r.version, r.newer, r.size);
+        assert!(r.newer);
+        let setup = fetch(&r.file.unwrap(), &mut |_| ()).unwrap();
+        println!("indi ve özeti tuttu: {}", setup.display());
+        install(&setup, &std::env::current_exe().unwrap().with_file_name("smartnestpro.exe")).unwrap();
     }
 
     #[test]
