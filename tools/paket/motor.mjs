@@ -50,7 +50,11 @@ async function dunnock() {
 function packingsolver() {
   const out = join(root, "vendor/packingsolver", system), name = platform === "win32" ? "snp-saw.exe" : "snp-saw";
   const source = join(work, "packingsolver"), build = join(work, "ps");
-  if (!existsSync(join(source, ".git"))) run("git", ["clone", "--filter=blob:none", "--no-checkout", "https://github.com/fontanf/packingsolver", source]);
+  // GitHub önbelleği target/ içindeki dosyaları siler, klasörleri bırakır: .git klasörünün varlığı yetmez.
+  if (!existsSync(join(source, ".git/HEAD"))) {
+    for (const dir of [source, build]) rmSync(dir, { recursive: true, force: true });
+    run("git", ["clone", "--filter=blob:none", "--no-checkout", "https://github.com/fontanf/packingsolver", source]);
+  }
   run("git", ["checkout", "--quiet", COMMIT], source);
   const own = platform === "darwin" ? ["-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64", "-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0"] : platform === "linux" ? ["-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc"] : [];
   run("cmake", ["-S", join(root, "vendor/packingsolver/kaynak"), "-B", build, `-DPACKINGSOLVER=${source}`, "-DCMAKE_BUILD_TYPE=Release", ...own]);
