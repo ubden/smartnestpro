@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { call, failure } from "../api";
 import { editShape } from "../dialogs/Shapes";
-import { len, num, parse, size, t, unitName, warning } from "../i18n";
+import { count, len, num, parse, size, t, unitName, warning } from "../i18n";
 import { actions, get, notify, set, shapes, useApp } from "../store";
 import type { Drawing, Fix, FixKind, Op, SourceFile } from "../types";
 import { Choice, Icon, NumberField, Row, Thumb } from "../ui";
@@ -71,7 +71,7 @@ function Card({ file }: { file: SourceFile }) {
         <strong>{size(file.size)} <i>{unitName()}</i></strong>
         <small className={`unit ${scaled(file) ? "file" : file.unit.source}`}>{unitText(file)}</small>
         {unsure(file) && <button className="link set-scale" onClick={() => set({ inspect: file.id })}>{t("setScale")}</button>}
-        <small>{parts.length} {t("piece")} · {parts.reduce((n, p) => n + p.quantity, 0)} {t("copies")}</small>
+        <small>{count(parts.length, "piece")} · {count(parts.reduce((n, p) => n + p.quantity, 0), "copies")}</small>
         {issues > 0 && <button className="link warn" onClick={() => set({ inspect: file.id })}>{t("warnings")} ({issues})</button>}
       </div>
       <Scale file={file} />
@@ -140,14 +140,14 @@ function Detail({ file }: { file: SourceFile }) {
           <Row label={t("width")}>
             <NumberField length min={0.01} max={1e6} value={file.size[0]} label={t("width")} onChange={(w) => w && file.size[0] && rescale(file, w / file.size[0])} />
           </Row>
-          <p className="facts">{parts} {t("piece")}</p>
+          <p className="facts">{count(parts, "piece")}</p>
         </section>
         <section className="block">
           <h3>{t("layers")}</h3>
           {file.styles.map((s, i) => (
             <label className="layer" key={i}>
               <span className="swatch" style={{ background: s.color }} />
-              <span>{s.layer}<small>{s.count} {t("object")}</small></span>
+              <span>{s.layer}<small>{count(s.count, "object")}</small></span>
               <select value={file.settings.ops[i]} onChange={(e) => ops(i, e.target.value as Op)} aria-label={s.layer}>
                 {(["cut", "mark", "bend", "ignore"] as const).map((o) => <option key={o} value={o}>{t(o)}</option>)}
               </select>

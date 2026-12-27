@@ -332,7 +332,8 @@ fn gercek_cizimler_koda_gider() {
     s.sector("metal", "laser");
     s.call("project.new", json!({}));
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
-    let files: Vec<PathBuf> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "dxf")).collect();
+    let files: Vec<PathBuf> =
+        std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "dxf")).collect();
     if files.is_empty() {
         println!("examples/ boş, atlandı");
         return;

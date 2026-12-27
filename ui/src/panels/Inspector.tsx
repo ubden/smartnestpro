@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { filled, type Sheet, sheetsOf, spent } from "../canvas/build";
 import { Setting } from "../hints";
-import { area, date, len, num, percent, size, t, unitName } from "../i18n";
+import { count, area, date, len, num, percent, size, t, unitName } from "../i18n";
 import { both } from "../shop";
 import { act, actions, set, shapes, useApp } from "../store";
 import { CustomerPicker } from "../pages/Customer";
@@ -69,12 +69,12 @@ function PartBox({ chosen, simple }: { chosen: Part[]; simple: boolean }) {
   );
   const most = chosen.every((p) => p.most), old = chosen.filter((p) => p.outdated);
   return (
-    <Section title={one ? one.name : `${chosen.length} ${t("piece")} ${t("selected")}`} side={<button className="quiet" title={t("deletePart")} aria-label={t("deletePart")} onClick={() => void act("part.remove", { ids: selection })}><Icon name="trash" size={15} /></button>}>
+    <Section title={one ? one.name : `${count(chosen.length, "piece")} ${t("selected")}`} side={<button className="quiet" title={t("deletePart")} aria-label={t("deletePart")} onClick={() => void act("part.remove", { ids: selection })}><Icon name="trash" size={15} /></button>}>
       {one && (
         <p className="facts">
           {size(one.size)} {unitName()} · {area(one.area)}
           {!!one.holes && ` · ${one.holes} ${t(one.holes === 1 ? "hole" : "holes")}`}
-          {!!one.bridges && ` · ${one.bridges} ${t("bridges")}`}
+          {!!one.bridges && ` · ${count(one.bridges, "bridges")}`}
         </p>
       )}
       {!!old.length && (
@@ -155,7 +155,7 @@ function SheetBox({ sheet, index }: { sheet: Sheet; index: number }) {
   return (
     <Section title={r ? r.number : `${t("sheet")} ${index + 1}`} side={<button className="quiet" title={t("close")} aria-label={t("close")} onClick={() => set({ sheet: null })}><Icon name="x" size={15} /></button>}>
       <p className="facts">
-        {[p.code, p.name, `${len(p.width)} × ${len(p.height)} ${unitName()}`, `${sheet.placements.length} ${t("copies")}`, `${percent(filled(sheet, shapes))} ${t("full")}`].filter(Boolean).join(" · ")}
+        {[p.code, p.name, `${len(p.width)} × ${len(p.height)} ${unitName()}`, count(sheet.placements.length, "copies"), `${percent(filled(sheet, shapes))} ${t("full")}`].filter(Boolean).join(" · ")}
       </p>
       {r ? (
         <>

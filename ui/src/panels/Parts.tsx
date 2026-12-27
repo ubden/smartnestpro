@@ -1,4 +1,4 @@
-import { size, t } from "../i18n";
+import { count, size, t } from "../i18n";
 import { actions, set, shapes, useApp } from "../store";
 import type { Part, SourceFile } from "../types";
 import { Icon, NumberField, TextField, Thumb } from "../ui";
@@ -11,7 +11,7 @@ export function PartsPanel() {
     <aside className="left" aria-label={t("parts")}>
       <header>
         <h2>{t("parts")}</h2>
-        {!!v.parts.length && <small>{v.parts.length} · {total} {t("copies")}</small>}
+        {!!v.parts.length && <small>{v.parts.length} · {count(total, "copies")}</small>}
         <button className="quiet" onClick={() => set({ dialog: "library" })} title={t("fromLibrary")} aria-label={t("fromLibrary")}><Icon name="list" /></button>
         <button className="quiet" onClick={() => void actions.choose()} title={t("addFiles")} aria-label={t("addFiles")}><Icon name="plus" /></button>
       </header>
