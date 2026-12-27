@@ -42,7 +42,7 @@ fn main() -> anyhow::Result<()> {
             match checked(&job, &layout) {
                 Ok(m) =>
                     json!({ "t": v["t"], "motor": v["motor"], "malzeme": m.normalized_material, "plaka": m.sheets_used, "tam": m.placed_parts == m.requested_parts }),
-                Err(e) => json!({ "t": v["t"], "hata": e.to_string() }),
+                Err(e) => json!({ "t": v["t"], "hata": format!("{e:#}") }),
             }
         );
     }

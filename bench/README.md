@@ -20,7 +20,8 @@ Deepnest'in lehine yapılanlar:
 
 - Ayarları varsayılan hâlindedir. Yalnız boşluk ve dönüş sayısı işe göre yazılır; çizgi birleştirme kapalıdır, çünkü burada yalnız yerleşim ölçülür.
 - Parçaları sola yığdığı için iş ona çeyrek tur dönük verilir; böylece onun yığdığı yön, ölçünün saydığı yöndür.
-- Yuvarlama yüzünden geçersiz sayılmasın diye boşluğa küçük bir pay (3 m'lik plakada 0,02 mm) eklenir, denetimde aynı pay düşülür.
+- Yuvarlama yüzünden geçersiz sayılmasın diye boşluğa küçük bir pay (3 m'lik plakada 0,05 mm) eklenir, denetimde bu payın iki katı hoş görülür.
+- Delik içine koyduğu parçaya istenen boşluğun yarısını bıraktığı için delikler ona yarım boşluk daraltılmış verilir; yoksa delikli işlerdeki yerleşimlerinin hepsi denetimden kalırdı.
 
 Bilinen sınırlar:
 

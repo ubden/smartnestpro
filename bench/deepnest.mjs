@@ -18,11 +18,11 @@ mkdirSync(out, { recursive: true });
 
 const turns = JSON.parse(JSON.stringify(job.parts[0].rotations.degrees));
 if (job.stocks.length > 1 || stock.count !== null || job.parts.some((p) => JSON.stringify(p.rotations.degrees) !== JSON.stringify(turns))) throw new Error("bu iş iki programda aynı koşulla kurulamaz");
-/** Deepnest'in varsayılan eğri payı 0,3 birimdir; en uzun kenarı 3 m olan plakada 0,1 mm'ye denk gelen ölçek. */
+/** Deepnest'in birimi 1/72 inçtir. Ölçüsüz (ESICUP) işler de 3 m'lik plaka gibi verilir ki eğri payı (0,01 inç) aynı ağırlıkta olsun. */
 const scale = 8500 / Math.max(stock.width, stock.height);
 /** Kendi yuvarlaması yüzünden geçersiz sayılmasın diye istenen boşluğa eklenen, denetimde de düşülen pay. */
-const slack = (0.02 / 3000) * Math.max(stock.width, stock.height);
-const gap = job.clearance + slack, edge = job.edge_clearance - gap / 2;
+const slack = (0.05 / 3000) * Math.max(stock.width, stock.height);
+const gap = job.clearance + slack, edge = job.edge_clearance - job.clearance / 2;
 
 async function session(port) {
   for (let i = 0; i < 100; i++) {
@@ -60,6 +60,9 @@ async function deepnest(n) {
       const tree = (outer, holes, dy) => { const t = ring(outer, dy); if (holes.length) t.children = holes.map(ring); return t; };
       const parts = ${JSON.stringify(parts)}.map((p, i) => ({ polygontree: tree(p.outer, p.holes), quantity: p.quantity, sheet: false, filename: "p" + i, svgelements: [], area: Math.abs(area(ring(p.outer))) }));
       const [a, b, w, h] = [${edge}, ${edge}, ${stock.width - edge}, ${stock.height - edge}];
+      // Deepnest deliği daraltmadığı için içindeki parçaya istenen boşluğun yalnız yarısı kalır; daraltılmış hâli verilir.
+      const half = ${(gap * scale) / 2};
+      for (const { polygontree: t } of parts) if (t.children) t.children = t.children.flatMap((h) => DeepNest.polygonOffset(h, -half)).filter((h) => h.length > 2 && Math.abs(area(h)) > 1);
       const sheet = { polygontree: tree([[a, b], [w, b], [w, h], [a, h]], [], ${stock.width}), quantity: ${job.parts.reduce((s, q) => s + q.quantity, 0)}, sheet: true, filename: "plaka", svgelements: [], area: (w - a) * (h - b) * k * k };
       DeepNest.imports = []; DeepNest.nests = []; DeepNest.parts = [...parts, sheet];
       DeepNest.config({ spacing: ${gap * scale}, rotations: ${turns.length}, mergeLines: false });
