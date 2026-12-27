@@ -28,7 +28,7 @@ Bilinen sınırlar:
 - Deepnest'in başlangıç sayısı sabitlenemez; her çalıştırması farklıdır.
 - Makine sanaldır ve ekran kartı yoktur. Saniyeler senin bilgisayarında farklı olur; oranlar da değişebilir.
 - Deepnest plakayı değil parçaların yoğunluğunu iyileştirir. Ölçümüz atölyede önemli olanı, geriye kalan düz şeridi sayar.
-- İşlerin yarısını biz seçtik.
+- İşlerin yarısını biz seçtik ve hangi motorları kullanacağımıza da bu işlerle karar verdik.
 
 Yinelemek için: GitHub'da **Actions → Kıyas → Run workflow**. Her çalıştırmanın ham verisi (bütün yerleşimler, saniyeleriyle) iş akışının dosyalarındadır.
 
