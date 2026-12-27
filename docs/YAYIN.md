@@ -41,8 +41,8 @@ Koşullar: https://signpath.org/terms.html (27 Aralık 2026'da okundu). Başvuru
 | OSI onaylı lisans, ticari çift lisans yok | GPL-3.0-only |
 | Kapalı bileşen yok | Var olanların hepsi açık kaynak; WebView2, sistem bileşenidir ve yalnız internetsiz pakette yer alır |
 | Etkin bakım, yayımlanmış sürüm | İlk yayından sonra |
-| Ana sayfada "Code signing policy" | README ve [CODE_SIGNING.md](../CODE_SIGNING.md) |
-| Roller, iki aşamalı doğrulama | Roller yazılı; **hesapta iki aşamalı doğrulamanın açık olduğunu sen kontrol et** |
+| Ana sayfada ve indirme sayfasında "Code signing policy" | README, [CODE_SIGNING.md](../CODE_SIGNING.md) ve yayın notunun sonu (`tools/paket/notlar.mjs`) |
+| Roller, iki aşamalı doğrulama | Roller yazılı: `ubden` ve `ck-cankurt`. Yazma yetkisi değişince CODE_SIGNING.md de değişmeli. **İki hesapta da iki aşamalı doğrulamanın açık olduğunu kontrol et** |
 | Kaldırma, sistem değişikliği uyarısı | Kurulum programı kaldırıcıyı da kurar; yalnız `.snest` ilişkilendirmesi yapar |
 | Doğrulanabilir derleme | GitHub Actions; elle hiçbir dosya eklenmez |
 | Bilinirlik | SignPath, tanınmayan projeleri geri çevirebilir. Yeni bir proje için en zayıf nokta budur |

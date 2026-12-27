@@ -18,4 +18,6 @@ console.log(`${body}
 | Linux | \`.AppImage\`, \`.deb\`, \`.rpm\` |
 | Komut satırı / CLI | \`snp_${version}_*\` |
 
-Paketler henüz imzalı değildir; özetleri \`SHA256SUMS.txt\` içindedir. / Packages are not code-signed yet; checksums are in \`SHA256SUMS.txt\`.`);
+Paketler henüz imzalı değildir; özetleri \`SHA256SUMS.txt\` içindedir. Ücretsiz imza için SignPath Foundation'a başvurmayı planlıyoruz. / Packages are not code-signed yet; checksums are in \`SHA256SUMS.txt\`. We plan to apply to the SignPath Foundation for free code signing.
+
+[Code signing policy](https://github.com/ubden/smartnestpro/blob/main/CODE_SIGNING.md)`);

@@ -12,14 +12,14 @@ We plan to apply to the SignPath Foundation. If the application is accepted, the
 
 ## Roles
 
-- Committers and reviewers: [ubden](https://github.com/ubden)
+- Committers and reviewers: [ubden](https://github.com/ubden), [ck-cankurt](https://github.com/ck-cankurt)
 - Approvers: [ubden](https://github.com/ubden)
 
-Changes from people who are not committers are reviewed by a team member before they are merged. Every signing request is approved by hand. All team members use multi-factor authentication for GitHub and SignPath.
+Changes from people who are not committers are reviewed by a team member before they are merged. Every signing request is approved by hand. Every team member is required to use multi-factor authentication for GitHub and SignPath.
 
 ## What is signed
 
-Only programs built by this repository's GitHub Actions workflow [`paket.yml`](.github/workflows/paket.yml) from a tagged commit. Upstream components inside the packages (Dunnock, the WebView2 installer) are included as they are and are not signed by us.
+Only programs built by this repository's GitHub Actions workflow [`paket.yml`](.github/workflows/paket.yml) from a tagged commit. These are the application, the `snp` command line tool, the `snp-saw` cutting solver, which the workflow compiles from the PackingSolver source, and the setup program. Upstream components inside the packages (Dunnock, the WebView2 installer) are included as they are and are not signed by us.
 
 ## Privacy policy
 
