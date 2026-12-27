@@ -68,6 +68,8 @@ if (what === "windows") {
   Object.assign(process.env, display);
   run("sudo", ["apt-get", "install", "-y", "-qq", file(".deb")]);
   run("ldd", ["/usr/lib/SmartNestPro/dunnock.so"]);
+  // Önizleme PDF gösterir: sistemin WebKitGTK kopyasında görüntüleyici olmalı.
+  run("bash", ["-c", "lib=$(ldconfig -p | grep -o '/.*libwebkit2gtk-4.1.so.0' | head -1); echo \"$lib pdfjs: $(strings -a $lib | grep -c pdfjs)\""]);
   engines("/usr/lib/SmartNestPro");
   const app = await open("/usr/bin/smartnestpro", [], data, () => run("import", ["-window", "root", join(out, "linux-deb.png")]));
   app.kill();

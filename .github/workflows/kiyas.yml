@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      # Paket ve test işlerine de makine kalsın.
+      max-parallel: 14
       matrix:
         is: [e-albano-nest-mb-given, e-dagli-strip-sheet, e-jakobs1-nest-mb-given, e-mao-nest-mb-given, e-marques-strip-sheet, e-shapes0-strip-sheet, e-shirts-strip-sheet, e-swim-strip-sheet, e-trousers-strip-sheet, m01-delikli-braket, m02-cerceve-icine-parca, m03-flans-pul, m05-tekrar-L, m06-tekrar-ucgen, m07-plazma-kalin, m09-500-parca, t01-gomlek, w01-mutfak-dolap, w02-cnc-kavisli, w03-kasa-parca]
     steps:
