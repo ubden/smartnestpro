@@ -1,0 +1,13 @@
+{
+  "bundle": {
+    "resources": {
+      "../../vendor/dunnock/windows-x64/dunnock.dll": "dunnock.dll",
+      "../../vendor/dunnock/LICENSE": "lisanslar/dunnock/LICENSE",
+      "../../vendor/dunnock/NOTICE": "lisanslar/dunnock/NOTICE",
+      "../../vendor/dunnock/LICENSE.clipper2": "lisanslar/dunnock/LICENSE.clipper2",
+      "../../vendor/packingsolver/windows-x64/snp-saw.exe": "snp-saw.exe",
+      "../../vendor/packingsolver/LICENSE": "lisanslar/packingsolver/LICENSE",
+      "../../vendor/packingsolver/lisanslar/": "lisanslar/packingsolver/"
+    }
+  }
+}

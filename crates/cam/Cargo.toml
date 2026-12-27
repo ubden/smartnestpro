@@ -1,0 +1,22 @@
+[package]
+name = "snp-cam"
+description = "Takım yolu, post ve geri okuma denetimi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+rquickjs = { version = "=0.15.0", default-features = false, features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true
+snp-export.workspace = true
+snp-geom.workspace = true
+snp-host.workspace = true
+snp-import.workspace = true
+
+[lints]
+workspace = true
+

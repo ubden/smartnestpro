@@ -1,24 +1,27 @@
-# Logs
-logs
+/target/
+**/target/
+node_modules/
+dist/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+/ui/dist-web/
+/ui/src/web/pkg/
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+# tools/paket/motor.mjs bunları hazırlar; depoda yalnız Windows dosyaları durur
+/vendor/*/linux-*/
+/vendor/*/macos/
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+Thumbs.db
+spikes/kabuk/gen/
+
+# Kullanıcının örnek çizimleri: telifleri bizde değil, depoya girmez
+/examples/
+
+# Kişisel araç ayarları
+/.claude/
+
+# İç notlar: plan, faz raporları, pazar araştırması ve deneme kodu depoya girmez
+/docs/PLAN.md
+/docs/OZELLIKLER.md
+/docs/FAZ*-SONUCLAR.md
+/docs/arastirma/
+/spikes/

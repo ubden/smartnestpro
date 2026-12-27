@@ -1,0 +1,18 @@
+[package]
+name = "snp-dunnock"
+description = "Dunnock kitaplığı ve işletim sistemi çağrıları: tek güvensiz (unsafe) paket"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+libloading = "0.8"
+
+# Çalışma alanı `unsafe` kodu yasaklar; yabancı kitaplık çağrısı bu küçük pakette toplanır.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

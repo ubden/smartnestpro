@@ -1,0 +1,89 @@
+# SmartNestPro kullanım kılavuzu
+
+[English](GUIDE.md) · [Kurulum](../README.md#kurulum) · [Kullanım koşulları](KULLANIM-KOSULLARI.md)
+
+## İlk açılış
+
+Üç kısa adım: dil ve birim, ne kestiğin ve makinen, firma bilgilerin. Firma bilgilerini boş bırakabilirsin; eksik olan, ilk antetli belgede sorulur. **Örnek işle dene** seçilen sektörden hazır bir iş açar ve yerleştirir.
+
+## Bir iş, baştan sona
+
+1. **Çizimleri bırak.** DXF, DWG (beta), SVG, vektör PDF ve AI, LightBurn (beta). Dosyaları ya da klasörü pencereye sürükle. Dosya yerine **Hazır şekil ekle** (Ctrl+D) veya **Parça listesi al** (Ctrl+L, Excel ya da CSV) ile de başlayabilirsin.
+2. **Ölçüyü onayla.** Her çizimin gerçek ölçüsü, algılanan birimi ve yapılan onarımlar gösterilir. Yanlışsa tek tıkla ×25,4, ×10 veya ÷25,4. PDF'te bilinen bir uzunluğu yazarak ölçekle.
+3. **Plaka ve boşluk.** Sağdaki bölmede plaka ölçüsünü, adedini, parça arasını ve kenar payını ayarla.
+4. **Yerleştir** (Ctrl+Enter). İlk sonuç hemen gelir, süre dolana kadar iyileşir. İstediğin an **Durdur** (Esc); en iyi sonuç kalır.
+5. **Dışa aktar** (Ctrl+E). DXF, SVG, 1:1 PDF, föy, etiket, kesim listesi, teknik resim veya makine kodu.
+
+Yerleşmeyen parçanın yanında nedeni ve önerisi yazar.
+
+## Yerleşimi elle düzenleme
+
+Parçayı sürükle, **R** ve **E** ile döndür, **P** ile sabitle. **Aramayı sürdür** sabitlenen parçalara dokunmaz, kalanı yeniden yerleştirir. Bir düzenleme denetimi geçmiyorsa kabul edilmez.
+
+## Yöntemler
+
+| Kesim | Yöntem | Ne sağlar |
+|---|---|---|
+| Lazer, plazma, su jeti, freze | Serbest şekil | Deliğin içine parça, serbest dönüş, düzensiz artık, kusurlu plaka |
+| Panel testeresi | Testere | Her kesim plakayı uçtan uca böler; kademe sınırı ve kesim sırası |
+| Şerit testere, profil, boru | Çubuk | Uç payı, testere kalınlığı; küçük işlerde sonucun en iyi olduğu kanıtlanır |
+| Kumaş, deri | Top ve deri | Tek yön, çizgi ve ekose eşleme, kat, kalite bölgeleri |
+
+## Sipariş, stok, artık
+
+- **Siparişler** (Alt+2): müşteri, termin, parça adetleri. Çizimlerden veya Excel'den sipariş açılır.
+- **Stok** (Alt+3): plaka, kalite, döküm no, raf, maliyet. Yerleşim, stoktan plaka seçebilir ve önce artığı kullanır.
+- **Yayımla** (Ctrl+R): yerleşimi kesime verir ve plakayı stoktan ayırır. Yayımlanan plaka artık değişmez.
+- **Kesildi**: stok düşer, sipariş ilerler, artık numarasıyla stoğa girer. Geri alınabilir.
+- **Kütüphane** (Alt+4): revizyonlu parçalar. Revizyon değişince etkilenen yerleşimler işaretlenir.
+
+## Kesim yolu ve makine kodu
+
+> **Post'lar gerçek bir makinede denenmedi.** İlk kodu kuru çalıştırmayla, sonra küçük bir parçayla dene.
+
+1. **Ayarlar → Kesim yolu ve G-kodu**: giriş ve çıkış, sıra, mikro bağlantı, ortak kesim, post.
+2. **Ayarlar → Makine ve süre**: malzeme ve kalınlığa göre hız, delme, kerf. SheetCam, Fusion ve QtPlasmaC tabloları içe alınır.
+3. Yerleşimde **K**: yolu plakanın üstünde oynatır; sorunlar satır satır listelenir.
+4. **Ctrl+G**: kodu yazar. Kod önce geri okunup yolla karşılaştırılır; tutmazsa dosya verilmez.
+
+Hazır post'lar: LinuxCNC / QtPlasmaC, GRBL 1.1, Hypertherm EDGE Connect, genel ISO. Birini kopyalayıp düzenleyebilirsin; küçük bir JavaScript dosyasıdır.
+
+## Maliyet ve teklif
+
+**Ctrl+Q**: malzeme, süre, artık alacağı, işçilik, ek işlemler, genel gider, kâr ve KDV. Tutarın üstüne gelince hesabı görünür. **Teklif** sekmesinden numaralı PDF çıkar. Süreler makine hızına bağlı tahmindir.
+
+## Dosyalar ve yedek
+
+- Proje `.snest` tek dosyadır; çizimleri de içinde taşır.
+- Ayarlar, stok ve siparişler şu klasördedir. Yedek almak için uygulamayı kapatıp klasörü kopyala.
+
+| Sistem | Klasör |
+|---|---|
+| Windows | `%LOCALAPPDATA%\org.smartnestpro.app` |
+| macOS | `~/Library/Application Support/org.smartnestpro.app` |
+| Linux | `~/.local/share/org.smartnestpro.app` |
+
+Uygulama beklenmedik biçimde kapanırsa kaydedilmemiş iş bir sonraki açılışta geri sunulur.
+
+## Güncelleme
+
+**Ayarlar → Hakkında**: sürüm numarası ve **Şimdi denetle**. İzin verirsen açılışta GitHub'a son sürüm sorulur. Windows'ta yeni sürüm uygulamanın içinden iner, denetlenir ve kurulur; macOS ve Linux'ta indirme sayfası açılır. Ayarların ve kayıtların korunur.
+
+## Komut satırı
+
+```
+snp parcalar/ --plaka 3000x1500x2 --ara 5 --kenar 10 --sure 30 --cikti yerlesim.dxf
+```
+
+`snp --yardim` bütün seçenekleri yazar. Bütün parçalar yerleşmezse çıkış kodu 2'dir.
+
+## Kısayollar
+
+**Ctrl+K** bütün komutları arar; her komutun yanında kısayolu yazar. macOS'ta Ctrl yerine ⌘ kullanılır.
+
+## Sık sorulanlar
+
+**DWG açılmıyor.** Dosyayı DXF olarak kaydedip yeniden dene; DWG desteği beta aşamasındadır.
+**Bir çizim parça vermiyor.** Kesim çizgisi kapalı değildir. Çizim ayrıntısında açık uçları gör, boşluğu **Kapat** de.
+**Yazılar kesim çizgisi olmuyor.** DXF'teki TEXT nesneleri çevrilmez. Çizim programında yazıyı eğriye çevir.
+**Linux'ta pencere boş.** Uygulamayı `WEBKIT_DISABLE_DMABUF_RENDERER=1` ortam değişkeniyle başlat.

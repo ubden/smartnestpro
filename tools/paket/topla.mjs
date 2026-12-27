@@ -1,0 +1,54 @@
+// Derlenen paketleri tek klasörde, sürümlü adlarla toplar: dist/paket/
+// Kullanım: node tools/paket/topla.mjs <windows | windows-offline | macos | linux | cli>
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "../.."), out = join(root, "dist/paket"), release = join(root, "target/release");
+export const version = JSON.parse(readFileSync(join(root, "ui/package.json"), "utf8")).version;
+const what = process.argv[2], win = process.platform === "win32", exe = win ? ".exe" : "";
+const system = { win32: "windows-x64", darwin: "macos", linux: "linux-x64" }[process.platform];
+mkdirSync(out, { recursive: true });
+
+const move = (from, name) => (renameSync(from, join(out, name)), console.log(name));
+/** Klasörü sıkıştırır; Windows'un kendi tar'ı .zip yazar. */
+function pack(dir, name) {
+  const tar = win ? join(process.env.SystemRoot, "System32/tar.exe") : "tar", file = name + (win ? ".zip" : ".tar.gz");
+  execFileSync(tar, [win ? "-acf" : "-czf", join(out, file), "-C", dirname(dir), dir.slice(dirname(dir).length + 1)], { stdio: "inherit" });
+  rmSync(dir, { recursive: true });
+  console.log(file);
+}
+/** Program, yanındaki motorlar ve lisanslar. */
+function folder(name, program, to) {
+  const dir = join(root, "target/toplanan", name), lib = { win32: "dll", darwin: "dylib", linux: "so" }[process.platform];
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(join(dir, "lisanslar"), { recursive: true });
+  cpSync(join(release, program), join(dir, to));
+  cpSync(join(root, "vendor/dunnock", system, `dunnock.${lib}`), join(dir, `dunnock.${lib}`));
+  cpSync(join(root, "vendor/packingsolver", system, `snp-saw${exe}`), join(dir, `snp-saw${exe}`));
+  for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md"]) cpSync(join(root, f), join(dir, f));
+  for (const f of ["LICENSE", "NOTICE", "LICENSE.clipper2"]) cpSync(join(root, "vendor/dunnock", f), join(dir, "lisanslar/dunnock", f));
+  cpSync(join(root, "vendor/packingsolver/LICENSE"), join(dir, "lisanslar/packingsolver/LICENSE"));
+  cpSync(join(root, "vendor/packingsolver/lisanslar"), join(dir, "lisanslar/packingsolver"), { recursive: true });
+  return dir;
+}
+
+const setup = join(release, `bundle/nsis/SmartNestPro_${version}_x64-setup.exe`);
+if (what === "windows") {
+  move(setup, `SmartNestPro_${version}_x64-setup.exe`);
+  pack(folder("SmartNestPro", "smartnestpro.exe", "SmartNestPro.exe"), `SmartNestPro_${version}_x64-portable`);
+} else if (what === "windows-offline") {
+  move(setup, `SmartNestPro_${version}_x64-offline-setup.exe`);
+} else if (what === "macos") {
+  const dir = join(root, "target/universal-apple-darwin/release/bundle/dmg");
+  move(join(dir, readdirSync(dir).find((f) => f.endsWith(".dmg"))), `SmartNestPro_${version}_universal.dmg`);
+} else if (what === "linux") {
+  for (const [dir, end] of [["appimage", "x86_64.AppImage"], ["deb", "amd64.deb"], ["rpm", "x86_64.rpm"]]) {
+    const at = join(release, "bundle", dir);
+    move(join(at, readdirSync(at).find((f) => f.endsWith(end.slice(end.lastIndexOf("."))))), `SmartNestPro_${version}_${end}`);
+  }
+} else if (what === "cli") {
+  if (!existsSync(join(release, `snp${exe}`))) throw new Error("önce: cargo build --release -p snp-cli");
+  pack(folder(`snp-${version}`, `snp${exe}`, `snp${exe}`), `snp_${version}_${system}`);
+} else throw new Error("ne toplanacak?");

@@ -1,0 +1,61 @@
+# Deepnest kıyası: iki program aynı makinede, aynı işlerde, aynı ölçüyle. Ayrıntı: bench/README.md
+name: Kıyas
+on:
+  workflow_dispatch:
+    inputs:
+      tekrar: { description: Tekrar sayısı, default: "5" }
+      sure: { description: Deepnest süresi (sn), default: "600" }
+  push:
+    branches: ["kiyas/**"]
+permissions:
+  contents: read
+env:
+  DEEPNEST: https://github.com/deepnest-next/deepnest/releases/download/v1.6.0-beta.1/deepnest-v1.6.0-beta.1-linux-x64.zip
+  DEEPNEST_SHA256: 8297f79fdeb64440a30fd3b1f8986b7187e4a9c0ab345f8f02f4cd4e539a3c2c
+jobs:
+  hazir:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install && node tools/paket/motor.mjs dunnock
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo build --release -p snp-engine --example kiyas && cp target/release/examples/kiyas vendor/dunnock/linux-x64/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: kiyas-arac, path: vendor/dunnock/linux-x64/ }
+  is:
+    needs: hazir
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        is: [e-albano-nest-mb-given, e-dagli-strip-sheet, e-jakobs1-nest-mb-given, e-mao-nest-mb-given, e-marques-strip-sheet, e-shapes0-strip-sheet, e-shirts-strip-sheet, e-swim-strip-sheet, e-trousers-strip-sheet, m01-delikli-braket, m02-cerceve-icine-parca, m03-flans-pul, m05-tekrar-L, m06-tekrar-ucgen, m07-plazma-kalin, m09-500-parca, t01-gomlek, w01-mutfak-dolap, w02-cnc-kavisli, w03-kasa-parca]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: kiyas-arac, path: vendor/dunnock/linux-x64/ }
+      - name: Deepnest
+        run: |
+          curl -fsSL "$DEEPNEST" -o /tmp/deepnest.zip && echo "$DEEPNEST_SHA256  /tmp/deepnest.zip" | sha256sum -c
+          mkdir -p /tmp/deepnest && unzip -q /tmp/deepnest.zip -d /tmp/deepnest
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgtk-3-0t64 libnss3 libasound2t64 libgbm1
+      - name: Çöz
+        run: |
+          chmod +x vendor/dunnock/linux-x64/kiyas
+          export ISLEMCI="$(lscpu | sed -n 's/^Model name: *//p') ($(nproc) çekirdek)"
+          app="$(find /tmp/deepnest -maxdepth 3 -type f -name 'deepnest*' -perm -u+x | head -1)"; echo "$app"; find /tmp/deepnest -maxdepth 2 | head -30
+          xvfb-run -a -s "-screen 0 1600x1000x24" node bench/deepnest.mjs --is "${{ matrix.is }}" --deepnest "$app" --kiyas "$PWD/vendor/dunnock/linux-x64/kiyas" --tekrar "${{ inputs.tekrar || (contains(github.ref, 'deneme') && '1') || '5' }}" --sure "${{ inputs.sure || (contains(github.ref, 'deneme') && '60') || '600' }}" --bizim "${{ contains(github.ref, 'deneme') && '30' || '120' }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "kiyas-${{ matrix.is }}", path: dist/kiyas/ }
+  ozet:
+    needs: is
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: "kiyas-[emtw]*", path: dist/kiyas, merge-multiple: true }
+      - run: node bench/deepnest-ozet.mjs dist/kiyas | tee dist/ozet.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: ozet, path: dist/ }

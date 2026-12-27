@@ -1,0 +1,27 @@
+[package]
+name = "snp-export"
+description = "DXF, SVG, PDF, XLSX, CSV ve ZPL çıktısı"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+acadrust = { version = "=0.6.9", default-features = false }
+anyhow.workspace = true
+datamatrix = "0.4.1"
+krilla = { version = "0.8.2", default-features = false, features = ["raster-images"] }
+qrcodegen = "1.8.0"
+rust_xlsxwriter = { version = "0.107.0", default-features = false }
+serde.workspace = true
+snp-geom.workspace = true
+snp-import.workspace = true
+tiny-skia = "0.12.0"
+ttf-parser = "0.25.1"
+
+[dev-dependencies]
+flate2 = "1"
+
+[lints]
+workspace = true

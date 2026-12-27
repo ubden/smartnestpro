@@ -1,0 +1,33 @@
+{
+  "name": "smartnestpro-ui",
+  "private": true,
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit",
+    "web:core": "node ../tools/web/cekirdek.mjs",
+    "web": "tsc --noEmit && vite build --mode web",
+    "web:dev": "vite --mode web",
+    "app": "cd ../apps/desktop && tauri dev",
+    "app:build": "cd ../apps/desktop && tauri build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-dialog": "2.9.0",
+    "earcut": "3.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "@types/earcut": "3.0.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

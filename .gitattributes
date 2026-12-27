@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.dxf -text
+*.dwg binary
+*.pdf binary
+*.png binary
+*.dll binary
+*.exe binary
+vendor/** -text linguist-vendored
+bench/jobs/** linguist-generated
+THIRD_PARTY_NOTICES.md linguist-documentation

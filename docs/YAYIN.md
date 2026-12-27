@@ -1,0 +1,54 @@
+# Yayın hazırlama
+
+## 1. Sürümü yükselt
+
+`Cargo.toml`, `ui/package.json` ve `ui/package-lock.json` içindeki sürümü ve `CHANGELOG.md` bölümünü güncelle. `node tools/notices.mjs` ile üçüncü taraf bildirimlerini yenile.
+
+## 2. Paketleri derle
+
+`hazirlik/…` adlı bir dala göndermek testleri ve bütün paketleri derler. "Paketler" iş akışı her paketi kurup açar; ekran görüntüleri `deneme-*` dosyalarındadır.
+
+## 3. Taslak yayın
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+İş akışı paketleri, `SHA256SUMS.txt` dosyasını ve derleme kanıtını içeren **taslak** bir yayın açar. Kontrol ettikten sonra GitHub'da elle yayımla. Uygulamalar yeni sürümü ancak o zaman görür.
+
+## 4. Demo sayfası
+
+Depo ayarlarında Pages kaynağını bir kez "GitHub Actions" yap, sonra "Demo sayfası" iş akışını elle başlat.
+
+## 5. winget
+
+Yayın iş akışının `winget` dosyasında hazır bildirimler vardır. Yayım tamamlandıktan sonra Windows'ta dene, sonra gönder:
+
+```
+winget validate --manifest manifests\u\Ubden\SmartNestPro\1.0.0
+winget install --manifest manifests\u\Ubden\SmartNestPro\1.0.0
+```
+
+Göndermek için [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) deposuna çekme isteği açılır.
+
+## 6. SignPath başvurusu
+
+Koşullar: https://signpath.org/terms.html (27 Aralık 2026'da okundu). Başvuru ancak **ilk yayından sonra** yapılabilir, çünkü projenin imzalanacak biçimde yayımlanmış olması istenir.
+
+| Koşul | Durum |
+|---|---|
+| OSI onaylı lisans, ticari çift lisans yok | GPL-3.0-only |
+| Kapalı bileşen yok | Var olanların hepsi açık kaynak; WebView2, sistem bileşenidir ve yalnız internetsiz pakette yer alır |
+| Etkin bakım, yayımlanmış sürüm | İlk yayından sonra |
+| Ana sayfada "Code signing policy" | README ve [CODE_SIGNING.md](../CODE_SIGNING.md) |
+| Roller, iki aşamalı doğrulama | Roller yazılı; **hesapta iki aşamalı doğrulamanın açık olduğunu sen kontrol et** |
+| Kaldırma, sistem değişikliği uyarısı | Kurulum programı kaldırıcıyı da kurar; yalnız `.snest` ilişkilendirmesi yapar |
+| Doğrulanabilir derleme | GitHub Actions; elle hiçbir dosya eklenmez |
+| Bilinirlik | SignPath, tanınmayan projeleri geri çevirebilir. Yeni bir proje için en zayıf nokta budur |
+
+Başvuru metni:
+
+> **SmartNestPro** is an open source (GPL-3.0-only) desktop application for cutting layout nesting: sheet metal, panels, fabric, leather and signs. It reads DXF, DWG, SVG and PDF drawings, nests them, and produces drawings, labels, quotes and machine code. It runs entirely on the user's computer.
+> Repository: https://github.com/ubden/smartnestpro · Download: https://github.com/ubden/smartnestpro/releases · Code signing policy: https://github.com/ubden/smartnestpro/blob/main/CODE_SIGNING.md
+> Built with GitHub Actions (`.github/workflows/paket.yml`). Files to sign: `smartnestpro.exe` and the NSIS installer.

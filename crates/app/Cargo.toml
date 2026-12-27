@@ -1,0 +1,30 @@
+[package]
+name = "snp-app"
+description = "Uygulama mantığı: proje, içe aktarma, yerleştirme, çıktı. Pencere kitaplığından bağımsız."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+base64 = "0.22"
+rusqlite = { version = "0.44", features = ["serialize"] }
+serde.workspace = true
+serde_json.workspace = true
+snp-cam.workspace = true
+snp-engine.workspace = true
+snp-export.workspace = true
+snp-geom.workspace = true
+snp-host.workspace = true
+snp-import.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+rusqlite = { version = "0.44", features = ["bundled"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+rusqlite = { version = "0.44", features = ["ffi-sqlite-wasm-rs", "wasm-bindgen"] }
+
+[lints]
+workspace = true

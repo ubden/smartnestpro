@@ -1,0 +1,112 @@
+# Bütün sistemlerin kurulum paketleri. `v*` etiketi TASLAK bir yayın hazırlar; yayımlamak elle yapılır.
+name: Paketler
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: ["hazirlik/**"]
+permissions:
+  contents: read
+concurrency:
+  group: paket-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/hazirla
+      - name: Kurulum
+        run: npm --prefix ui run app:build -- --bundles nsis && node tools/paket/topla.mjs windows
+      - name: Çevrimdışı kurulum (WebView2 içinde)
+        run: npm --prefix ui run app:build -- --bundles nsis --config "$(cygpath -w "$PWD/tools/paket/cevrimdisi.json")" && node tools/paket/topla.mjs windows-offline
+      - name: Komut satırı
+        run: cargo build --release -p snp-cli && node tools/paket/topla.mjs cli
+      - name: Kur, aç, ekran görüntüsü al, kaldır
+        run: node tools/paket/dene.mjs windows
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: paket-windows, path: dist/paket/, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: deneme-windows, path: dist/deneme/ }
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/hazirla
+      - name: Uygulama (Apple Silicon ve Intel)
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin && npm --prefix ui run app:build -- --bundles app,dmg --target universal-apple-darwin && node tools/paket/topla.mjs macos
+      - name: Komut satırı
+        run: |
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do cargo build --release -p snp-cli --target $t; done
+          mkdir -p target/release && lipo -create target/{aarch64,x86_64}-apple-darwin/release/snp -output target/release/snp && codesign --force --sign - target/release/snp
+          node tools/paket/topla.mjs cli
+      - name: Aç, ekran görüntüsü al
+        run: node tools/paket/dene.mjs macos
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: paket-macos, path: dist/paket/, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: deneme-macos, path: dist/deneme/ }
+  linux:
+    # En eski desteklenen glibc: paket Ubuntu 22.04, Debian 12 ve sonrasında çalışır.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/hazirla
+      - name: AppImage, deb, rpm
+        run: npm --prefix ui run app:build -- --bundles appimage,deb,rpm && node tools/paket/topla.mjs linux
+      - name: Komut satırı
+        run: cargo build --release -p snp-cli && node tools/paket/topla.mjs cli
+      - name: Kur, aç, ekran görüntüsü al
+        run: node tools/paket/dene.mjs linux
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: paket-linux, path: dist/paket/, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: deneme-linux, path: dist/deneme/ }
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: ui/package-lock.json }
+      - run: rustup toolchain install && sudo apt-get install -y -qq clang llvm
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
+      - run: npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run web:core && npm --prefix ui run web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: web, path: ui/dist-web/, if-no-files-found: error }
+      - name: Yerel geliştirme için C kitaplıkları
+        run: mkdir -p dist/wasm-c && find target/wasm32-unknown-unknown/release/build \( -name libwsqlite3.a -o -name libquickjs.a \) -exec cp {} dist/wasm-c/ \;
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: wasm-c, path: dist/wasm-c/ }
+  yayin:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, linux, web]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write, id-token: write, attestations: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: paket-*, path: dist/paket, merge-multiple: true }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: web, path: dist/web }
+      - name: Özetler ve winget bildirimi
+        run: |
+          (cd dist/web && zip -qr "../paket/SmartNestPro_${GITHUB_REF_NAME#v}_web.zip" .)
+          (cd dist/paket && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          node tools/paket/winget.mjs && (cd dist/winget && zip -qr ../winget.zip .)
+          node tools/paket/notlar.mjs > dist/notlar.md
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: dist/paket/* }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: winget, path: dist/winget/ }
+      - name: Taslak yayın
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "SmartNestPro ${GITHUB_REF_NAME#v}" --notes-file dist/notlar.md dist/paket/*

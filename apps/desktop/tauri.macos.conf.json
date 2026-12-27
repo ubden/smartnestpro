@@ -1,0 +1,13 @@
+{
+  "bundle": {
+    "resources": {
+      "../../vendor/dunnock/macos/dunnock.dylib": "dunnock.dylib",
+      "../../vendor/dunnock/LICENSE": "lisanslar/dunnock/LICENSE",
+      "../../vendor/dunnock/NOTICE": "lisanslar/dunnock/NOTICE",
+      "../../vendor/dunnock/LICENSE.clipper2": "lisanslar/dunnock/LICENSE.clipper2",
+      "../../vendor/packingsolver/macos/snp-saw": "snp-saw",
+      "../../vendor/packingsolver/LICENSE": "lisanslar/packingsolver/LICENSE",
+      "../../vendor/packingsolver/lisanslar/": "lisanslar/packingsolver/"
+    }
+  }
+}

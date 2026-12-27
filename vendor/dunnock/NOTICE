@@ -1,0 +1,17 @@
+dunnock
+Copyright (c) 2026 Polhem Labs AB
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+"Polhem" is a trademark of Polhem Labs AB. The licence does not grant permission to use it (section 6 of the licence).
+
+This product includes Clipper2 by Angus Johnson (https://github.com/AngusJohnson/Clipper2), tag Clipper2_2.0.1,
+commit 21ebba05db8894f0c7217ad35ea518080f324946, unmodified, in third_party/clipper2/.
+Copyright Angus Johnson 2010-2025. Licensed under the Boost Software License, Version 1.0
+(see third_party/clipper2/LICENSE).
+
+The search in this product follows ideas published by two projects. It contains none of their code.
+- Sparrow (https://github.com/JeroenGar/sparrow), MIT licence; Gardeyn, Vanden Berghe and Wauters, 2025:
+  the separation search (overlap removal with guided local search), its exploration and compression phases.
+- PackingSolver (https://github.com/fontanf/packingsolver), MIT licence, by Florian Fontan:
+  the tree search over partial sheets that the beam fill is built on.

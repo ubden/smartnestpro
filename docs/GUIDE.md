@@ -1,0 +1,89 @@
+# SmartNestPro user guide
+
+[Türkçe](KILAVUZ.md) · [Installation](../README.en.md#installation) · [Terms of use](TERMS.md)
+
+## First start
+
+Three short steps: language and unit, what you cut and with which machine, and your company details. You can leave the company details empty; anything missing is asked for on the first document with a title block. **Try a sample job** opens and nests a ready-made job from your trade.
+
+## One job from start to finish
+
+1. **Drop your drawings.** DXF, DWG (beta), SVG, vector PDF and AI, LightBurn (beta). Drag files or a folder onto the window. You can also start from **Add a ready-made shape** (Ctrl+D) or **Import a part list** (Ctrl+L, Excel or CSV).
+2. **Confirm the size.** You see the real size of each drawing, the detected unit and the repairs. If it is wrong, one click scales it ×25.4, ×10 or ÷25.4. Scale a PDF by typing a known length.
+3. **Sheets and gaps.** Set the sheet size, count, part gap and edge margin in the panel on the right.
+4. **Nest** (Ctrl+Enter). The first result appears at once and improves until time is up. **Stop** (Esc) at any moment; the best result stays.
+5. **Export** (Ctrl+E). DXF, SVG, 1:1 PDF, reports, labels, cutting list, technical drawings or machine code.
+
+Every part that does not fit shows why, and what to do about it.
+
+## Editing by hand
+
+Drag a part, turn it with **R** and **E**, pin it with **P**. **Keep searching** leaves pinned parts alone and nests the rest again. An edit that fails the check is not accepted.
+
+## Methods
+
+| Cutting | Method | What it does |
+|---|---|---|
+| Laser, plasma, waterjet, router | Free shape | Parts inside holes, free rotation, irregular remnants, sheets with defects |
+| Panel saw | Saw | Every cut goes right across the panel; stage limit and cutting order |
+| Band saw, profiles, tubes | Bar | End trim and blade width; small jobs are proven optimal |
+| Fabric, leather | Roll and hide | One-way fabric, stripe and plaid matching, folds, quality zones |
+
+## Orders, stock, remnants
+
+- **Orders** (Alt+2): customer, due date, quantities. Create an order from drawings or Excel.
+- **Stock** (Alt+3): sheet, grade, heat number, rack, cost. A nesting can take sheets from stock and uses remnants first.
+- **Release** (Ctrl+R): sends the nesting to cutting and reserves the sheet. A released sheet never changes.
+- **Cut**: stock goes down, the order moves on and the remnant enters stock with its own number. This can be undone.
+- **Library** (Alt+4): parts with revisions. When a revision changes, affected nestings are marked.
+
+## Toolpaths and machine code
+
+> **The posts have not been tried on a real machine.** Try your first code with a dry run, then with a small part.
+
+1. **Settings → Toolpath and G-code**: leads, order, micro-joints, common-line cutting, post.
+2. **Settings → Machine and time**: speed, pierce time and kerf by material and thickness. SheetCam, Fusion and QtPlasmaC tables can be imported.
+3. Press **K** in the nesting to play the path on the sheet; problems are listed one by one.
+4. **Ctrl+G** writes the code. It is first read back and compared with the path; if they differ, no file is written.
+
+Bundled posts: LinuxCNC / QtPlasmaC, GRBL 1.1, Hypertherm EDGE Connect, generic ISO. You can copy and edit one; it is a small JavaScript file.
+
+## Costs and quotes
+
+**Ctrl+Q**: material, time, remnant credit, labour, extra operations, overhead, profit and tax. Hover over an amount to see how it was calculated. The **Quotation** tab produces a numbered PDF. Times are estimates that depend on your machine speeds.
+
+## Files and backups
+
+- A project is one `.snest` file and carries its drawings inside.
+- Settings, stock and orders are in this folder. To back them up, close the app and copy the folder.
+
+| System | Folder |
+|---|---|
+| Windows | `%LOCALAPPDATA%\org.smartnestpro.app` |
+| macOS | `~/Library/Application Support/org.smartnestpro.app` |
+| Linux | `~/.local/share/org.smartnestpro.app` |
+
+If the app closes unexpectedly, unsaved work is offered back at the next start.
+
+## Updates
+
+**Settings → About** shows the version and **Check now**. With your permission the app asks GitHub for the latest version at startup. On Windows a new version is downloaded, verified and installed from inside the app; on macOS and Linux the download page opens. Your settings and records are kept.
+
+## Command line
+
+```
+snp parts/ --plate 3000x1500x2 --gap 5 --edge 10 --time 30 --output nesting.dxf
+```
+
+`snp --help` lists every option. The exit code is 2 when some parts do not fit.
+
+## Shortcuts
+
+**Ctrl+K** searches all commands and shows their shortcuts. On macOS use ⌘ instead of Ctrl.
+
+## Common questions
+
+**A DWG does not open.** Save it as DXF and try again; DWG support is in beta.
+**A drawing gives no parts.** Its cut line is not closed. Look for open ends in the drawing details and choose **Close**.
+**Text does not become a cut line.** TEXT objects in DXF are not converted. Turn text into curves in your drawing program.
+**The window is empty on Linux.** Start the app with the environment variable `WEBKIT_DISABLE_DMABUF_RENDERER=1`.

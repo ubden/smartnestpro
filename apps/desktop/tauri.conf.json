@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SmartNestPro",
+  "identifier": "org.smartnestpro.app",
+  "build": {
+    "frontendDist": "../../ui/dist",
+    "devUrl": "http://localhost:5180",
+    "beforeDevCommand": { "script": "npm run dev", "cwd": "../../ui" },
+    "beforeBuildCommand": { "script": "npm run build", "cwd": "../../ui" }
+  },
+  "app": {
+    "windows": [
+      { "label": "main", "create": false, "title": "SmartNestPro", "width": 1360, "height": 860, "minWidth": 760, "minHeight": 560, "center": true, "backgroundColor": "#dde1e4" }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src blob:; object-src blob:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Ubden",
+    "homepage": "https://www.ubden.com/services/software-development/products/smartnestpro",
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "category": "GraphicsAndDesign",
+    "copyright": "© 2026 Ubden®",
+    "license": "GPL-3.0-only",
+    "shortDescription": "Kesim yerleşimi / Cutting layout nesting",
+    "longDescription": "Sac, panel, kumaş, deri ve tabela için açık kaynak kesim yerleşimi. Powered by Ubden®.",
+    "resources": { "../../LICENSE": "LICENSE", "../../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md" },
+    "fileAssociations": [{ "ext": ["snest"], "name": "SmartNestPro projesi", "description": "SmartNestPro projesi", "role": "Editor" }],
+    "macOS": { "minimumSystemVersion": "12.0", "signingIdentity": "-" },
+    "windows": {
+      "nsis": { "installMode": "currentUser", "languages": ["Turkish", "English"], "displayLanguageSelector": false, "installerHooks": "nsis/hooks.nsh" }
+    }
+  }
+}
