@@ -256,10 +256,14 @@ pub(crate) fn work(input: impl std::io::BufRead + Send) -> Vec<u8> {
     };
     let answer = || answer().map_err(|e| format!("{e:#}"));
     // Betiğin yığını ana iş parçacığınınkinden büyüktür; tarayıcıda yığın baştan büyük kurulur.
-    let reply: Reply<Value> = if snp_host::WEB { answer() } else { std::thread::scope(|s| {
-        let run = std::thread::Builder::new().stack_size(16 << 20).spawn_scoped(s, answer);
-        run.map_err(|e| e.to_string())?.join().unwrap_or_else(|_| Err("panik".into()))
-    }) };
+    let reply: Reply<Value> = if snp_host::WEB {
+        answer()
+    } else {
+        std::thread::scope(|s| {
+            let run = std::thread::Builder::new().stack_size(16 << 20).spawn_scoped(s, answer);
+            run.map_err(|e| e.to_string())?.join().unwrap_or_else(|_| Err("panik".into()))
+        })
+    };
     serde_json::to_vec(&reply).unwrap_or_default()
 }
 

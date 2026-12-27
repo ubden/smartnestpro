@@ -32,10 +32,7 @@ fn options(seconds: f64) -> SolveOptions {
 #[test]
 fn en_iyi_sonuc_denetimden_gecer() {
     let job = job("w03-kasa-parca");
-    let best = Race::start(&worker(), Tools { saw: None, ..Tools::vendor() }, job.clone(), Default::default(), options(4.0))
-        .unwrap()
-        .finish()
-        .unwrap();
+    let best = Race::start(&worker(), Tools { saw: None, ..Tools::vendor() }, job.clone(), Default::default(), options(4.0)).unwrap().finish().unwrap();
     let wanted: u32 = job.parts.iter().map(|p| p.quantity).sum();
     assert_eq!(checked(&job, &best.layout).unwrap().placed_parts, wanted as usize);
 }

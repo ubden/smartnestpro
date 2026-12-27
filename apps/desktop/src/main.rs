@@ -123,10 +123,25 @@ fn main() {
 mod tests {
     #[test]
     fn only_known_addresses_open() {
-        for good in ["https://www.ubden.com", "https://www.ubden.com/terms-of-use", "https://github.com/ubden/smartnestpro/releases/latest", "https://github.com/ubden/smartnestpro#readme", "mailto:support@ubden.com"] {
+        for good in [
+            "https://www.ubden.com",
+            "https://www.ubden.com/terms-of-use",
+            "https://github.com/ubden/smartnestpro/releases/latest",
+            "https://github.com/ubden/smartnestpro#readme",
+            "mailto:support@ubden.com",
+        ] {
             assert!(super::allowed(good), "{good}");
         }
-        for bad in ["https://www.ubden.com.ornek.net", "http://www.ubden.com", "https://github.com/ubden/smartnestpro2", "file:///C:/Windows", "calc.exe", "https://www.ubden.com/a b", "https://www.ubden.com/?x=%22", ""] {
+        for bad in [
+            "https://www.ubden.com.ornek.net",
+            "http://www.ubden.com",
+            "https://github.com/ubden/smartnestpro2",
+            "file:///C:/Windows",
+            "calc.exe",
+            "https://www.ubden.com/a b",
+            "https://www.ubden.com/?x=%22",
+            "",
+        ] {
             assert!(!super::allowed(bad), "{bad}");
         }
     }

@@ -29,7 +29,7 @@ npm --prefix ui run web:dev
 ```
 cargo test --profile hizli --workspace
 cargo clippy --workspace --all-targets
-cargo fmt --all
+cargo fmt
 npm --prefix ui run check
 ```
 
