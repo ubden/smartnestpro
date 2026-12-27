@@ -9,9 +9,9 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const version = JSON.parse(readFileSync(join(root, "ui/package.json"), "utf8")).version, name = `SmartNestPro_${version}_x64-setup.exe`;
 const sha = createHash("sha256").update(readFileSync(join(root, "dist/paket", name))).digest("hex").toUpperCase();
-const id = "Ubden.SmartNestPro", schema = "1.12.0", repo = "https://github.com/ubden/smartnestpro", day = new Date().toISOString().slice(0, 10);
+const id = "Ubden.SmartNestPro", schema = "1.28.0", repo = "https://github.com/ubden/smartnestpro", day = new Date().toISOString().slice(0, 10);
 const out = join(root, "dist/winget/manifests/u/Ubden/SmartNestPro", version);
-const text = (type, body) => `# yaml-language-server: $schema=https://aka.ms/winget-manifest.${type.toLowerCase()}.${schema}.schema.json\n\nPackageIdentifier: ${id}\nPackageVersion: ${version}\n${body.trim()}\nManifestType: ${type}\nManifestVersion: ${schema}\n`;
+const text = (type, body) => `# yaml-language-server: $schema=https://aka.ms/winget-manifest.${type}.${schema}.schema.json\n\nPackageIdentifier: ${id}\nPackageVersion: ${version}\n${body.trim()}\nManifestType: ${type}\nManifestVersion: ${schema}\n`;
 const common = (o) => `
 PackageLocale: ${o.locale}
 Publisher: Ubden

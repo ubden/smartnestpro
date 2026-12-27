@@ -23,14 +23,14 @@ Adres: https://ubden.github.io/smartnestpro/. Pages kaynağı "GitHub Actions" o
 
 ## 5. winget
 
-Yayın iş akışının `winget` dosyasında hazır bildirimler vardır. Yayım tamamlandıktan sonra Windows'ta dene, sonra gönder:
+Yayın iş akışının `winget` dosyasında hazır bildirimler vardır. Yayım tamamlandıktan sonra en yeni winget ile Windows'ta dene, sonra gönder. Paketler imzasızken `winget install --manifest` SmartScreen onayı sorar.
 
 ```
 winget validate --manifest manifests\u\Ubden\SmartNestPro\1.0.0
 winget install --manifest manifests\u\Ubden\SmartNestPro\1.0.0
 ```
 
-Göndermek için [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) deposuna çekme isteği açılır.
+Göndermek için [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) deposuna yalnız bu dört dosyayla çekme isteği açılır. İlki: [1.0.0](https://github.com/microsoft/winget-pkgs/pull/518972). Depo son bildirim şemasını ister; `tools/paket/winget.mjs` içindeki `schema` değerini önce [şema klasörüyle](https://github.com/microsoft/winget-pkgs/tree/master/doc/manifest/schema) karşılaştır.
 
 ## 6. SignPath başvurusu
 
