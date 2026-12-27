@@ -45,7 +45,7 @@ pub struct Failed {
     detail: String,
 }
 
-fn failed(code: &'static str, detail: impl ToString) -> Failed {
+pub fn failed(code: &'static str, detail: impl ToString) -> Failed {
     Failed { code, detail: detail.to_string() }
 }
 
@@ -147,9 +147,27 @@ pub fn fetch(file: &File, step: &mut dyn FnMut(f64)) -> Result<PathBuf, Failed> 
     Ok(to)
 }
 
-/// Kurulumu başlatır: `/P` yalnız ilerlemeyi gösterir, `/R` bitince uygulamayı yeniden açar.
-pub fn install(setup: &Path) -> Result<(), Failed> {
-    std::process::Command::new(setup).args(["/P", "/R"]).spawn().map(drop).map_err(|e| failed("disk", e))
+/// Kurulumu bekleyip uygulamayı açan komut. `/P` yalnız ilerlemeyi gösterir, `/UPDATE` silinmiş kısayolları geri getirmez.
+///
+/// Kurulumun kendi `/R` (yeniden aç) anahtarı kullanılmaz: her Windows'ta çalışmıyor ve kurulum
+/// yarıda kalırsa uygulama kapalı kalıyordu. Böyle, eski sürüm de olsa her durumda geri açılır.
+fn line(setup: &Path, app: &Path) -> String {
+    format!(r#"/D /S /C "start "" /wait "{}" /P /UPDATE & start "" "{}"""#, setup.display(), app.display())
+}
+
+/// Kurulumu başlatır; bitince `app` açılır.
+#[cfg(windows)]
+pub fn install(setup: &Path, app: &Path) -> Result<(), Failed> {
+    use std::os::windows::process::CommandExt;
+    const NO_WINDOW: u32 = 0x0800_0000;
+    let shell = std::env::var_os("SystemRoot").map_or("cmd.exe".into(), |r| Path::new(&r).join(r"System32\cmd.exe"));
+    std::process::Command::new(shell).raw_arg(line(setup, app)).creation_flags(NO_WINDOW).spawn().map(drop).map_err(|e| failed("disk", e))
+}
+
+/// Öteki sistemlerde paket yöneticisi veya indirme sayfası kullanılır (bkz. `wanted`).
+#[cfg(not(windows))]
+pub fn install(setup: &Path, app: &Path) -> Result<(), Failed> {
+    Err(failed("disk", line(setup, app)))
 }
 
 #[cfg(test)]
@@ -188,6 +206,34 @@ mod tests {
             assert!(r.newer && r.file.is_none() && r.size.is_none(), "{url} {digest}");
         }
         assert!(read("{}", "1.0.0", None).is_none() && read("<html>", "1.0.0", None).is_none());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn the_app_opens_again_after_setup() {
+        let dir = std::env::temp_dir().join(format!("snp guncelleme-{}", std::process::id()));
+        let odd = dir.join("kur & aç");
+        std::fs::create_dir_all(&odd).unwrap();
+        // Kurulum yerine bu test programının kopyası: `/P /UPDATE` adlı test olmadığı için hemen biter.
+        let (setup, app, seen) = (odd.join("kur.exe"), dir.join("uygulama.cmd"), dir.join("acildi.txt"));
+        std::fs::copy(std::env::current_exe().unwrap(), &setup).unwrap();
+        std::fs::write(&app, "@echo acildi>\"%~dp0acildi.txt\"\r\n@exit\r\n").unwrap();
+        install(&setup, &app).unwrap();
+        let opened = (0..200).any(|_| {
+            std::thread::sleep(Duration::from_millis(100));
+            seen.is_file()
+        });
+        assert!(opened);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// Elle: `SNP_KURULUM=…-setup.exe SNP_UYGULAMA=…\smartnestpro.exe cargo test -p smartnestpro -- --ignored gercek`
+    #[cfg(windows)]
+    #[test]
+    #[ignore]
+    fn gercek_kurulum() {
+        let path = |name| PathBuf::from(std::env::var_os(name).unwrap());
+        install(&path("SNP_KURULUM"), &path("SNP_UYGULAMA")).unwrap();
     }
 
     #[test]

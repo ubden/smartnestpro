@@ -65,7 +65,7 @@ async fn update_install(app: tauri::AppHandle, found: State<'_, Found>) -> Resul
     let teller = app.clone();
     let done = spawn_blocking(move || {
         let setup = update::fetch(&file, &mut |f| drop(teller.emit("update-progress", f)))?;
-        update::install(&setup)
+        update::install(&setup, &std::env::current_exe().map_err(|e| update::failed("disk", e))?)
     });
     done.await.unwrap_or(Ok(()))?;
     app.exit(0);
