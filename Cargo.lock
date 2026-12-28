@@ -4267,6 +4267,7 @@ name = "snp-engine"
 version = "1.0.1"
 dependencies = [
  "anyhow",
+ "clipper2-rust",
  "nestbolt-core",
  "nestbolt-validator",
  "serde",

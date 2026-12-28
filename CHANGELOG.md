@@ -2,12 +2,13 @@
 
 ## 1.0.1
 
-Almanca, ekran kartı olmadan çizim ve Windows paketinde iki küçük düzeltme. / German, drawing without a graphics card, and two small fixes in the Windows package.
+Almanca, daha hızlı maliyet hesabı, ekran kartı olmadan çizim ve Windows paketinde iki küçük düzeltme. / German, faster costing, drawing without a graphics card, and two small fixes in the Windows package.
 
 **Türkçe**
 
 - Program Almanca da konuşur: arayüz, iletiler, teknik resim, föy, etiket, teklif, liste ve örnek işler. Almanca başlıklı Excel ve CSV listeleri de tanınır.
 - Ekran kartı veya WebGL2 kullanılamıyorsa yerleşim yine çizilir; eskiden yalnız "WebGL2" yazıyordu.
+- Maliyet ve teklif penceresi çok daha çabuk açılır: 252 parçalık örnek işte ilk açılış 7 saniyeden 1 saniyeye indi. Hesaplanan sayılar değişmedi.
 - Tarayıcı demosunun üstünde, demo olduğunu ve ücretsiz tam sürümü gösteren kalıcı bir satır var.
 - README artık İngilizce açılır; Türkçesi `README.tr.md`, Almancası `README.de.md`.
 - `winget uninstall` programı pencere açmadan, sessizce kaldırır. Projelerin ve ayarların yerinde kalır.
@@ -17,6 +18,7 @@ Almanca, ekran kartı olmadan çizim ve Windows paketinde iki küçük düzeltme
 
 - The app now speaks German too: interface, messages, technical drawings, reports, labels, quotes, lists and sample jobs. Excel and CSV lists with German headings are recognised.
 - The nesting is drawn even when no graphics card or WebGL2 is available; before, only the word "WebGL2" appeared.
+- The cost and quote window opens much faster: in a sample job with 252 parts, the first opening went from 7 seconds to 1. The calculated figures are unchanged.
 - The browser demo has a permanent line at the top saying that it is a demo and where to get the free full version.
 - The README opens in English; Turkish is in `README.tr.md`, German in `README.de.md`.
 - `winget uninstall` removes the program silently, without opening a window. Your projects and settings stay.

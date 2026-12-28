@@ -3,7 +3,7 @@
 use std::{
     collections::{BTreeMap, HashSet},
     path::Path,
-    sync::Arc,
+    sync::{Arc, Mutex},
 };
 
 use anyhow::{Result, bail, ensure};
@@ -23,6 +23,7 @@ use snp_import::{Fix, Op, Settings, Style, Unit, Warning};
 use crate::{
     cost::Quote,
     finish::{Finish, Raw, cut_shape},
+    lock,
     messages::{Code, fail},
 };
 
@@ -871,7 +872,26 @@ impl Project {
         one.sheets.retain(|s| s.id == sheet);
         one.placements.retain(|p| p.sheet_id == sheet);
         match nest.method {
-            Method::Shape => remnant::rectangles(job, layout, sheet, size, most),
+            Method::Shape => {
+                // Artık aramak pahalıdır; aynı plaka aynı parçalarla yeniden aranmaz.
+                static KNOWN: Mutex<BTreeMap<Key, Vec<Rest>>> = Mutex::new(BTreeMap::new());
+                let mut on: Vec<_> = one.placements.iter().map(|p| &p.part_id).collect();
+                on.sort_unstable();
+                on.dedup();
+                let shapes: Vec<_> = job.parts.iter().filter(|x| on.contains(&&x.id)).map(|x| (&x.id, &x.geometry)).collect();
+                let places: Vec<_> = one.placements.iter().map(|p| (&p.part_id, &p.transform)).collect();
+                let key = key(&serde_json::to_vec(&(own(sheet), job.clearance, size, most, places, shapes))?);
+                if let Some(r) = lock(&KNOWN).get(&key) {
+                    return Ok(r.clone());
+                }
+                let rests = remnant::rectangles(job, layout, sheet, size, most)?;
+                let mut known = lock(&KNOWN);
+                if known.len() > 200 {
+                    known.clear();
+                }
+                known.insert(key, rests.clone());
+                Ok(rests)
+            }
             Method::Saw => {
                 // Yığın sırası plakalar arasıdır; tek plakada aranmaz.
                 let alone = Terms { stacks: BTreeMap::new(), ..terms.clone() };

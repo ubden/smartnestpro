@@ -432,3 +432,99 @@ fn sigdigi_kadar_ve_hedef() {
     s.nest(json!({}));
     assert!(t.elapsed() < Duration::from_secs(20), "{:?}", t.elapsed());
 }
+
+/// 1000 × 500 gibi bir plakada tek duran 200 × 100 parçanın çevresinde kalan en değerli dikdörtgenin alanı.
+fn around(v: &Value, [w, h]: [f64; 2], gap: f64) -> f64 {
+    let at = &v["result"]["layout"]["placements"][0]["transform"];
+    let n = |v: &Value| v.as_f64().unwrap();
+    let ((sin, cos), flip) = (n(&at["rotation_radians"]).sin_cos(), if at["mirrored"] == true { -1.0 } else { 1.0 });
+    let corners = [[0.0, 0.0], [200.0, 0.0], [200.0, 100.0], [0.0, 100.0]]
+        .map(|[x, y]| [x * flip * cos - y * sin + n(&at["translation"][0]), x * flip * sin + y * cos + n(&at["translation"][1])]);
+    let side = |k: usize| (corners.iter().map(|c| c[k]).fold(f64::MAX, f64::min) - gap, corners.iter().map(|c| c[k]).fold(f64::MIN, f64::max) + gap);
+    let ((x0, x1), (y0, y1)) = (side(0), side(1));
+    let strips = [[x0, h], [w - x1, h], [w, y0], [w, h - y1]];
+    let worth = |s: &[f64; 2]| snp_engine::remnant::worth(s[0].max(0.0), s[1].max(0.0));
+    let best = strips.iter().max_by(|a, b| worth(a).total_cmp(&worth(b))).unwrap();
+    best[0] * best[1]
+}
+
+/// Maliyetin pahalı bölümleri saklanır: girdisi değişen her hesap yenilenir, değişmeyen aynı kalır.
+#[test]
+fn maliyet_girdisi_degisince_yenilenir() {
+    let s = Shop::new("maliyet");
+    let set = |change: &dyn Fn(&mut Value)| {
+        let mut v = s.call("boot", json!({}))["settings"].clone();
+        change(&mut v);
+        s.call("settings.set", json!({ "settings": v }));
+    };
+    let laser = s.call("sector.apply", json!({ "settings": s.call("boot", json!({}))["settings"], "sector": "metal", "machine": "laser" }));
+    s.call("settings.set", json!({ "settings": laser }));
+    set(&|v| {
+        (v["process"]["hourly"], v["process"]["credit"], v["process"]["remnant"]) = (json!(1000.0), json!(0.5), json!(50.0));
+        v["cam"]["kerf"] = json!(0.2);
+    });
+    let id = s.rect("a.svg", 200.0, 100.0, "kes")["parts"][0]["id"].clone();
+    let plate = |w: f64, h: f64, cost: f64| {
+        s.call("plates.set", json!({ "plates": [{ "id": 7, "width": w, "height": h, "count": null, "cost": cost }] }));
+    };
+    plate(1000.0, 500.0, 800.0);
+    s.call("nest.set", json!({ "nest": { "gap": 4.0, "edge": 10.0, "seconds": 1.0 } }));
+    let cost = || s.call("cost.get", json!({}));
+    let n = |v: &Value, k: &str| v["cost"][k].as_f64().unwrap_or_else(|| panic!("{k}: {v}"));
+    let line =
+        |v: &Value, id: &str| v["cost"]["lines"].as_array().unwrap().iter().filter(|l| l["id"] == id).map(|l| l["amount"].as_f64().unwrap()).sum::<f64>();
+    // Artığın kenarı en çok boşluğun yuvarlama payı kadar (yüzde bir milimetre) içeridedir.
+    let kept = |c: &Value, v: &Value, size: [f64; 2]| {
+        let want = around(v, size, 4.0);
+        assert!((n(c, "kept") - want).abs() < 0.02 * size[0], "{} ≠ {want}", n(c, "kept"));
+    };
+
+    let v = s.nest(json!({}));
+    let first = cost();
+    kept(&first, &v, [1000.0, 500.0]);
+    assert_eq!(cost(), first);
+
+    // Yerleşim: parça plakanın ortasına taşınınca artık küçülür, geri alınca eski hesap döner.
+    let at = &v["result"]["layout"]["placements"][0]["transform"]["translation"];
+    let by = [450.0 - at[0].as_f64().unwrap(), 220.0 - at[1].as_f64().unwrap()];
+    let moved = s.call("layout.move", json!({ "items": [[id, 0]], "by": by }));
+    let c = cost();
+    kept(&c, &moved, [1000.0, 500.0]);
+    assert!(n(&c, "kept") < n(&first, "kept") - 1000.0 && line(&c, "credit") > line(&first, "credit"), "{c}");
+    s.call("undo", json!({}));
+    assert_eq!(cost(), first);
+
+    // Fiyat: yalnız tutarlar değişir.
+    set(&|v| v["process"]["hourly"] = json!(2000.0));
+    let c = cost();
+    assert!((line(&c, "machine") - 2.0 * line(&first, "machine")).abs() < 0.011 && line(&first, "machine") > 0.0, "{c}");
+    assert_eq!((c["cost"]["seconds"].clone(), c["cost"]["kept"].clone()), (first["cost"]["seconds"].clone(), first["cost"]["kept"].clone()));
+    set(&|v| v["process"]["hourly"] = json!(1000.0));
+    assert_eq!(cost(), first);
+
+    // Ayar: en küçük artık, kesim hızı ve kerf.
+    set(&|v| v["process"]["remnant"] = json!(600.0));
+    assert_eq!((n(&cost(), "kept"), line(&cost(), "credit")), (0.0, 0.0));
+    set(&|v| (v["process"]["remnant"], v["cam"]["kerf"]) = (json!(50.0), json!(1.2)));
+    // Yol her yandan yarım kerf dışarıdadır: dikdörtgende dört kenar da kerf farkı kadar uzar.
+    assert!((n(&cost(), "cut") - n(&first, "cut") - 4.0).abs() < 0.5, "{} {}", n(&cost(), "cut"), n(&first, "cut"));
+    set(&|v| v["cam"]["kerf"] = json!(0.2));
+    assert_eq!(cost(), first);
+
+    // Plaka: yeni yerleşime kadar hesap yoktur, sonra yeni ölçü ve fiyatla çıkar.
+    plate(1200.0, 600.0, 900.0);
+    assert_eq!(s.view()["stale"], true);
+    assert_eq!(cost(), Value::Null);
+    let v = s.nest(json!({}));
+    let c = cost();
+    kept(&c, &v, [1200.0, 600.0]);
+    assert_eq!((n(&c, "gross"), line(&c, "plate")), (720_000.0, 900.0));
+
+    // Parça: adet ikiye çıkınca kesim de ikiye katlanır.
+    s.call("part.set", json!({ "ids": [id], "quantity": 2 }));
+    assert_eq!(cost(), Value::Null);
+    s.nest(json!({}));
+    let two = cost();
+    assert_eq!((two["cost"]["parts"][0]["count"].as_u64(), n(&two, "net")), (Some(2), 40_000.0));
+    assert!((n(&two, "cut") - 2.0 * n(&c, "cut")).abs() < 0.5 && n(&two, "kept") < n(&c, "kept"), "{two}");
+}

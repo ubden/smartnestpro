@@ -6,7 +6,7 @@
 gh attestation verify SmartNestPro_1.0.0_x64-setup.exe --repo ubden/smartnestpro
 ```
 
-We plan to apply to the SignPath Foundation. If the application is accepted, the following applies and this page will say so:
+We have applied to the SignPath Foundation and are waiting for the answer. If the application is accepted, the following applies and this page will say so:
 
 > Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)
 

@@ -1,5 +1,6 @@
 //! Plakadan artık: kesimden sonra kalan malzemenin yeniden kullanılabilir parçaları.
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
+use clipper2_rust::{ClipType, Clipper64, FillRule, Paths64, Point64, PolyTree64};
 use nestbolt_validator::{Footprint, job::rectangle};
 use serde::{Deserialize, Serialize};
 
@@ -29,40 +30,67 @@ pub fn worth(width: f64, height: f64) -> f64 {
     h * h * (3.0 * w - h) / 12.0
 }
 
-/// Plakanın parçalardan, boşluklardan ve kusurlardan arta kalanı.
-fn free(job: &Job, layout: &Layout, sheet: &str) -> Result<Option<Footprint>> {
+/// Plaka ve ondan düşülecekler: kusurlar ve boşluklarıyla birlikte parçalar.
+fn taken(job: &Job, layout: &Layout, sheet: &str) -> Result<(Footprint, Vec<Footprint>)> {
     let s = layout.sheets.iter().find(|s| s.id == sheet).context("plaka yok")?;
     let stock = job.stocks.iter().find(|x| x.id == s.stock_id).context("plaka ölçüsü yok")?;
-    let mut left = Some(if stock.outline.is_empty() {
+    let whole = if stock.outline.is_empty() {
         Footprint::new(&rectangle(0.0, 0.0, stock.width, stock.height), Units::Mm, STILL)?
     } else {
         Footprint::from_polygons(&stock.outline, Units::Mm, STILL)?
-    });
-    let mut cut = |f: Footprint| -> Result<()> {
-        if let Some(l) = left.take() {
-            left = l.subtract(&f)?;
-        }
-        Ok(())
     };
+    let mut away = vec![];
     for d in &stock.defects {
-        cut(Footprint::new(d, Units::Mm, STILL)?)?;
+        away.push(Footprint::new(d, Units::Mm, STILL)?);
     }
     for p in layout.placements.iter().filter(|p| p.sheet_id == sheet) {
         let part = job.parts.iter().find(|x| x.id == p.part_id).context("parça yok")?;
         // Parçanın deliğinde kalan küçük pullar artık sayılmaz.
         let solid: Vec<Polygon> = put(&part.geometry, &p.transform).into_iter().map(|g| Polygon { outer: g.outer, holes: vec![] }).collect();
         for g in &solid {
-            cut(Footprint::new(g, Units::Mm, STILL)?.expand(job.clearance.max(0.01))?)?;
+            away.push(Footprint::new(g, Units::Mm, STILL)?.expand(job.clearance.max(0.01))?);
         }
     }
-    Ok(left)
+    Ok((whole, away))
+}
+
+/// Plakadan arta kalan. Hepsi tek işlemde düşülür: sırayla düşülse her adım o ana kadarki bütün
+/// sınırı yeniden işlerdi. Kesişmeler nanometre düzeyinde başka yuvarlanabilir.
+fn free(job: &Job, layout: &Layout, sheet: &str) -> Result<Vec<Polygon>> {
+    let (whole, taken) = taken(job, layout, sheet)?;
+    let mut away = vec![];
+    for f in &taken {
+        away.extend(paths(f)?);
+    }
+    let mut engine = Clipper64::new();
+    engine.add_subject(&paths(&whole)?);
+    engine.add_clip(&away);
+    let mut tree = PolyTree64::new();
+    ensure!(engine.execute_tree(ClipType::Difference, FillRule::NonZero, &mut tree, &mut vec![]) && engine.error_code() == 0, "artık hesaplanamadı");
+    let ring = |i: usize| tree.nodes[i].polygon().iter().map(|p| [p.x as f64 / SCALE, p.y as f64 / SCALE]).collect();
+    let solid = (1..tree.nodes.len()).filter(|i| !tree.is_hole(*i));
+    Ok(solid.map(|i| Polygon { outer: ring(i), holes: tree.nodes[i].children().iter().map(|j| ring(*j)).collect() }).collect())
+}
+
+/// Doğrulayıcının tam sayı ızgarası (1 nm).
+const SCALE: f64 = 1e6;
+
+fn paths(f: &Footprint) -> Result<Paths64> {
+    let ring = |r: &Vec<P>| r.iter().map(|p| Point64::new((p[0] * SCALE).round() as i64, (p[1] * SCALE).round() as i64)).collect();
+    Ok(f.polygons()?.iter().flat_map(|p| std::iter::once(&p.outer).chain(&p.holes)).map(ring).collect())
 }
 
 /// Gerçek şekilli artıklar: `size` mm'den dar uzantılar temizlenmiş, en değerlisi önde.
 pub fn shapes(job: &Job, layout: &Layout, sheet: &str, size: f64) -> Result<Vec<Rest>> {
-    let Some(free) = free(job, layout, sheet)? else { return Ok(vec![]) };
+    // Bu şekil stoğa yazılır: sırayla düşülür ki köşeleri önceki sürümlerdekiyle aynı kalsın.
+    let (whole, taken) = taken(job, layout, sheet)?;
+    let mut left = whole;
+    for f in &taken {
+        let Some(l) = left.subtract(f)? else { return Ok(vec![]) };
+        left = l;
+    }
     let mut out = vec![];
-    for piece in free.polygons()? {
+    for piece in left.polygons()? {
         let whole = Footprint::new(&piece, Units::Mm, STILL)?;
         // Aşındır, geri büyüt: ince diller kopar, kalan gövdenin kenarı yerinde kalır.
         for core in shrunk(std::slice::from_ref(&piece), size / 2.0).unwrap_or_default() {
@@ -141,12 +169,17 @@ fn tidy(mut r: Vec<P>) -> Vec<P> {
 /// En değerli boş dikdörtgenler; her biri öncekinin dışında kalan yerden seçilir.
 pub fn rectangles(job: &Job, layout: &Layout, sheet: &str, size: f64, most: usize) -> Result<Vec<Rest>> {
     const N: usize = 400;
-    let Some(free) = free(job, layout, sheet)? else { return Ok(vec![]) };
-    let [x0, y0, x1, y1] = free.bounds();
+    let polygons = free(job, layout, sheet)?;
+    if polygons.is_empty() {
+        return Ok(vec![]);
+    }
+    let [x0, y0, x1, y1] = polygons
+        .iter()
+        .flat_map(|p| &p.outer)
+        .fold([f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY], |b, p| [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[0]), b[3].max(p[1])]);
     let cell = ((x1 - x0).max(y1 - y0) / N as f64).max(0.5);
     let (nx, ny) = (((x1 - x0) / cell).ceil() as usize, ((y1 - y0) / cell).ceil() as usize);
     // Boş alanın her satırdaki aralıkları: bir hücre ancak alt, orta ve üst çizgisi doluysa sayılır.
-    let polygons = free.polygons()?;
     let lines: Vec<(P, P)> = polygons
         .iter()
         .flat_map(|p| std::iter::once(&p.outer).chain(&p.holes))
@@ -168,9 +201,11 @@ pub fn rectangles(job: &Job, layout: &Layout, sheet: &str, size: f64, most: usiz
             close(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t);
         }
     }
-    let inside =
-        |x: f64, y: f64| lines.iter().filter(|(a, b)| (a[1] > y) != (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]).count() % 2 == 1;
     for j in 0..ny {
+        // Satırın ortasını kesen kenarların kesiştiği yerler.
+        let y = y0 + (j as f64 + 0.5) * cell;
+        let across: Vec<f64> = lines.iter().filter(|(a, b)| (a[1] > y) != (b[1] > y)).map(|(a, b)| (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]).collect();
+        let inside = |x: f64| across.iter().filter(|v| x < **v).count() % 2 == 1;
         // Kapalı hücrelerin arasındaki her aralık tümüyle içeride ya da dışarıdadır.
         let mut i = 0;
         while i < nx {
@@ -179,7 +214,7 @@ pub fn rectangles(job: &Job, layout: &Layout, sheet: &str, size: f64, most: usiz
                 continue;
             }
             let end = (i..nx).find(|k| !grid[j * nx + k]).unwrap_or(nx);
-            if !inside(x0 + (i as f64 + 0.5) * cell, y0 + (j as f64 + 0.5) * cell) {
+            if !inside(x0 + (i as f64 + 0.5) * cell) {
                 grid[j * nx + i..j * nx + end].fill(false);
             }
             i = end;
