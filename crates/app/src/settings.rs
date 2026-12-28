@@ -400,6 +400,16 @@ pub struct Recent {
 
 pub struct Db(Connection);
 
+/// Yükseltmeden önce veritabanının kopyası: `ayarlar.yedek-2.db`.
+fn keep(db: &Connection, path: &Path, version: i64) -> Result<()> {
+    let copy = path.with_extension(format!("yedek-{version}.db"));
+    let temp = disk::beside(&copy);
+    disk::remove(&temp).ok();
+    db.execute("VACUUM INTO ?1", [temp.to_string_lossy()])?;
+    disk::rename(&temp, &copy)?;
+    Ok(())
+}
+
 impl Db {
     pub fn open(path: &Path) -> Result<Self> {
         let db = if WEB {
@@ -415,6 +425,10 @@ impl Db {
             db
         };
         let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
+        // Eski sürüme dönülebilsin ve yarım kalan yükseltme veriyi götürmesin.
+        if !WEB && (1..3).contains(&version) {
+            keep(&db, path, version).with_context(|| format!("Ayarların yedeği alınamadı: {}", path.display()))?;
+        }
         if version < 1 {
             db.execute_batch(
                 "BEGIN;
@@ -426,6 +440,9 @@ impl Db {
         }
         if version < 2 {
             db.execute_batch(crate::shop::SCHEMA)?;
+        }
+        if version < 3 {
+            db.execute_batch(crate::machines::SCHEMA)?;
         }
         db.pragma_update(None, "foreign_keys", "ON")?;
         Ok(Self(db))

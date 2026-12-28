@@ -93,6 +93,20 @@ export async function chooseCuts(): Promise<TableSource | null> {
   return file ? tableSource(file) : null;
 }
 
+/** Klasör seçtirir; ağdaki klasör de seçilebilir. */
+export async function chooseFolder(): Promise<string | null> {
+  if (web) return null;
+  if (!desktop) return window.prompt("C:\\, \\\\nas\\");
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  return open({ directory: true });
+}
+
+/** Seçilen küçük metin dosyasının içeriği. */
+export async function chooseText(extension: string): Promise<string | null> {
+  const [file] = await pick(`.${extension}`);
+  return file ? file.text() : null;
+}
+
 export async function chooseProject(): Promise<string | null> {
   if (page) {
     const [file] = await pick(".snest");

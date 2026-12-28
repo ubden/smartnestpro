@@ -2,7 +2,7 @@
 //! Değerler başlangıçtır; fiyat verilmez, örnek işlerdeki tutarlar örnek olduğunu adında söyler.
 use std::f64::consts::TAU;
 
-use anyhow::Result;
+use anyhow::{Result, ensure};
 use serde::Serialize;
 use snp_engine::{Repeat, Saw, Weave};
 use snp_geom::Point;
@@ -157,6 +157,21 @@ fn method(sector: &str, machine: &str) -> Method {
         ("textile", _) => Method::Roll,
         _ => Method::Shape,
     }
+}
+
+/// Yeni bir makinenin başlangıcı: türün hızı, boşluğu ve kesim yöntemi. Fiyatlar aynı kalır.
+pub fn start(mut s: Settings, tool: &str) -> Result<Settings> {
+    ensure!(ALL.iter().any(|k| k.machines.contains(&tool)), fail(Code::NotFound, &[]));
+    let same = s.machine == tool;
+    s.switch(tool);
+    // Aynı türden ikinci makine, ilkinin ayarlarıyla başlar.
+    if !same {
+        let (gap, edge, p) = machine(tool);
+        s.nest = Nest { gap, edge, method: method(&s.sector, tool), ..s.nest };
+        s.process =
+            Process { speed: p.speed, pierce: p.pierce, rapid: p.rapid, accel: p.accel, head: p.head, load: p.load, mark: p.mark.max(p.speed), ..s.process };
+    }
+    Ok(s)
 }
 
 /// Ayarları sektörün ve makinenin başlangıç değerlerine getirir. Kullanıcının fiyatları,

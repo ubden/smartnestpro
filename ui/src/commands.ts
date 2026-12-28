@@ -1,5 +1,5 @@
 import { type Text, t } from "./i18n";
-import { chooseTable } from "./api";
+import { chooseTable, web } from "./api";
 import { openTable } from "./dialogs/Table";
 import { hasPath } from "./cam";
 import { go } from "./shop";
@@ -29,6 +29,8 @@ export const COMMANDS: Command[] = [
   { id: "nest", keys: "Ctrl+Enter", run: () => void actions.nest(), on: () => loaded() && !get().view!.running && !get().review.length },
   { id: "stop", keys: "Esc", run: () => void actions.stop(), on: () => !!get().view?.running },
   { id: "export", keys: "Ctrl+E", run: () => set({ dialog: "export" }), on: loaded },
+  { id: "sendMachine", keys: "Ctrl+Shift+E", run: () => set({ dialog: "send" }), on: () => !web && laid() && !get().view!.running },
+  { id: "sendPartner", run: () => set({ dialog: "partner" }), on: () => laid() && !get().view!.running },
   { id: "camPath", keys: "K", run: toggleRoute, on: () => laid() && hasPath() && !get().view!.running },
   { id: "outNc", keys: "Ctrl+G", run: () => set({ dialog: "nc" }), on: () => laid() && hasPath() },
   { id: "technicalDrawing", keys: "T", run: () => set({ dialog: "drawing" }), on: loaded },
@@ -44,6 +46,7 @@ export const COMMANDS: Command[] = [
   { id: "pageOrders", keys: "Alt+2", run: () => go("orders") },
   { id: "pageStock", keys: "Alt+3", run: () => go("stock") },
   { id: "pageLibrary", keys: "Alt+4", run: () => go("library") },
+  { id: "pageMachines", keys: "Alt+5", run: () => go("machines"), on: () => !web },
   { id: "save", keys: "Ctrl+S", run: () => void actions.save(), on: () => !!get().view?.files.length },
   { id: "saveAs", keys: "Ctrl+Shift+S", run: () => void actions.save(true), on: () => !!get().view?.files.length },
   { id: "open", keys: "Ctrl+O", run: actions.open },

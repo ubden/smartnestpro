@@ -339,7 +339,8 @@ impl App {
             }
             "sheet.release" => {
                 let sheets: Vec<String> = arg(a, "sheets")?;
-                self.commit(|p, db| {
+                let programs = self.commit(|p, db| {
+                    let mut programs = vec![];
                     ensure!(!p.stale(), fail(Code::Stale, &[]));
                     let mut r = p.result.take().ok_or_else(|| fail(Code::NoResult, &[]))?;
                     p.verify(&r)?;
@@ -347,6 +348,7 @@ impl App {
                         let (own, placements, parts) = detach(&mut r, sheet)?;
                         let plate = r.plates.iter().find(|x| x.id.to_string() == own.stock_id).ok_or_else(|| fail(Code::NotFound, &[]))?.clone();
                         let (program, number) = shop::release(db, &p.uid, plate.stock, &doc(p, &plate, &parts)?)?;
+                        programs.push(program);
                         let id = p.id();
                         p.released.push(Released {
                             id,
@@ -367,8 +369,10 @@ impl App {
                         r.input = p.input();
                         p.result = Some(r);
                     }
-                    Ok(())
+                    Ok(programs)
                 })?;
+                // Yayım bitti; saklanamayan dosya gönderirken yeniden üretilir.
+                self.keep(&programs).ok();
             }
             "sheet.unrelease" => {
                 let id: u32 = arg(a, "id")?;

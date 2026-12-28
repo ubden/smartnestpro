@@ -1,0 +1,33 @@
+[package]
+name = "snp-link"
+description = "Dosyayı atölyeye ulaştırır: ağ klasörü, FTP, SFTP, makine denetleyicisi, etiket yazıcısı. Makineyi çalıştırmaz."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+# Tarayıcıda ağ bağlantısı yoktur; orada yalnız türler ve ad kuralı derlenir.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+keyring = "4.2"
+rand = "0.10"
+russh = { version = "0.67", default-features = false, features = ["ring", "flate2", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1"] }
+russh-sftp = "4.0"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.7"
+sha2 = "0.11"
+suppaftp = { version = "13.1", default-features = false, features = ["rustls-ring", "deprecated"] }
+tokio = { version = "1", features = ["io-util", "net", "rt", "time"] }
+ureq = { version = "3.6", default-features = false }
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+rand = "0.10"
+rcgen = { version = "0.14", default-features = false, features = ["ring"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

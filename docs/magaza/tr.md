@@ -54,7 +54,7 @@ MAKİNE KODU YAZAR
 • LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect ve genel ISO kodu
 
 DOSYALARIN SENDE KALIR
-Hesap, abonelik ve reklam yoktur. Çizimlerin, müşteri ve firma bilgilerin hiçbir yere gönderilmez. Program internetsiz çalışır. Türkçe, İngilizce ve Almanca, milimetre ve inç kullanabilirsin.
+Hesap, abonelik ve reklam yoktur. Çizimlerin, müşteri ve firma bilgilerin bilgisayarında durur; yalnız senin eklediğin makineye, ortağa veya yazıcıya, sen gönderince gider. Program internetsiz çalışır. Türkçe, İngilizce ve Almanca, milimetre ve inç kullanabilirsin.
 
 BİLMEN GEREKENLER
 • Hazır makine kodu şablonları gerçek bir makinede denenmedi. İlk kesimden önce mutlaka kuru çalıştırma yap, ardından küçük bir parçayla dene.

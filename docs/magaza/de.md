@@ -54,7 +54,7 @@ SCHREIBT MASCHINENCODE
 • LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect und allgemeiner ISO-Code
 
 IHRE DATEIEN BLEIBEN BEI IHNEN
-Kein Konto, kein Abo, keine Werbung. Zeichnungen, Kunden- und Firmendaten werden nirgendwohin gesendet. Das Programm arbeitet ohne Internet. Deutsch, Englisch und Türkisch, Millimeter und Zoll.
+Kein Konto, kein Abo, keine Werbung. Zeichnungen, Kunden- und Firmendaten bleiben auf Ihrem Rechner; Dateien gehen nur an eine Maschine, einen Partner oder einen Drucker, den Sie eintragen, und nur, wenn Sie sie senden. Das Programm arbeitet ohne Internet. Deutsch, Englisch und Türkisch, Millimeter und Zoll.
 
 GUT ZU WISSEN
 • Die mitgelieferten Vorlagen für Maschinencode wurden an keiner echten Maschine erprobt. Fahren Sie vor dem ersten Schnitt immer einen Leerlauf und probieren Sie dann ein kleines Teil.

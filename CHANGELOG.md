@@ -1,5 +1,31 @@
 # Değişiklikler / Changelog
 
+## Yayımlanmadı / Unreleased
+
+Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider. / Send a nesting to the machine, a partner or a label printer without leaving the app.
+
+**Türkçe**
+
+- Yeni **Makineler** sayfası: birden çok makine; her birinin kesim ayarı, bağlantısı ve dosya adı kuralı ayrıdır. Bugünkü makinen ve ayarların ilk kayıt olur.
+- Gönderme yolları: klasör ve ağ paylaşımı (NAS), FTP, FTPS, SFTP, FluidNC, grblHAL, Duet, MASSO Link. Program makineyi başlatmaz, yalnız dosya taşır.
+- Dosya geçici adla yazılır, geri okunup karşılaştırılır, sonra adını alır. Var olan dosyanın üstüne sormadan yazılmaz. Ulaşılamayan makine için dosya sırada bekler.
+- Yayımlanan programın dosyası revizyonu ve özetiyle saklanır. Makinede eskisi duruyorsa uyarılırsın.
+- Ortağa üretim paketi: tek ZIP, program kurmadan tarayıcıda açılır; isteğe bağlı parola ve imza, "teslim aldım" yanıtı.
+- Etiketler ağdaki Zebra uyumlu yazıcıya doğrudan basılır.
+- Proje kapalıyken "kesildi" işaretlenen plaka, proje açılınca da kesilmiş görünür.
+- Bu bağlantılar sahte sunucularla sınandı, gerçek makinede henüz denenmedi.
+
+**English**
+
+- New **Machines** page: several machines, each with its own cutting settings, connection and file name rule. Your current machine and settings become the first entry.
+- Routes: folder and network share (NAS), FTP, FTPS, SFTP, FluidNC, grblHAL, Duet, MASSO Link. The app never starts a machine, it only carries files.
+- A file is written under a temporary name, read back and compared, then gets its name. Existing files are never overwritten without asking. If a machine cannot be reached, the file waits.
+- The file of a released program is kept with its revision and checksum. You are warned when an older one is still on the machine.
+- Production package for a partner: one ZIP that opens in a browser without installing anything; optional password and signature, and a "received" reply.
+- Labels print directly on a Zebra-compatible network printer.
+- A sheet marked as cut while its project is closed also shows as cut when the project is opened.
+- These connections were tested against simulated servers, not yet on real machines.
+
 ## 1.0.1
 
 Almanca, daha hızlı maliyet hesabı, ekran kartı olmadan çizim ve Windows paketinde iki küçük düzeltme. / German, faster costing, drawing without a graphics card, and two small fixes in the Windows package.

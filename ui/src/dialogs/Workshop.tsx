@@ -4,6 +4,7 @@ import { len, num, type Text, t, unitName } from "../i18n";
 import { actions, notify, useApp } from "../store";
 import type { Cutting, ImportedCut, Process, Settings } from "../types";
 import { Check, Icon, NumberField, Row } from "../ui";
+import { ActiveMachine } from "../pages/Machines";
 import { QuoteForm } from "./Cost";
 
 type Field = Exclude<keyof Process, "table">;
@@ -77,6 +78,7 @@ export function MachinePage() {
   };
   return (
     <>
+      <ActiveMachine />
       <p className="note">{t("processText")}</p>
       {row("speed", "speed", minute, { length: true })}
       {row("mark", "markSpeed", minute, { length: true })}

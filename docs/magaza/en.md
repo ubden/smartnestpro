@@ -54,7 +54,7 @@ WRITES MACHINE CODE
 • LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect and generic ISO code
 
 YOUR FILES STAY WITH YOU
-No account, no subscription and no ads. Your drawings, customers and company details are never sent anywhere. The app works without an internet connection. English, German and Turkish, millimetres and inches.
+No account, no subscription and no ads. Your drawings, customers and company details stay on your computer; files go only to a machine, partner or printer you add, and only when you send them. The app works without an internet connection. English, German and Turkish, millimetres and inches.
 
 GOOD TO KNOW
 • The bundled machine code templates have not been tried on a real machine. Always do a dry run before the first cut, then try a small part.

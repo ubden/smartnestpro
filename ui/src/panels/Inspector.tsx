@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { web } from "../api";
 import { filled, type Sheet, sheetsOf, spent } from "../canvas/build";
+import { SentTo } from "../dialogs/Send";
 import { Setting } from "../hints";
 import { count, area, date, len, num, percent, size, t, unitName } from "../i18n";
 import { both } from "../shop";
@@ -160,9 +162,11 @@ function SheetBox({ sheet, index }: { sheet: Sheet; index: number }) {
       {r ? (
         <>
           <p className="facts">{t(r.cut ? "cutSince" : "releasedSince", date(r.date))}</p>
+          <SentTo program={r.program} />
           <div className="buttons">
             {!r.cut && <button className="main" onClick={() => set({ dialog: { cut: r.id } })}><Icon name="check" size={16} />{t("markCut")}</button>}
             <button onClick={() => void both(r.cut ? "sheet.uncut" : "sheet.unrelease", { id: r.id })}><Icon name="undo" size={16} />{t(r.cut ? "undoCut" : "unrelease")}</button>
+            {!web && !r.cut && r.program !== null && <button onClick={() => set({ dialog: "send" })}><Icon name="send" size={16} />{t("sendMachine")}</button>}
           </div>
         </>
       ) : (

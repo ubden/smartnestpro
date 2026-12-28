@@ -38,7 +38,7 @@ export interface Plate {
 }
 export interface Weave { step: [number, number]; offset: [number, number] }
 /** Yayımlanmış plaka: değişmez. */
-export interface Released { id: number; number: string; date: string; plate: Plate; parts: Used[]; placements: Placement[]; cut: number | null; nest?: Nest | null }
+export interface Released { id: number; number: string; date: string; /** Atölye kaydındaki program. */ program: number | null; plate: Plate; parts: Used[]; placements: Placement[]; cut: number | null; nest?: Nest | null }
 export type Method = "shape" | "saw" | "bar" | "roll";
 export interface Saw { stages: number; first: "any" | "length" | "width"; strip: number; few: boolean }
 export type Repeat = "off" | "auto" | { times: number };

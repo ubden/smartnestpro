@@ -1,9 +1,13 @@
 import { useMemo, useState } from "react";
 import { area, date, len, money, num, percent, size, type Text, t, unitName } from "../i18n";
 import { both, change, free, go, type Program, refresh, type Stock, useShop } from "../shop";
+import { web } from "../api";
+import { SentTo } from "../dialogs/Send";
+import { useLinks } from "../links";
 import { saveTable } from "../output";
 import { act, set, useApp } from "../store";
 import { Check, Choice, Close, Icon, Modal, NumberField } from "../ui";
+import { stateText } from "./Machines";
 
 type Tab = "sheets" | "programs" | "summary";
 const EMPTY: Stock = {
@@ -156,8 +160,13 @@ export function StockForm({ stock, close }: { stock: Stock; close: () => void })
 
 function Programs() {
   const { programs, stocks, ready } = useShop();
+  const { deliveries } = useLinks();
   const [open, setOpen] = useState<number | null>(null);
   const cancel = (p: Program) => void change("shop.program.cancel", { id: p.id });
+  const sent = (id: number) => {
+    const d = deliveries.find((x) => x.program === id && x.state !== "cancelled");
+    return d && <span className={`state ${d.state === "failed" ? "late" : ""}`} title={d.place_name}>{stateText(d)}</span>;
+  };
   if (ready && !programs.length) return <div className="none"><h2>{t("noPrograms")}</h2><p>{t("noProgramsText")}</p></div>;
   return (
     <div className="scroll">
@@ -169,12 +178,13 @@ function Programs() {
               <td><button className="link" aria-expanded={open === p.id}>{p.number}</button></td><td className="long" title={p.doc.project}>{p.doc.project}</td>
               <td>{[p.doc.code, size([p.doc.width, p.doc.height])].filter(Boolean).join(" · ")}</td><td className="minor">{[p.doc.material, p.doc.thickness ? `${len(p.doc.thickness)} ${unitName()}` : ""].filter(Boolean).join(" ")}</td>
               <td className="n">{p.doc.parts.reduce((s, x) => s + x.quantity, 0)}</td><td className="n">{percent(p.doc.placed / (p.doc.area || 1))}</td>
-              <td className="minor">{date(p.released)}</td><td>{p.cut ? date(p.cut) : <span className="state open">{t("stateReleased")}</span>}</td>
-              <td>{p.state === "released" && <button onClick={() => cancel(p)}>{t("cancelProgram")}</button>}</td>
+              <td className="minor">{date(p.released)}</td><td>{p.cut ? date(p.cut) : <span className="state open">{t("stateReleased")}</span>}{!p.cut && sent(p.id)}</td>
+              <td className="does"><div>{!web && p.state === "released" && <button title={t("sendMachine")} onClick={() => set({ dialog: { send: [p.id] } })}><Icon name="send" size={15} />{t("send")}</button>}{p.state === "released" && <button onClick={() => cancel(p)}>{t("cancelProgram")}</button>}</div></td>
             </tr>,
             ...(open === p.id ? [
               <tr key={`${p.id}d`} className="inner"><td /><td colSpan={8}>
                 <p className="facts">{[p.doc.material, p.doc.thickness ? `${len(p.doc.thickness)} ${unitName()}` : ""].filter(Boolean).join(" ")} · {t("releasedSince", date(p.released))}</p>
+                <SentTo program={p.id} />
                 <ul>{p.doc.parts.map((x, i) => <li key={i}>{x.name} × {x.quantity} <small>{[x.code, x.order, x.customer].filter(Boolean).join(" · ")}</small></li>)}</ul>
                 {!!p.doc.remnants.length && <p>{t("remnants")}: {p.doc.remnants.map((id) => stocks.find((s) => s.id === id)?.code ?? "?").join(", ")}</p>}
               </td></tr>,

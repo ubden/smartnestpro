@@ -10,18 +10,23 @@ publish.workspace = true
 [dependencies]
 anyhow.workspace = true
 base64 = "0.22"
+flate2 = "1.1"
 rusqlite = { version = "0.44", features = ["serialize"] }
 serde.workspace = true
 serde_json.workspace = true
+sha2 = "0.11"
 snp-cam.workspace = true
 snp-engine.workspace = true
 snp-export.workspace = true
 snp-geom.workspace = true
 snp-host.workspace = true
 snp-import.workspace = true
+snp-link.workspace = true
+zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 rusqlite = { version = "0.44", features = ["bundled"] }
+zip = { version = "9.10", default-features = false, features = ["aes-crypto"] }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 rusqlite = { version = "0.44", features = ["ffi-sqlite-wasm-rs", "wasm-bindgen"] }

@@ -86,9 +86,9 @@ export async function both<T extends object>(name: string, args: Record<string, 
 export const left = (l: Line) => Math.max(0, l.quantity - l.cut - l.released);
 export const customerName = (id: number | null) => shop.customers.find((c) => c.id === id)?.name ?? "";
 export const free = (s: Stock) => Math.max(0, s.count - s.reserved);
-export const go = (page: "job" | "orders" | "stock" | "library") => {
+export const go = (page: "job" | "orders" | "stock" | "library" | "machines") => {
   setApp({ page });
-  if (page !== "job") void refresh();
+  if (page !== "job" && page !== "machines") void refresh();
 };
 /** Bugünün tarihi, yerel saatle: `2026-12-31`. */
 export const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);

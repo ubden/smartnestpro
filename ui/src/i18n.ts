@@ -1,4 +1,5 @@
 import * as atolye from "./texts/atolye";
+import * as baglanti from "./texts/baglanti";
 import * as belge from "./texts/belge";
 import * as cam from "./texts/cam";
 import * as giris from "./texts/giris";
@@ -7,7 +8,7 @@ import * as sektor from "./texts/sektor";
 import type { Language, Settings } from "./types";
 
 const tr = {
-  ...atolye.tr, ...belge.tr, ...cam.tr, ...giris.tr, ...hakkinda.tr, ...sektor.tr,
+  ...atolye.tr, ...baglanti.tr, ...belge.tr, ...cam.tr, ...giris.tr, ...hakkinda.tr, ...sektor.tr,
   parts: "Parçalar", sheets: "Plakalar", sheet: "Plaka", layout: "Yerleşim", addFiles: "Dosya ekle", nest: "Yerleştir", nestMore: "Aramayı sürdür",
   stop: "Durdur", export: "Dışa aktar", save: "Kaydet", saveAs: "Farklı kaydet", open: "Proje aç", newProject: "Yeni proje", undo: "Geri al", redo: "Yinele",
   settings: "Ayarlar", company: "Firma bilgisi", commands: "Komutlar", search: "Komut ara", noCommand: "Eşleşen komut yok", untitled: "Adsız proje",
@@ -38,7 +39,7 @@ const tr = {
   language: "Dil", unit: "Ölçü birimi", inch: "inç", currency: "Para birimi", theme: "Tema", system: "Sistem", light: "Açık", dark: "Koyu",
   welcome: "Hoş geldin", welcomeText: "Üç kısa adım; hepsini sonradan değiştirebilirsin.", sectorTitle: "Ne kesiyorsun?", machineTitle: "Hangi makineyle?", presetNote: "Boşluk ve plaka ölçüleri başlangıç değeridir; kendi makinene göre düzelt.",
   next: "Devam", finish: "Başla",
-  companyTitle: "Föylerde görünecek bilgiler", companyText: "Antetli çıktılarda kullanılır, bilgisayarından çıkmaz. Boş bırakabilirsin.",
+  companyTitle: "Föylerde görünecek bilgiler", companyText: "Yalnız senin oluşturduğun belgelerin antedinde görünür. Boş bırakabilirsin.",
   companyName: "Firma adı", address: "Adres", phone: "Telefon", email: "E-posta", taxOffice: "Vergi dairesi", taxNo: "Vergi no", drawnBy: "Çizen", approvedBy: "Onaylayan",
   defaultsText: "Yeni projeler bu değerlerle başlar.", saveDefaults: "Şu anki plaka ve boşlukları varsayılan yap", general: "Genel", engines: "Motorlar",
   badNumber: "Geçersiz sayı", selectAll: "Tümünü seç", deletePart: "Parçayı sil", showParts: "Parçaları göster", showLayout: "Yerleşimi göster", project: "Proje",
@@ -50,7 +51,7 @@ const tr = {
 export type Text = keyof typeof tr;
 
 const en: Record<Text, string> = {
-  ...atolye.en, ...belge.en, ...cam.en, ...giris.en, ...hakkinda.en, ...sektor.en,
+  ...atolye.en, ...baglanti.en, ...belge.en, ...cam.en, ...giris.en, ...hakkinda.en, ...sektor.en,
   parts: "Parts", sheets: "Sheets", sheet: "Sheet", layout: "Nesting", addFiles: "Add files", nest: "Nest", nestMore: "Keep searching",
   stop: "Stop", export: "Export", save: "Save", saveAs: "Save as", open: "Open project", newProject: "New project", undo: "Undo", redo: "Redo",
   settings: "Settings", company: "Company details", commands: "Commands", search: "Search commands", noCommand: "No matching command", untitled: "Untitled project",
@@ -81,7 +82,7 @@ const en: Record<Text, string> = {
   language: "Language", unit: "Unit", inch: "inch", currency: "Currency", theme: "Theme", system: "System", light: "Light", dark: "Dark",
   welcome: "Welcome", welcomeText: "Three short steps; you can change everything later.", sectorTitle: "What do you cut?", machineTitle: "With which machine?", presetNote: "Spacing and sheet sizes are starting values; adjust them to your machine.",
   next: "Next", finish: "Start",
-  companyTitle: "Details shown on printed sheets", companyText: "Used in title blocks and never leaves your computer. You can leave it empty.",
+  companyTitle: "Details shown on printed sheets", companyText: "Appears only in the title blocks of documents you create. You can leave it empty.",
   companyName: "Company name", address: "Address", phone: "Phone", email: "Email", taxOffice: "Tax office", taxNo: "Tax no.", drawnBy: "Drawn by", approvedBy: "Approved by",
   defaultsText: "New projects start with these values.", saveDefaults: "Make the current sheets and spacing the default", general: "General", engines: "Engines",
   badNumber: "Invalid number", selectAll: "Select all", deletePart: "Delete part", showParts: "Show parts", showLayout: "Show nesting", project: "Project",
@@ -91,7 +92,7 @@ const en: Record<Text, string> = {
 };
 
 const de: Record<Text, string> = {
-  ...atolye.de, ...belge.de, ...cam.de, ...giris.de, ...hakkinda.de, ...sektor.de,
+  ...atolye.de, ...baglanti.de, ...belge.de, ...cam.de, ...giris.de, ...hakkinda.de, ...sektor.de,
   parts: "Teile", sheets: "Platten", sheet: "Platte", layout: "Nesting", addFiles: "Dateien hinzufügen", nest: "Verschachteln", nestMore: "Weitersuchen",
   stop: "Anhalten", export: "Ausgeben", save: "Speichern", saveAs: "Speichern unter", open: "Projekt öffnen", newProject: "Neues Projekt", undo: "Rückgängig", redo: "Wiederholen",
   settings: "Einstellungen", company: "Firmendaten", commands: "Befehle", search: "Befehl suchen", noCommand: "Kein passender Befehl", untitled: "Unbenanntes Projekt",
@@ -122,7 +123,7 @@ const de: Record<Text, string> = {
   language: "Sprache", unit: "Einheit", inch: "Zoll", currency: "Währung", theme: "Design", system: "System", light: "Hell", dark: "Dunkel",
   welcome: "Willkommen", welcomeText: "Drei kurze Schritte; alles lässt sich später ändern.", sectorTitle: "Was schneiden Sie?", machineTitle: "Mit welcher Maschine?", presetNote: "Abstände und Plattenmaße sind Startwerte; passen Sie sie an Ihre Maschine an.",
   next: "Weiter", finish: "Starten",
-  companyTitle: "Angaben auf Ausdrucken", companyText: "Wird in Schriftfeldern verwendet und verlässt Ihren Rechner nie. Sie können es leer lassen.",
+  companyTitle: "Angaben auf Ausdrucken", companyText: "Erscheint nur im Schriftfeld der Dokumente, die Sie erstellen. Sie können es leer lassen.",
   companyName: "Firmenname", address: "Anschrift", phone: "Telefon", email: "E-Mail", taxOffice: "Finanzamt", taxNo: "Steuer-Nr.", drawnBy: "Erstellt von", approvedBy: "Genehmigt von",
   defaultsText: "Neue Projekte beginnen mit diesen Werten.", saveDefaults: "Aktuelle Platten und Abstände als Vorgabe speichern", general: "Allgemein", engines: "Rechenverfahren",
   badNumber: "Ungültige Zahl", selectAll: "Alles auswählen", deletePart: "Teil löschen", showParts: "Teile zeigen", showLayout: "Nesting zeigen", project: "Projekt",
@@ -150,7 +151,7 @@ export const count = (n: number, noun: Text) => single(`${n} ${t(noun)}`);
 const ONE = /(?<![\d.,])1 (label|remnant|warning|stage|sheet|program|row|revision|record|project|pc|pass(?=es)|part|piece|page|outline|order|object|line|file|cut|curve|cell|arc|hour|bridge|hole)(?:e?s)\b(?: (are|were|have|do)\b)?/g;
 
 const EIN: Record<string, string> = {Teile: "Teil", Platten: "Platte", Löcher: "Loch", Stege: "Steg", Seiten: "Seite", Dateien: "Datei", Zeilen: "Zeile", Zellen: "Zelle", Warnungen: "Warnung", Objekte: "Objekt", Programme: "Programm", Aufträge: "Auftrag", Projekten: "Projekt", Revisionen: "Revision", Stufen: "Stufe", Etiketten: "Etikett", Schnitte: "Schnitt", Durchgänge: "Durchgang", Bögen: "Bogen", Kurven: "Kurve", Schnittlinien: "Schnittlinie", Markierlinien: "Markierlinie", Konturen: "Kontur", Datensätze: "Datensatz", Reste: "Rest", Tage: "Tag", Pflichtfelder: "Pflichtfeld"};
-const TUT: Record<string, string> = {werden: "wird", wurden: "wurde", sind: "ist", haben: "hat", passen: "passt", liegen: "liegt", kreuzen: "kreuzt", aktualisieren: "aktualisiert", kommen: "kommt", konnten: "konnte"};
+const TUT: Record<string, string> = {werden: "wird", wurden: "wurde", sind: "ist", haben: "hat", passen: "passt", liegen: "liegt", kreuzen: "kreuzt", aktualisieren: "aktualisiert", kommen: "kommt", konnten: "konnte", warten: "wartet"};
 /** "1 Teile werden" → "1 Teil wird", "1 offene Schnittlinien liegen" → "1 offene Schnittlinie liegt". */
 const EINS = new RegExp(`(?<![\\d.,])1 (offene )?(${Object.keys(EIN).join("|")})(?![\\p{L}])(?: (${Object.keys(TUT).join("|")})(?![\\p{L}]))?`, "gu");
 

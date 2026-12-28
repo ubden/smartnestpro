@@ -47,10 +47,13 @@ What the app stores
 The app stores what you type or open in it: drawings, projects, settings, your company details, and the customers, orders, quotes and stock records you create. These records can contain personal information, such as the name, telephone number, e-mail address or postal address of a customer contact.
 
 Where it is stored
-Everything is stored only on your own computer. We do not receive it, cannot see it and do not share it with anyone. The app has no account, no usage tracking and no advertising.
+Everything is stored on your own computer. We do not receive it, cannot see it and do not share it with anyone. The app has no account, no usage tracking and no advertising.
 
 Internet use
-The version from the Microsoft Store does not contact us or any other server on its own. Microsoft delivers its updates. If you click a link in the app, such as our website or the source code page, your browser opens it and that website's own privacy policy applies. The app draws its window with Microsoft Edge WebView2, a Microsoft component of Windows that is covered by Microsoft's own privacy statement.
+The version from the Microsoft Store does not contact us, and contacts another server only if you add it as a machine, partner or printer. Microsoft delivers its updates. If you click a link in the app, such as our website or the source code page, your browser opens it and that website's own privacy policy applies. The app draws its window with Microsoft Edge WebView2, a Microsoft component of Windows that is covered by Microsoft's own privacy statement.
+
+Sending files
+If you add a machine, a partner or a label printer, the app sends the files you choose to the address you entered, and nowhere else. A package for a partner contains no prices, and customer names only if you turn them on. Passwords are kept in Windows Credential Manager. The receiving side handles the files under its own rules.
 
 Your control
 You can change or delete the records in the app at any time. If you uninstall the app, Windows deletes its settings, orders and stock records. Project files and documents that you saved in your own folders stay until you delete them.
@@ -69,10 +72,13 @@ Program neyi saklar
 Yazdıklarını ve açtıklarını saklar: çizimler, projeler, ayarlar, firma bilgilerin ve oluşturduğun müşteri, sipariş, teklif ve stok kayıtları. Bu kayıtlarda bir müşteri yetkilisinin adı, telefonu, e-postası veya adresi gibi kişisel bilgiler bulunabilir.
 
 Nerede saklar
-Hepsi yalnız senin bilgisayarında durur. Bize ulaşmaz, biz göremeyiz ve kimseyle paylaşmayız. Programda hesap, kullanım izleme ve reklam yoktur.
+Hepsi senin bilgisayarında durur. Bize ulaşmaz, biz göremeyiz ve kimseyle paylaşmayız. Programda hesap, kullanım izleme ve reklam yoktur.
 
 İnternet kullanımı
-Microsoft Store sürümü kendiliğinden bize veya başka bir sunucuya bağlanmaz. Güncellemeleri Microsoft dağıtır. Programdaki bir bağlantıya tıklarsan sayfayı tarayıcın açar ve o sitenin kendi gizlilik politikası geçerli olur. Program penceresini Microsoft'un Windows bileşeni olan Microsoft Edge WebView2 ile çizer; bu bileşen için Microsoft'un gizlilik bildirimi geçerlidir.
+Microsoft Store sürümü bize bağlanmaz; başka bir sunucuya da ancak sen onu makine, ortak veya yazıcı olarak eklersen bağlanır. Güncellemeleri Microsoft dağıtır. Programdaki bir bağlantıya tıklarsan sayfayı tarayıcın açar ve o sitenin kendi gizlilik politikası geçerli olur. Program penceresini Microsoft'un Windows bileşeni olan Microsoft Edge WebView2 ile çizer; bu bileşen için Microsoft'un gizlilik bildirimi geçerlidir.
+
+Dosya gönderme
+Bir makine, ortak veya etiket yazıcısı eklersen program, seçtiğin dosyaları yalnız yazdığın adrese gönderir. Ortağa giden pakette fiyat bulunmaz; müşteri adları yalnız sen açarsan girer. Parolalar Windows Kimlik Bilgisi Yöneticisi'nde durur. Dosyayı alan taraf onu kendi kurallarına göre işler.
 
 Senin denetimin
 Kayıtları programda istediğin zaman değiştirebilir veya silebilirsin. Programı kaldırırsan Windows ayarlarını, siparişlerini ve stok kayıtlarını siler. Kendi klasörlerine kaydettiğin proje ve belgeler, sen silene kadar kalır.

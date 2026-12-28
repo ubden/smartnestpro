@@ -31,8 +31,9 @@
 | **Atölyeyi izler** | Sipariş, stok, artık ve revizyonlu parça kütüphanesi. "Kesildi" deyince stok düşer, artık numarasıyla geri girer. |
 | **Belgesini verir** | Antetli teknik resim, yerleşim föyü, kesim listesi, QR ve barkodlu etiket, numaralı teklif. |
 | **Makineye konuşur** | Kerf, giriş ve çıkış, sıra, mikro bağlantı, ortak kesim, benzetim. LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect ve genel ISO kodu. |
+| **İşi yerine ulaştırır** | Dosyayı ağ klasörüne (NAS), FTP / SFTP sunucusuna veya FluidNC, grblHAL, Duet, MASSO denetleyicisine koyar; ortağa programsız açılan tek ZIP verir. Makineyi başlatmaz. |
 
-Dosyaların hiçbir yere gönderilmez. Hesap, abonelik ve reklam yoktur. Türkçe, İngilizce ve Almanca, milimetre ve inç.
+Sen bir makine, ortak veya yazıcı ekleyip Gönder'e basmadıkça dosyaların bilgisayarından çıkmaz. Hesap, abonelik ve reklam yoktur. Türkçe, İngilizce ve Almanca, milimetre ve inç.
 
 <table>
   <tr>
@@ -65,7 +66,7 @@ Kurmadan önce [tarayıcıda deneyebilirsin](https://ubden.github.io/smartnestpr
 
 İndirdiğin dosyayı doğrulamak için `SHA256SUMS.txt` içindeki özetle karşılaştır.
 
-**Güncelleme:** *Ayarlar → Hakkında* sayfası sürümünü gösterir ve yeni sürümü GitHub'dan denetler. İzin vermezsen program internete hiç çıkmaz.
+**Güncelleme:** *Ayarlar → Hakkında* sayfası sürümünü gösterir ve yeni sürümü GitHub'dan denetler. İzin vermezsen program kendiliğinden hiçbir yere bağlanmaz.
 
 ## Üç adımda ilk yerleşim
 

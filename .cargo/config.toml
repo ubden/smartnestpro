@@ -1,0 +1,4 @@
+# Testler ve geliştirme sunucusu gerçek parola kasasına dokunmaz; parolalar bellekte kalır.
+# Kurulan programı etkilemez.
+[env]
+SNP_KASA = "bellek"

@@ -31,6 +31,7 @@ Das Programm erzeugt Schneidwege und G-Code. Schneidmaschinen können Verletzung
 - Wir haben die mitgelieferten Postprozessoren an keiner echten Maschine erprobt; sie wurden nur in der Simulation geprüft.
 - Probieren Sie einen neuen Postprozessor, ein neues Material oder eine neue Einstellung zuerst im Leerlauf und dann mit einem kleinen Teil.
 - Prüfen Sie Maße, Einheiten, Nullpunkt und Sicherheitshöhe selbst an der Maschine.
+- Das Programm überträgt nur Dateien an eine Maschine; es startet den Schnitt nie. Der Bediener prüft, ob die Datei auf der Maschine der richtige Auftrag und die richtige Revision ist.
 - Die Sicherheitsregeln der Maschine und das Urteil des Bedieners gehen dem Programm immer vor.
 
 ## Gewährleistung und Haftung
@@ -41,6 +42,7 @@ Das Programm wird im gesetzlich zulässigen Umfang so bereitgestellt, wie es ist
 
 - Ihre Zeichnungen, Projekte, Kunden und Firmendaten bleiben auf Ihrem Rechner. Es gibt keine Konten, keine Nutzungserfassung und keine Werbung.
 - Das Programm geht nur mit Ihrer Erlaubnis ins Internet: Es fragt GitHub, ob es eine neue Version gibt, und lädt sie auf Wunsch von dort herunter. Die Anfrage enthält keine Dateien oder Firmendaten; wie bei jedem Webzugriff sieht GitHub Ihre IP-Adresse. Sie können das jederzeit abschalten.
+- Wenn Sie eine Maschine, einen Partner oder einen Drucker eintragen, übergibt das Programm die gesendeten Dateien nur an die eingegebene Adresse. Ein Paket für einen Partner enthält keine Preise; Kundennamen kommen nur hinein, wenn Sie es einschalten. Kennwörter liegen im Kennwortspeicher Ihres Rechners. Für die Verwendung der gesendeten Dateien ist die Gegenseite verantwortlich.
 - Auch in der Browser-Demo verlassen Ihre Dateien die Seite nicht; die ganze Arbeit geschieht im Browser. Der Server, auf dem die Seite liegt, sieht nur Ihren Besuch.
 
 ## Bestandteile Dritter

@@ -31,8 +31,9 @@
 | **Keeps track of the shop** | Orders, stock, remnants and a part library with revisions. Mark a sheet as cut: stock goes down and the remnant returns with its own number. |
 | **Prints the paperwork** | Technical drawings with a title block, nesting reports, cutting lists, labels with QR and barcodes, numbered quotes. |
 | **Talks to the machine** | Kerf, leads, order, micro-joints, common-line cutting, simulation. LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect and generic ISO code. |
+| **Delivers the job** | Puts files in a network folder (NAS), on an FTP / SFTP server or on a FluidNC, grblHAL, Duet or MASSO controller, and gives partners one ZIP that opens without the app. It never starts a machine. |
 
-Your files are never sent anywhere. No account, no subscription, no ads. English, Turkish and German, millimetres and inches.
+Your files stay on your computer unless you add a machine, a partner or a printer and press Send. No account, no subscription, no ads. English, Turkish and German, millimetres and inches.
 
 <table>
   <tr>
@@ -65,7 +66,7 @@ You can [try it in your browser](https://ubden.github.io/smartnestpro/) before i
 
 To verify a download, compare it with its checksum in `SHA256SUMS.txt`.
 
-**Updates:** *Settings → About* shows your version and checks GitHub for a new one. If you don't allow it, the app never goes online.
+**Updates:** *Settings → About* shows your version and checks GitHub for a new one. Without your permission, the app makes no connection of its own.
 
 ## Your first nesting in three steps
 

@@ -5,6 +5,7 @@ import { getLanguage, len, type Text, t, unitName } from "../i18n";
 import { actions, notify, useApp } from "../store";
 import type { Cam, CamMeta, From, Local, Post, PostProperty, Rules, Verified } from "../types";
 import { Check, Choice, Icon, NumberField, Row, TextField } from "../ui";
+import { ActiveMachine } from "../pages/Machines";
 import { today } from "./Export";
 
 export const local = (x: Local) => x[getLanguage()] ?? x.en;
@@ -51,6 +52,7 @@ export function CamPage() {
   const common = Math.abs((view?.nest.gap ?? 0) - m.tech.kerf) > 0.005;
   return (
     <>
+      <ActiveMachine />
       <p className="note">{t("camText")}</p>
       <h4>{t("postTitle")}</h4>
       <Row label={t("post")}>

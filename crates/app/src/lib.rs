@@ -1,6 +1,7 @@
 //! Uygulama mantığı. Arayüz (masaüstü penceresi, komut satırı veya geliştirme sunucusu)
 //! yalnız [`App::call`] ile konuşur: komut adı ve JSON girer, JSON çıkar.
 use std::{
+    collections::BTreeSet,
     path::PathBuf,
     sync::{Arc, Mutex, MutexGuard, atomic::Ordering},
     time::Duration,
@@ -19,15 +20,20 @@ mod docs;
 pub mod files;
 pub mod finish;
 mod intake;
+mod kept;
 mod layout;
 mod lists;
+mod machines;
 pub mod messages;
+mod package;
 mod plan;
 pub mod project;
 mod search;
 pub mod sectors;
+mod send;
 pub mod settings;
 pub mod shop;
+mod targets;
 
 use messages::{Code, Fail, fail};
 pub use snp_engine::race::Tools;
@@ -112,6 +118,8 @@ struct Inner {
     state: Mutex<State>,
     /// Tarayıcıda süren arama; iş parçacığı olmadığından [`App::tick`] ilerletir.
     hunt: Mutex<Option<search::Hunt>>,
+    /// Şu an dosya gönderilen hedefler; her hedefe tek iş parçacığı.
+    sending: Mutex<BTreeSet<send::Place>>,
 }
 
 #[derive(Clone)]
@@ -124,6 +132,12 @@ fn arg<T: DeserializeOwned>(args: &Value, name: &str) -> Result<T> {
 /// Bir panikten sonra kilit "zehirli" kalmasın; veri yine tutarlıdır (değişiklikler tek atamadır).
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// Hatanın arayüze giden hâli.
+fn told(e: &anyhow::Error, language: &str) -> Value {
+    let known = e.chain().find_map(|c| c.downcast_ref::<Fail>()).or_else(|| e.downcast_ref::<Fail>());
+    json!({ "message": known.map_or_else(|| e.to_string(), |f| f.text(language)), "detail": format!("{e:#}"), "code": known.map(|f| format!("{:?}", f.code)) })
 }
 
 fn check_nest(n: &Nest) -> Result<()> {
@@ -165,14 +179,24 @@ impl App {
         let db = Db::open(&config.data.join("ayarlar.db"))?;
         let project = fresh(&db.get::<Settings>("settings"));
         let state = State { project, path: None, dirty: false, unsaved: false, undo: vec![], redo: vec![], last: None, version: 1, search: Search::default() };
-        let app = Self(Arc::new(Inner { config, db: Mutex::new(db), disk: Mutex::new(()), state: Mutex::new(state), hunt: Mutex::default() }));
+        let app = Self(Arc::new(Inner {
+            config,
+            db: Mutex::new(db),
+            disk: Mutex::new(()),
+            state: Mutex::new(state),
+            hunt: Mutex::default(),
+            sending: Mutex::default(),
+        }));
         if WEB {
             return Ok(app);
         }
         let weak = Arc::downgrade(&app.0);
         std::thread::spawn(move || {
             while let Some(inner) = weak.upgrade() {
-                App(inner).autosave();
+                let app = App(inner);
+                app.autosave();
+                app.dispatch().ok();
+                drop(app);
                 std::thread::sleep(Duration::from_secs(3));
             }
         });
@@ -282,8 +306,7 @@ impl App {
     pub fn call(&self, name: &str, args: Value) -> std::result::Result<Value, Value> {
         self.run(name, &args).map_err(|e| {
             let language = lock(&self.0.db).get::<Settings>("settings").language;
-            let known = e.chain().find_map(|c| c.downcast_ref::<Fail>()).or_else(|| e.downcast_ref::<Fail>());
-            json!({ "message": known.map_or_else(|| e.to_string(), |f| f.text(&language)), "detail": format!("{e:#}"), "code": known.map(|f| format!("{:?}", f.code)) })
+            told(&e, &language)
         })
     }
 
@@ -349,11 +372,13 @@ impl App {
                 let project = project::open(&path)?;
                 lock(&self.0.db).opened(&path, &project.name)?;
                 self.replace(project, Some(path), false);
+                self.reconcile()?;
                 self.forget();
             }
             "project.recover" => {
                 let project = project::open(&self.recovery())?;
                 self.replace(project, None, true);
+                self.reconcile()?;
             }
             "project.discard" => self.forget(),
             "project.save" => self.save(arg(a, "path")?)?,
@@ -536,11 +561,17 @@ impl App {
             "view" => {}
             _ if name.starts_with("shop.") => {
                 let out = shop::run(self, name, a)?;
+                if name.starts_with("shop.program.") {
+                    self.reconcile()?;
+                }
                 if name == "shop.order.set" {
                     self.follow_order(out["id"].as_i64().unwrap_or_default())?;
                 }
                 return Ok(out);
             }
+            _ if name.starts_with("machine.") => return machines::run(self, name, a),
+            _ if name.starts_with("target.") => return targets::run(self, name, a),
+            _ if name.starts_with("send.") || name.starts_with("link.") => return send::run(self, name, a),
             _ if name.starts_with("list.") => return lists::run(self, name, a),
             _ if ["layout.", "sheet."].iter().any(|p| name.starts_with(p)) => {
                 if let Some(out) = self.layout(name, a)? {

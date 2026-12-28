@@ -2,11 +2,12 @@ import { useSyncExternalStore } from "react";
 import { addFiles, call, chooseDrawings, chooseProject, chooseTarget, deliver, desktop, failure, fromStore, isTable, putProject, startupFile, tableSource, web } from "./api";
 import { openTable } from "./dialogs/Table";
 import { setLocale, t } from "./i18n";
+import { getLinks, loadLinks } from "./links";
 import { check, type Update } from "./update";
 import type { Boot, Company, Failure, FileSettings, Finish, Nest, Plate, Rule, Search, Sector, Settings, Shape, Tag, View } from "./types";
 
 type Added = { added: number[]; errors: { name: string; message: string }[]; view: View };
-export type Dialog = null | "palette" | "export" | "settings" | "recover" | "shapes" | "table" | "drawing" | "labels" | "scenarios" | "versions" | "release" | "stock" | "library" | "order" | "samples" | "cost" | "quote" | "quote-pdf" | "nc" | { settings: SettingsPage; back?: boolean } | { cut: number } | { remnants: number[] } | { ask: string; text: string; actions: { label: string; main?: boolean; run: () => void }[] };
+export type Dialog = null | "palette" | "export" | "settings" | "recover" | "shapes" | "table" | "drawing" | "labels" | "scenarios" | "versions" | "release" | "stock" | "library" | "order" | "samples" | "cost" | "quote" | "quote-pdf" | "nc" | "send" | "partner" | { send: number[] } | { settings: SettingsPage; back?: boolean } | { cut: number } | { remnants: number[] } | { ask: string; text: string; actions: { label: string; main?: boolean; run: () => void }[] };
 
 export type SettingsPage = "general" | "company" | "project" | "materials" | "machine" | "cam" | "cost" | "about";
 /** Testere veya çubuk kesimi: kademe, x1, y1, x2, y2. */
@@ -28,7 +29,7 @@ export interface State {
   picked: [number, number][];
   /** Yerleşimde fare ne yapar? */
   tool: "move" | "box" | "measure";
-  page: "job" | "orders" | "stock" | "library";
+  page: "job" | "orders" | "stock" | "library" | "machines";
   tab: "parts" | "layout";
   /** Yerleşimde takım yolu ve benzetim görünür. */
   route: boolean;
@@ -266,7 +267,12 @@ export const actions = {
   },
   select: (id: number, more: boolean) =>
     set({ picked: [], selection: more ? (state.selection.includes(id) ? state.selection.filter((x) => x !== id) : [...state.selection, id]) : [id] }),
-  close: (go: () => void) => guarded(go),
+  close: (go: () => void) => guarded(() => {
+    const n = getLinks().waiting;
+    if (!n) return go();
+    const stay = () => set({ dialog: null });
+    set({ dialog: { ask: t("waitingTitle"), text: t("waitingText", n), actions: [{ label: t("closeAnyway"), run: () => (stay(), go()) }, { label: t("cancel"), main: true, run: stay }] } });
+  }),
 };
 
 /** Çift tıklanarak açılan proje; kurtarma sorusu varsa önce o yanıtlanır. */
@@ -314,6 +320,7 @@ export async function start() {
   if (web && boot.recovery) await actions.recover();
   if (state.view?.result || state.view?.released.length) set({ tab: "layout" });
   if (state.view?.running) void poll();
+  void loadLinks();
   if (!desktop) return;
   if (boot.settings.updates && !state.byStore) setTimeout(() => void check(true), 4000);
   const [{ getCurrentWebview }, { getCurrentWindow }] = await Promise.all([import("@tauri-apps/api/webview"), import("@tauri-apps/api/window")]);

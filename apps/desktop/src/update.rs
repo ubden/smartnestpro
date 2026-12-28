@@ -242,7 +242,8 @@ mod tests {
         // Kurulum yerine bu test programının kopyası: `/P /UPDATE` adlı test olmadığı için hemen biter.
         let (setup, app, seen) = (odd.join("kur.exe"), dir.join("uygulama.cmd"), dir.join("acildi.txt"));
         std::fs::copy(std::env::current_exe().unwrap(), &setup).unwrap();
-        std::fs::write(&app, "@echo acildi>\"%~dp0acildi.txt\"\r\n@exit\r\n").unwrap();
+        // Tek satır: klasör silinince `cmd` ikinci satırı okuyamaz ve açık kalırdı.
+        std::fs::write(&app, "@echo acildi>\"%~dp0acildi.txt\"&exit\r\n").unwrap();
         install(&setup, &app).unwrap();
         let opened = (0..200).any(|_| {
             std::thread::sleep(Duration::from_millis(100));

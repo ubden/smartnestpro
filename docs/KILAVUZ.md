@@ -48,6 +48,29 @@ Parçayı sürükle, **R** ve **E** ile döndür, **P** ile sabitle. **Aramayı 
 
 Hazır post'lar: LinuxCNC / QtPlasmaC, GRBL 1.1, Hypertherm EDGE Connect, genel ISO. Birini kopyalayıp düzenleyebilirsin; küçük bir JavaScript dosyasıdır.
 
+## Makineye ve ortağa gönderme
+
+> **Program yalnız dosya taşır, makineyi başlatmaz.** FluidNC, grblHAL, Duet, MASSO ve ağ yazıcısı bağlantıları gerçek cihazda denenmedi; ilk dosyayı makinede denetle.
+
+1. **Makineler** sayfasında (**Alt+5**) makineni aç. DXF mi kod mu alacağını, yolu ve dosya adı kuralını seç; **Bağlantıyı dene**'ye bas.
+2. Yerleşimde **Ctrl+Shift+E** ile gönder. Yayımlanmamış plaka önce yayımlanır; gönderilen dosya numarası ve revizyonuyla saklanır.
+3. **Gönderimler** sekmesi neyin nereye, ne zaman gittiğini gösterir. "Gönderildi", kesildi demek değildir.
+
+| Yol | Kimin için |
+|---|---|
+| Klasör veya ağ paylaşımı | NAS, CypCut / HypCut bilgisayarı, plazma kontrolü, USB bellek |
+| FTP, FTPS, SFTP | Dosya sunucusu açık kontroller, uzaktaki ortak |
+| FluidNC, grblHAL, Duet, MASSO Link | Küçük CNC ve router |
+| Ağ yazıcısı | Zebra uyumlu etiket yazıcısı (ZPL, 9100) |
+
+- Dosya önce geçici adla yazılır, geri okunup karşılaştırılır, sonra asıl adını alır. Bağlantı koparsa makinede yarım program kalmaz.
+- Denetleyicisi ad değiştirmeye izin vermeyen küçük makinelerde dosya doğrudan yazılır; yarım kalırsa Gönderimler sayfası söyler.
+- Aynı adla başka bir dosya varsa program üstüne yazmaz, sana sorar. Makinedeki eski revizyonu silmez, operatöre sildirmen için uyarır.
+- Hedef kapalıysa dosya sırada bekler ve yeniden denenir. Program kapalıyken gönderim yapılmaz; açınca sürer.
+- Windows 11, parolasız veya imzasız eski NAS'ı açmayabilir. NAS'ta parolalı oturumu aç ya da FTP kullan; Windows'un güvenliğini düşürme.
+
+**Ortağa üretim paketi:** tek ZIP içinde DXF, üretim föyü, istersen parça çizimleri, etiket ve kod bulunur. Ortak `ONCE-BUNU-AC.html` dosyasını tarayıcıda açar, program kurmaz. Paketi klasöre, sunucuya veya e-posta taslağına koyabilirsin. Ortağın "teslim aldım" dosyasını **Gönderimler → Yanıt dosyası aç** ile içeri al. Fiyat pakete hiç girmez, müşteri adı yalnız sen açarsan girer.
+
 ## Maliyet ve teklif
 
 **Ctrl+Q**: malzeme, süre, artık alacağı, işçilik, ek işlemler, genel gider, kâr ve KDV. Tutarın üstüne gelince hesabı görünür. **Teklif** sekmesinden numaralı PDF çıkar. Süreler makine hızına bağlı tahmindir.

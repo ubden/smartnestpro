@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { blob, call, failure } from "../api";
+import { blob, call, failure, web } from "../api";
 import { sheetsOf } from "../canvas/build";
 import { area, date, len, money, num, percent, size, type Text, t, unitName } from "../i18n";
 import { type RemnantFormat, printRemnants, saveRemnants } from "../output";
@@ -9,6 +9,7 @@ import { both, refresh, type Stock, useShop } from "../shop";
 import { act, actions, notify, set, useApp } from "../store";
 import type { Nest, Plate, Rest, Scenario, Stats } from "../types";
 import { Check, Choice, Icon, Modal, NumberField, Row, TextField } from "../ui";
+import { PrinterButtons } from "./Export";
 
 const close = () => set({ dialog: null });
 
@@ -41,7 +42,7 @@ export function ReleaseDialog() {
       </ul>
       {sheets.some((s) => chosen.includes(s.key) && s.plate.stock === null) && <p className="note">{t("releaseNoStock")}</p>}
       {!v.path && <p className="note">{t("releaseUnsaved")}</p>}
-      <footer><button onClick={close}>{t("cancel")}</button><button className="main" disabled={!chosen.length} onClick={() => void go()}><Icon name="lock" size={16} />{t("releaseCount", chosen.length)}</button></footer>
+      <footer><button onClick={close}>{t("cancel")}</button>{!web && <button onClick={() => set({ dialog: "send" })}><Icon name="send" size={16} />{t("sendMachine")}…</button>}<button className="main" disabled={!chosen.length} onClick={() => void go()}><Icon name="lock" size={16} />{t("releaseCount", chosen.length)}</button></footer>
     </Modal>
   );
 }
@@ -149,6 +150,7 @@ export function RemnantDialog({ ids, title }: { ids: number[]; title?: string })
       {format !== "zpl" && <div className="preview">{url && <iframe src={`${url}#toolbar=0&navpanes=0&view=FitH`} title={t("preview")} />}</div>}
       <footer>
         <button onClick={close}>{t("close")}</button>
+        {format !== "pdf" && <PrinterButtons command="list.remnants" args={{ ids, format: "zpl", date: new Date().toLocaleDateString("sv-SE") }} name={rows.map((s) => s.code).join(", ").slice(0, 60)} />}
         <button onClick={() => void saveRemnants(ids, format)}><Icon name="save" size={16} />{t("save")}</button>
         {format === "labels" && <button className="main" onClick={() => void printRemnants(ids)}><Icon name="print" size={16} />{t("print")}</button>}
       </footer>

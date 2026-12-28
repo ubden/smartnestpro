@@ -48,6 +48,29 @@ Drag a part, turn it with **R** and **E**, pin it with **P**. **Keep searching**
 
 Bundled posts: LinuxCNC / QtPlasmaC, GRBL 1.1, Hypertherm EDGE Connect, generic ISO. You can copy and edit one; it is a small JavaScript file.
 
+## Sending to machines and partners
+
+> **The app only carries files; it never starts a machine.** The FluidNC, grblHAL, Duet, MASSO and network printer connections have not been tried on real devices; check the first file on the machine.
+
+1. Open your machine on the **Machines** page (**Alt+5**). Choose whether it takes DXF or code, the route and the file name rule, then press **Test the connection**.
+2. In the nesting press **Ctrl+Shift+E** to send. A sheet that is not released is released first; the file sent is kept with its number and revision.
+3. The **Sent files** tab shows what went where and when. "Sent" does not mean cut.
+
+| Route | For |
+|---|---|
+| Folder or network share | NAS, CypCut / HypCut computer, plasma control, USB stick |
+| FTP, FTPS, SFTP | Controls with a file server, a partner elsewhere |
+| FluidNC, grblHAL, Duet, MASSO Link | Small CNC machines and routers |
+| Network printer | Zebra-compatible label printer (ZPL, 9100) |
+
+- A file is written under a temporary name, read back and compared, and only then gets its real name. If the connection drops, no half program is left on the machine.
+- Small machines whose controller cannot rename files are written directly; if a file is left unfinished, the Sent files tab says so.
+- If another file has the same name, the app does not overwrite it but asks you. It never deletes an older revision on the machine; it warns you so that the operator can.
+- If the target is off, the file waits and is tried again. Nothing is sent while the app is closed; it goes on when you open it.
+- Windows 11 may refuse an old NAS without a password or signing. Turn on password sign-in on the NAS or use FTP; do not lower the security of Windows.
+
+**Production package for a partner:** one ZIP with DXF, production sheets and, if you like, part drawings, labels and code. Your partner opens `OPEN-THIS-FIRST.html` in a browser and installs nothing. Put the package in a folder, on a server or in an e-mail draft. Import your partner's "received" file with **Sent files → Open a reply file**. Prices never go in; customer names only if you turn them on.
+
 ## Costs and quotes
 
 **Ctrl+Q**: material, time, remnant credit, labour, extra operations, overhead, profit and tax. Hover over an amount to see how it was calculated. The **Quotation** tab produces a numbered PDF. Times are estimates that depend on your machine speeds.

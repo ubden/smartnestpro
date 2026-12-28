@@ -112,6 +112,8 @@ enum Format {
     Zpl,
     /// Makine kodu; plaka başına bir dosya.
     Nc,
+    /// Ortağa üretim paketi (ZIP).
+    Package,
 }
 
 fn text(a: &Value, name: &str) -> String {
@@ -127,21 +129,11 @@ fn flag(a: &Value, name: &str) -> bool {
 pub(crate) fn job(app: &App, project: &Project, a: &Value) -> Job {
     let (company, settings): (Company, Settings) = {
         let db = lock(&app.0.db);
-        (db.get("company"), db.get("settings"))
+        let machine = arg(a, "machine").unwrap_or_default();
+        (db.get("company"), crate::machines::seen(&db, machine).unwrap_or_else(|_| db.get("settings")))
     };
     let lang = settings.lang();
-    let machine = match settings.machine.as_str() {
-        "laser" => lang.of("Lazer", "Laser", "Laser"),
-        "plasma" => lang.of("Plazma", "Plasma", "Plasma"),
-        "waterjet" => lang.of("Su jeti", "Waterjet", "Wasserstrahl"),
-        "router" => lang.of("CNC freze", "CNC router", "CNC-Fräse"),
-        "knife" => lang.of("Bıçak", "Knife", "Messer"),
-        "saw" => lang.of("Panel testeresi", "Panel saw", "Plattensäge"),
-        "bandsaw" => lang.of("Şerit testere", "Band saw", "Bandsäge"),
-        "bridge" => lang.of("Köprü kesme", "Bridge saw", "Brückensäge"),
-        "shear" => lang.of("Giyotin makas", "Shear", "Tafelschere"),
-        other => other,
-    };
+    let machine = crate::machines::kind_name(&settings.machine, lang);
     let named = |name: &str, v: &str| if v.is_empty() { String::new() } else { format!("{name} {v}") };
     let join = |v: Vec<String>| v.into_iter().filter(|x| !x.trim().is_empty()).collect::<Vec<_>>().join(" · ");
     let tax = [company.tax_office.as_str(), company.tax_no.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ");
@@ -251,7 +243,7 @@ fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
 }
 
 /// Dosya adında kullanılabilir hâli.
-fn safe(name: &str) -> String {
+pub(crate) fn safe(name: &str) -> String {
     let s: String = name.chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '-' } else { c }).take(60).collect();
     s.trim_matches([' ', '.']).to_owned()
 }
@@ -373,9 +365,9 @@ fn numbered(pattern: &str, date: &str, n: u64) -> String {
 // ---------------------------------------------------------------- plakalar
 
 /// Bütün plakalar (önce yayımlanmışlar) ve kesim listesinin satırları.
-struct Work<'a> {
-    sheets: Vec<SheetOut<'a>>,
-    rows: Vec<Row<'a>>,
+pub(crate) struct Work<'a> {
+    pub sheets: Vec<SheetOut<'a>>,
+    pub rows: Vec<Row<'a>>,
     /// Satırların parça kimlikleri.
     ids: Vec<u32>,
     /// Tam listedeki satır numarasından bu listedekine: seçili parçaların etiketi için.
@@ -529,6 +521,38 @@ fn merged(sheets: Vec<SheetOut>) -> Vec<SheetOut> {
         .collect()
 }
 
+/// Pakete girecek plakalar ve parçalar: `sheets` ile seçilenler, aynı programla kesilenler bir arada.
+pub(crate) fn chosen<'a>(p: &'a Project, s: &Settings, a: &Value) -> Result<Work<'a>> {
+    ready(p, a)?;
+    let mut w = work(p, s, &[])?;
+    pick(&mut w.sheets, &arg::<Option<Vec<usize>>>(a, "sheets")?.unwrap_or_default())?;
+    w.sheets = merged(w.sheets);
+    Ok(w)
+}
+
+/// Yalnız seçilen plakalar kalır; seçim boşsa hepsi.
+fn pick(sheets: &mut Vec<SheetOut>, keep: &[usize]) -> Result<()> {
+    ensure!(keep.iter().all(|i| *i < sheets.len()), fail(Code::NotFound, &[]));
+    if !keep.is_empty() {
+        let mut i = 0;
+        sheets.retain(|_| {
+            i += 1;
+            keep.contains(&(i - 1))
+        });
+    }
+    Ok(())
+}
+
+/// Yerleşim güncel ve denetimden geçiyor mu?
+fn ready(p: &Project, a: &Value) -> Result<()> {
+    ensure!(p.result.is_some() || !p.released.is_empty(), fail(Code::NoResult, &[]));
+    if let Some(r) = &p.result {
+        ensure!(!p.stale() || flag(a, "stale_ok"), fail(Code::Stale, &[]));
+        p.verify(r)?;
+    }
+    Ok(())
+}
+
 /// Teklifin belgedeki hâli. Müşteri projeden, yoksa bütün parçaların ortak müşterisinden gelir.
 fn offer(app: &App, p: &Project, job: &Job, a: &Value) -> Result<Offer> {
     let db = lock(&app.0.db);
@@ -588,12 +612,22 @@ fn offer(app: &App, p: &Project, job: &Job, a: &Value) -> Result<Offer> {
 // ---------------------------------------------------------------- çıktı
 
 pub fn export(app: &App, a: &Value) -> Result<Value> {
+    if arg::<Format>(a, "format")? == Format::Package {
+        let (suffix, bytes) = crate::package::file(app, a)?;
+        // Kaydedilen dosyanın adını kullanıcı verdi; tarayıcıda revizyon ada eklenir.
+        let suffix = if a.get("path").is_some_and(|p| !p.is_null()) { String::new() } else { suffix };
+        return finish(app, a, vec![(suffix, "zip", bytes)]);
+    }
+    let project = app.state().project.clone();
+    export_of(app, &project, a)
+}
+
+pub(crate) fn export_of(app: &App, project: &Project, a: &Value) -> Result<Value> {
     let format: Format = arg(a, "format")?;
     let options: Options = a.get("options").map(|_| arg(a, "options")).transpose()?.unwrap_or_default();
     let only: Vec<u32> = a.get("parts").map(|_| arg(a, "parts")).transpose()?.unwrap_or_default();
     let separate = flag(a, "separate");
-    let project = app.state().project.clone();
-    let job = job(app, &project, a);
+    let job = job(app, project, a);
     use Format as F;
 
     if real(a) && a.get("options").is_some() {
@@ -601,38 +635,33 @@ pub fn export(app: &App, a: &Value) -> Result<Value> {
     }
 
     if matches!(format, F::Drawings | F::DrawingsPng | F::PartDxf) {
-        return finish(app, a, part_files(app, &project, &job, format, &only, separate, &options, a)?);
+        return finish(app, a, part_files(app, project, &job, format, &only, separate, &options, a)?);
     }
     let on_plate = matches!(format, F::Dxf | F::Svg | F::Png | F::Report | F::FullSize | F::Quote | F::Nc);
-    ensure!(!on_plate || project.result.is_some() || !project.released.is_empty(), fail(Code::NoResult, &[]));
-    if let Some(r) = &project.result {
-        ensure!(!project.stale() || flag(a, "stale_ok"), fail(Code::Stale, &[]));
-        project.verify(r)?;
+    if on_plate || project.result.is_some() {
+        ready(project, a)?;
     }
     if format == F::Quote {
-        let offer = offer(app, &project, &job, a)?;
+        let offer = offer(app, project, &job, a)?;
         let title = [job.lang.of("Teklif", "Quotation", "Angebot"), &offer.number].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ");
         return finish(app, a, pdfs(vec![(String::new(), quote::quote(&offer, &job))], false, &title, job.lang)?);
     }
     let labels = matches!(format, F::Labels | F::LabelsPng | F::Zpl);
-    let settings: Settings = lock(&app.0.db).get("settings");
-    let mut w = work(&project, &settings, if labels { &only } else { &[] })?;
+    let settings = crate::machines::seen(&lock(&app.0.db), arg(a, "machine")?)?;
+    let mut w = work(project, &settings, if labels { &only } else { &[] })?;
     let keep: Vec<usize> = a.get("sheets").map(|_| arg(a, "sheets")).transpose()?.unwrap_or_default();
-    ensure!(keep.iter().all(|i| *i < w.sheets.len()), fail(Code::NotFound, &[]));
     // Etikette n/toplam bütün işe göredir; plaka seçimi orada yalnız basılanı daraltır.
-    if !labels && !keep.is_empty() {
-        let mut i = 0;
-        w.sheets.retain(|_| {
-            i += 1;
-            keep.contains(&(i - 1))
-        });
+    if labels {
+        ensure!(keep.iter().all(|i| *i < w.sheets.len()), fail(Code::NotFound, &[]));
+    } else {
+        pick(&mut w.sheets, &keep)?;
     }
     let bars = project.nest.method == Method::Bar;
     if !labels && (flag(a, "merge") || (bars && format == F::Report)) {
         w.sheets = merged(w.sheets);
     }
     if format == F::Report
-        && let Some(q) = crate::cam::Planner::new(&settings, &project)
+        && let Some(q) = crate::cam::Planner::new(&settings, project)
     {
         w.sheets.iter_mut().filter(|s| s.keep.is_some()).for_each(|s| s.work = Some(q.work(s)));
     }
@@ -644,7 +673,7 @@ pub fn export(app: &App, a: &Value) -> Result<Value> {
         (_, n) => format!("-{}", safe(n)),
     };
     if format == F::Nc {
-        let (out, info) = crate::cam::code(app, &settings, &project, &job, &w.sheets, &suffix, a)?;
+        let (out, info) = crate::cam::code(app, &settings, project, &job, &w.sheets, &suffix, a)?;
         let mut done = finish(app, a, out)?;
         done["cam"] = info;
         return Ok(done);
@@ -698,9 +727,9 @@ pub fn export(app: &App, a: &Value) -> Result<Value> {
                 }
                 None => lock(&app.0.db).get::<Option<LabelSettings>>("label").unwrap_or_default(),
             };
-            print_labels(&part_labels(&project, &w, &job, settings.each, &keep), &settings, format, a, job.lang)?
+            print_labels(&part_labels(project, &w, &job, settings.each, &keep), &settings, format, a, job.lang)?
         }
-        F::Quote | F::Nc | F::Drawings | F::DrawingsPng | F::PartDxf => unreachable!("yukarıda döndü"),
+        F::Quote | F::Nc | F::Drawings | F::DrawingsPng | F::PartDxf | F::Package => unreachable!("yukarıda döndü"),
     };
     finish(app, a, out)
 }

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { blob, call, chooseTarget, desktop, download, failure } from "../api";
+import { blob, call, chooseTarget, desktop, download, failure, web } from "../api";
 import { camMeta, hasPath } from "../cam";
 import { paperOf, type Text, t } from "../i18n";
+import { printers, printLabels, useLinks } from "../links";
 import { act, actions, notify, set, useApp } from "../store";
 import { clock, IssueText } from "../panels/Route";
 import type { CamMeta, Company, Failure, Issue } from "../types";
@@ -100,6 +101,37 @@ interface Options { original_layers: boolean; sheet_outline: boolean; polyline: 
 const LAYERS = { cut: "CUT", mark: "MARK", bend: "BEND", ignore: "IGNORE", sheet: "SHEET", defect: "DEFECT" };
 const LAYER_NAMES: [keyof typeof LAYERS, Text][] = [["cut", "layCut"], ["mark", "layMark"], ["bend", "layBend"], ["ignore", "layIgnore"], ["sheet", "laySheet"], ["defect", "layDefect"]];
 const FIRST = 10;
+export type DxfOptions = Options;
+
+/** DXF ve SVG'nin yazılışı. SVG'de polyline ve R12 yoktur. */
+export function DxfRows({ value: o, onChange, outline = true, svg }: { value: Options; onChange: (o: Options) => void; outline?: boolean; svg?: boolean }) {
+  const put = (p: Partial<Options>) => onChange({ ...o, ...p });
+  return (
+    <>
+      <Row label={t("layers")}><Choice value={o.original_layers ? "original" : "standard"} label={t("layers")} options={[["standard", t("layersStandard")], ["original", t("layersOwn")]]} onChange={(x) => put({ original_layers: x === "original" })} /></Row>
+      {outline && <Check on={o.sheet_outline} onChange={(sheet_outline) => put({ sheet_outline })} label={t("outline")} />}
+      {!svg && (
+        <>
+          <Check on={o.polyline !== null} onChange={(on) => put({ polyline: on ? 0.01 : null })} label={t("polyline")} hint={t("polylineText")} />
+          <Check on={o.r12} onChange={(r12) => put({ r12 })} label={t("r12")} hint={t("r12Text")} />
+        </>
+      )}
+      {!o.original_layers && (
+        <details>
+          <summary>{t("layerNames")}</summary>
+          {LAYER_NAMES.map(([k, name]) => <Row key={k} label={t(name)}><TextField value={o.layers[k]} label={t(name)} onChange={(x) => put({ layers: { ...o.layers, [k]: x } })} /></Row>)}
+        </details>
+      )}
+    </>
+  );
+}
+
+/** Her ağ yazıcısı için bir düğme; yazıcı eklenmediyse görünmez. */
+export function PrinterButtons({ disabled, command, args, name }: { disabled?: boolean; command: string; args: Record<string, unknown>; name: string }) {
+  useLinks();
+  const list = printers();
+  return <>{list.map((x) => <button key={x.id} disabled={disabled} title={t("toPrinterName", x.name)} onClick={() => void printLabels(x, command, args, name)}><Icon name="send" size={16} />{list.length > 1 ? x.name : t("toPrinter")}</button>)}</>;
+}
 
 export function ExportDialog({ start }: { start?: What }) {
   const { view, boot, selection, sheet: strip } = useApp();
@@ -209,7 +241,8 @@ export function ExportDialog({ start }: { start?: What }) {
       close();
     }
   });
-  const option = (p: Partial<Options>) => setOptions({ ...options, ...p });
+  // Gönderme pencereleri buradan açılır.
+  const pick = (w: string) => (w === "send" || w === "partner" ? set({ dialog: w }) : (setWhat(w as What), setAt(0)));
 
   if (!allowed && possible)
     return (
@@ -227,11 +260,18 @@ export function ExportDialog({ start }: { start?: What }) {
     <Modal close={close} className="output" title={t("output")}>
       <div className="output-body">
         <nav aria-label={t("output")}>
+          {plates > 0 && (
+            <div>
+              <h3>{t("outSend")}</h3>
+              {!web && <button onClick={() => pick("send")}><b>{t("sendMachine")}</b><small>{t("sendMachineHint")}</small></button>}
+              <button onClick={() => pick("partner")}><b>{t("sendPartner")}</b><small>{t("sendPartnerHint")}</small></button>
+            </div>
+          )}
           {GROUPS.map(([group, items]) => (
             <div key={group}>
               <h3>{t(group)}</h3>
               {items.filter(([w]) => w !== "nc" || routes).map(([w, name, hint]) => (
-                <button key={w} className={w === what ? "on" : ""} aria-pressed={w === what} data-focus={w === what || undefined} onClick={() => (setWhat(w), setAt(0))}>
+                <button key={w} className={w === what ? "on" : ""} aria-pressed={w === what} data-focus={w === what || undefined} onClick={() => pick(w)}>
                   <b>{name ? t(name) : w.toUpperCase()}</b><small>{t(hint)}</small>
                 </button>
               ))}
@@ -239,7 +279,8 @@ export function ExportDialog({ start }: { start?: What }) {
           ))}
         </nav>
         <div className="options">
-          <select className="narrow-pick" aria-label={t("output")} value={what} onChange={(e) => (setWhat(e.target.value as typeof what), setAt(0))}>
+          <select className="narrow-pick" aria-label={t("output")} value={what} onChange={(e) => pick(e.target.value)}>
+            {plates > 0 && <optgroup label={t("outSend")}>{!web && <option value="send">{t("sendMachine")}</option>}<option value="partner">{t("sendPartner")}</option></optgroup>}
             {GROUPS.map(([group, items]) => <optgroup key={group} label={t(group)}>{items.filter(([w]) => w !== "nc" || routes).map(([w, name]) => <option key={w} value={w}>{name ? t(name) : w.toUpperCase()}</option>)}</optgroup>)}
           </select>
           <div className="scroll">
@@ -288,20 +329,7 @@ export function ExportDialog({ start }: { start?: What }) {
             )}
             {ofParts && !(what === "labels" && current !== null) && selection.length > 0 && <Row label={t("whichParts")}><Choice value={chosen ? "some" : "all"} label={t("whichParts")} options={[["some", t("chosenParts", selection.length)], ["all", t("allParts", v.parts.length)]]} onChange={(x) => setChosen(x === "some")} /></Row>}
             {several && ext !== "svg" && ext !== "png" && what !== "nc" && <Check on={separate} onChange={setSeparate} label={t(what === "drawings" ? "separateParts" : "separateSheets")} />}
-            {cad && <Row label={t("layers")}><Choice value={options.original_layers ? "original" : "standard"} label={t("layers")} options={[["standard", t("layersStandard")], ["original", t("layersOwn")]]} onChange={(x) => option({ original_layers: x === "original" })} /></Row>}
-            {(what === "dxf" || what === "svg") && <Check on={options.sheet_outline} onChange={(sheet_outline) => option({ sheet_outline })} label={t("outline")} />}
-            {cad && what !== "svg" && (
-              <>
-                <Check on={options.polyline !== null} onChange={(on) => option({ polyline: on ? 0.01 : null })} label={t("polyline")} hint={t("polylineText")} />
-                <Check on={options.r12} onChange={(r12) => option({ r12 })} label={t("r12")} hint={t("r12Text")} />
-              </>
-            )}
-            {cad && !options.original_layers && (
-              <details>
-                <summary>{t("layerNames")}</summary>
-                {LAYER_NAMES.map(([k, name]) => <Row key={k} label={t(name)}><TextField value={options.layers[k]} label={t(name)} onChange={(x) => option({ layers: { ...options.layers, [k]: x } })} /></Row>)}
-              </details>
-            )}
+            {cad && <DxfRows value={options} onChange={setOptions} outline={what !== "drawings"} svg={what === "svg"} />}
             {(what === "report" || what === "list") && (
               <>
                 <Row label={t("paper")}>
@@ -341,6 +369,7 @@ export function ExportDialog({ start }: { start?: What }) {
       </div>
       <footer>
         <button onClick={close}>{t("cancel")}</button>
+        {what === "labels" && <PrinterButtons disabled={!ready || working} command="export" args={{ ...args, format: "zpl", separate: false }} name={v.name || t("untitled")} />}
         {ext === "pdf" && <button disabled={!ready || working} onClick={() => void attempt(() => printOutput(args, preview.parts.length === (parts.length || (what === "drawings" ? v.parts.length : 0)) && what !== "labels" ? frame.current : null))}><Icon name="print" />{t("print")}</button>}
         <button className="main" disabled={!ready || working || (first && !warned) || (what === "nc" && !!error)} onClick={() => void save()}><Icon name="save" />{t("save")}</button>
       </footer>

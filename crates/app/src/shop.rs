@@ -3,6 +3,7 @@
 //! Kayıtlar JSON olarak tutulur; yalnız bütünlük kuralı veya sorgu isteyen alanlar sütundur.
 //! Yayımlanan her plaka bir programdır ve kesilene kadar stoktan bir plakayı ayırır.
 use anyhow::{Result, anyhow, ensure};
+use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
@@ -529,7 +530,9 @@ pub fn uncut(db: &Connection, id: i64) -> Result<()> {
 /// Yayımı geri alır: ayrılan plaka boşa çıkar.
 pub fn cancel(db: &Connection, id: i64) -> Result<()> {
     ensure!(db.execute("DELETE FROM program WHERE id = ?1 AND state = 'released'", [id])? == 1, fail(Code::SheetLocked, &[]));
-    Ok(())
+    // Bırakılan programın bekleyen gönderimi de düşer.
+    db.execute("UPDATE delivery SET state = 'cancelled' WHERE program = ?1 AND state IN ('waiting', 'failed')", [id])?;
+    crate::kept::sweep(db)
 }
 
 /// Projenin kullandığı kütüphane parçaları; revizyon değişince etkilenen projeler buradan bulunur.
@@ -679,6 +682,21 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
             cancel(db, arg(a, "id")?)?;
             list("program")?
         }
+        // Proje kapalıyken de kesildi denebilir; artık, projeyi açıp kesince seçilir.
+        "shop.program.cut" => {
+            cut(db, arg(a, "id")?, vec![])?;
+            list("program")?
+        }
+        "shop.program.uncut" => {
+            uncut(db, arg(a, "id")?)?;
+            list("program")?
+        }
+        // Yayımlandığı günkü çizim veya resim; proje kapalıyken de verilir.
+        "shop.program.file" => {
+            let bytes = crate::kept::plain(db, arg(a, "id")?, &arg::<String>(a, "kind")?)?.ok_or_else(|| fail(Code::NotFound, &[]))?;
+            json!({ "data": BASE64.encode(bytes) })
+        }
+        "shop.program.files" => crate::kept::list(db, arg(a, "id")?)?,
         "shop.summary" => summary(db)?,
         _ => return Err(anyhow!("bilinmeyen komut: {name}")),
     };

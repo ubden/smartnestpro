@@ -33,10 +33,13 @@ main:has(.route) + .toasts { margin-top: 58px; }
 .body, .wizard { scroll-padding-bottom: 72px; }
 
 /* Yer daralınca ikinci derece sütunlar kalkar; kaydın ayrıntısında durur. */
-@media (min-width: 1300px) { .top .title { width: 304px; } }
+/* Başlık çubuğunda yer daralınca önce proje adı kısalır; düğmeler üst üste binmez. */
+.top > :not(.title, .grow) { flex: none; }
+.top > .grow { flex: 1 0 auto; }
+.top > .title { flex: 0 1 304px; width: auto; min-width: 0; }
 @media (max-width: 1400px) { .split:has(> .record-side) .minor { display: none; } }
 @media (max-width: 1080px) {
-  .right { --field: 122px; }
+  .right { --field: 118px; }
   .minor { display: none; }
   .left > header, .file-head { padding-left: 10px; }
   .left > header button { padding: 0 5px; }

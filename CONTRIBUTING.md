@@ -38,7 +38,7 @@ Değişmez kurallar / Rules that always hold:
 - Özgün geometri korunur; motor yalnız döndürür ve taşır. / Original geometry is preserved.
 - Bağımsız denetimden geçmeyen yerleşim gösterilmez, dışa aktarılmaz. / A nesting that fails the independent check is never shown or exported.
 - Makine kodu geri okunup yolla karşılaştırılmadan yazılmaz. / Machine code is read back and compared with the toolpath before it is written.
-- `crates/` içinde Tauri tipi olmaz; dosyalar hiçbir yere gönderilmez, telemetri eklenmez. / No Tauri types in `crates/`, no uploads, no telemetry.
+- `crates/` içinde Tauri tipi olmaz; dosya yalnız kullanıcının eklediği hedefe gider, telemetri eklenmez. Makineyi başlatan, durduran veya hareket ettiren istek eklenmez. / No Tauri types in `crates/`; files go only to targets the user added; no telemetry; no request that starts, stops or moves a machine.
 - Yeni metin Türkçe, İngilizce ve Almanca birlikte eklenir (`ui/src/texts`, `crates/app/src/messages.rs`). / New texts are added in Turkish, English and German.
 
 ## Lisans / Licence

@@ -19,6 +19,7 @@ clipper2-rust = "=1.2.0"
 snp-geom = { path = "crates/geom" }
 snp-host = { path = "crates/host" }
 snp-import = { path = "crates/import" }
+snp-link = { path = "crates/link" }
 snp-dunnock = { path = "crates/dunnock" }
 snp-app = { path = "crates/app" }
 snp-cam = { path = "crates/cam" }
@@ -42,6 +43,10 @@ codegen-units = 4
 inherits = "release"
 lto = false
 codegen-units = 16
+
+# Ağ işi hesap yapmaz; en iyileştirmek yalnız derlemeyi uzatır.
+[profile.hizli.package.snp-link]
+opt-level = 0
 
 # Testler gerçek arama yapar; bağımlılıklar geliştirme derlemesinde de hızlı olmalı.
 [profile.dev.package."*"]

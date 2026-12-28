@@ -31,8 +31,9 @@
 | **Behält die Werkstatt im Blick** | Aufträge, Lager, Reste und eine Teilebibliothek mit Revisionen. Ist eine Platte geschnitten, sinkt der Bestand, und der Rest kommt mit eigener Nummer zurück. |
 | **Liefert die Papiere** | Technische Zeichnungen mit Schriftfeld, Nestingblätter, Schnittlisten, Etiketten mit QR- und Strichcode, nummerierte Angebote. |
 | **Spricht mit der Maschine** | Schnittfuge, An- und Auslauf, Reihenfolge, Mikrostege, gemeinsamer Schnitt, Simulation. LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect und allgemeiner ISO-Code. |
+| **Bringt den Auftrag ans Ziel** | Legt Dateien in einen Netzordner (NAS), auf einen FTP-/SFTP-Server oder auf eine FluidNC-, grblHAL-, Duet- oder MASSO-Steuerung und gibt Partnern eine ZIP, die sich ohne das Programm öffnet. Startet nie eine Maschine. |
 
-Ihre Dateien werden nirgendwohin gesendet. Kein Konto, kein Abo, keine Werbung. Deutsch, Englisch und Türkisch, Millimeter und Zoll.
+Ihre Dateien bleiben auf Ihrem Rechner, solange Sie nicht selbst eine Maschine, einen Partner oder einen Drucker eintragen und auf Senden klicken. Kein Konto, kein Abo, keine Werbung. Deutsch, Englisch und Türkisch, Millimeter und Zoll.
 
 <table>
   <tr>
@@ -67,7 +68,7 @@ Um einen Download zu prüfen, vergleichen Sie ihn mit seiner Prüfsumme in `SHA2
 
 **Sprache:** Deutsch ist ab Version 1.0.1 enthalten; Version 1.0.0 gibt es nur auf Englisch und Türkisch.
 
-**Aktualisierung:** *Einstellungen → Über* zeigt Ihre Version und fragt GitHub nach einer neuen. Ohne Ihre Erlaubnis geht das Programm nie ins Internet.
+**Aktualisierung:** *Einstellungen → Über* zeigt Ihre Version und fragt GitHub nach einer neuen. Ohne Ihre Erlaubnis stellt das Programm von sich aus keine Verbindung her.
 
 ## Das erste Nesting in drei Schritten
 

@@ -491,6 +491,13 @@ fn reason(r: Reason, lang: Lang) -> &'static str {
     lang.of(tr, en, de)
 }
 
+/// Denetleyicideki program numarası (O0042): yayımlanmış plakada kendi numarası, yoksa sırası.
+fn order(sheet: &SheetOut, i: usize) -> u32 {
+    let digits: String = sheet.number.chars().filter(char::is_ascii_digit).collect();
+    let n = digits.parse::<u64>().unwrap_or(0) % 10_000;
+    if n == 0 { i as u32 + 1 } else { n as u32 }
+}
+
 /// Dosyayı durduran sorunun iletisi.
 fn stop(p: &Problem, sheet: &SheetOut, tech: &Tech) -> anyhow::Error {
     let part = p.parts.first().and_then(|i| sheet.items.get(*i)).map_or("", |i| i.name);
@@ -504,6 +511,18 @@ fn stop(p: &Problem, sheet: &SheetOut, tech: &Tech) -> anyhow::Error {
         Issue::Plate => fail(Code::CamPlate, &[name, &part]),
         _ => fail(Code::CamGouge, &[name, &part, &kerf]),
     }
+}
+
+/// Koda giren her ayar: post ve seçenekleri, kurallar, hız ve kerf. Aynıysa kod da aynıdır.
+pub(crate) fn recipe(app: &App, s: &Settings, material: &str, thickness: f64) -> Option<String> {
+    let (rules, tech) = (rules(s)?, tech(s, material, thickness)?);
+    let sources = sources(app);
+    let all: Vec<(String, Meta)> = sources.iter().filter_map(|(k, text)| Some((k.clone(), describe(app, k, text).ok()?))).collect();
+    let key = chosen(s, &all, tech.process);
+    let source = digest(&sources.iter().find(|x| x.0 == key)?.1);
+    let props = s.cam.props.get(&key);
+    let text = serde_json::to_string(&(&rules, &tech, &key, source, props, &s.unit, &s.language)).ok()?;
+    Some(format!("{:016x}", digest(&text)))
 }
 
 /// Plakaların makine kodu: denetlenmiş yol → post → geri okuma. Biri tutmazsa dosya yok.
@@ -599,7 +618,7 @@ pub(crate) fn code(
                 format!("{} {}", l("Bu programı çalıştırma sayısı:", "Run this program this many times:", "So oft dieses Programm ausführen:"), sheet.times),
             );
         }
-        let work = Code_ { program: &written, tech: t, depth: &planner.rules.depth, units, controller, number: i as u32 + 1, notes, props: props.clone() };
+        let work = Code_ { program: &written, tech: t, depth: &planner.rules.depth, units, controller, number: order(sheet, i), notes, props: props.clone() };
         let made = write(app, &key, source, post::input(&meta, &work)?).map_err(|e| fail(Code::PostFailed, &[&meta.name, &e]))?;
         let wanted = Wanted { program: &written, tech: t, safe: planner.rules.depth.safe, plunge: planner.rules.depth.plunge, units };
         read::read(&made.code, &made.dialect)
@@ -609,12 +628,8 @@ pub(crate) fn code(
         out.push((suffix(sheet), meta.extension.clone(), made.code.into_bytes()));
     }
     if first {
-        let mut s = s.clone();
         // Post'un eski hâlinin onayı artık geçmez.
-        let place = format!("{}:{key}:", s.machine);
-        s.cam.approved.retain(|m| !m.starts_with(&place));
-        s.cam.approved.push(mark);
-        lock(&app.0.db).set("settings", &s)?;
+        crate::machines::approve(&lock(&app.0.db), arg(a, "machine")?, &format!("{}:{key}:", s.machine), mark)?;
     }
     Ok((out, json!({ "post": key, "sheets": warnings })))
 }

@@ -8,6 +8,7 @@ import { DrawingDialog } from "./dialogs/Drawing";
 import { ExportDialog } from "./dialogs/Export";
 import { Palette } from "./dialogs/Palette";
 import { SamplesDialog } from "./dialogs/Samples";
+import { SendMachineDialog, SendPartnerDialog } from "./dialogs/Send";
 import { SettingsDialog } from "./dialogs/Settings";
 import { CutDialog, OrderDialog, ReleaseDialog, RemnantDialog, ScenarioDialog, VersionsDialog } from "./dialogs/Shop";
 import { ShapesDialog } from "./dialogs/Shapes";
@@ -17,6 +18,8 @@ import { desktop, web } from "./api";
 import { hasPath } from "./cam";
 import { type Text, t } from "./i18n";
 import { LibraryDialog, LibraryPage } from "./pages/Library";
+import { useLinks } from "./links";
+import { MachinesPage } from "./pages/Machines";
 import { OrdersPage } from "./pages/Orders";
 import { StockDialog, StockPage } from "./pages/Stock";
 import { Inspector } from "./panels/Inspector";
@@ -35,12 +38,15 @@ function Tool({ id, icon, on }: { id: Text; icon: IconName; on?: boolean }) {
 
 function Top() {
   const { view, tab, review, page, update } = useApp();
+  const { waiting, failed } = useLinks();
   const v = view!, job = page === "job";
   return (
     <header className="top">
       <Logo size={26} />
       <nav className="pages" aria-label={t("pages")}>
-        {([["job", "pageJob"], ["orders", "pageOrders"], ["stock", "pageStock"], ["library", "pageLibrary"]] as const).map(([p, id]) => <button key={p} className={page === p ? "on" : ""} aria-current={page === p ? "page" : undefined} title={tip(id)} onClick={() => go(p)}>{t(id)}</button>)}
+        {([["job", "pageJob"], ["orders", "pageOrders"], ["stock", "pageStock"], ["library", "pageLibrary"], ["machines", "pageMachines"]] as const).filter(([p]) => !web || p !== "machines").map(([p, id]) => (
+          <button key={p} className={page === p ? "on" : ""} aria-current={page === p ? "page" : undefined} title={tip(id)} onClick={() => go(p)}>{t(id)}{p === "machines" && waiting + failed > 0 && <span className={`badge${failed ? " bad" : ""}`} title={t("badge", waiting + failed)}>{waiting + failed}</span>}</button>
+        ))}
       </nav>
       {!job && <div className="grow" />}
       {job && <><TextField className="plain title" value={v.name} placeholder={t("untitled")} label={t("project")} onChange={(name) => void act("project.set", { name })} />
@@ -139,7 +145,7 @@ export function App() {
       <Top />
       {some && <PartsPanel />}
       <main>
-        {s.page === "orders" ? <OrdersPage /> : s.page === "stock" ? <StockPage /> : s.page === "library" ? <LibraryPage /> : !some ? <Empty /> : s.review.length ? <Review /> : <Canvas />}
+        {s.page === "orders" ? <OrdersPage /> : s.page === "stock" ? <StockPage /> : s.page === "library" ? <LibraryPage /> : s.page === "machines" ? <MachinesPage /> : !some ? <Empty /> : s.review.length ? <Review /> : <Canvas />}
         {some && !s.review.length && (
           <div className="tools-bar" role="toolbar" aria-label={t("tools")}>
             <Tool id="toolMove" icon="move" on={s.tool === "move"} /><Tool id="toolBox" icon="box" on={s.tool === "box"} /><Tool id="toolMeasure" icon="ruler" on={s.tool === "measure"} />
@@ -158,6 +164,9 @@ export function App() {
       {s.dialog === "export" && <ExportDialog />}
       {s.dialog === "labels" && <ExportDialog start="labels" />}
       {s.dialog === "nc" && <ExportDialog start="nc" />}
+      {s.dialog === "send" && !web && <SendMachineDialog />}
+      {typeof s.dialog === "object" && s.dialog && "send" in s.dialog && <SendMachineDialog programs={s.dialog.send} />}
+      {s.dialog === "partner" && <SendPartnerDialog />}
       {s.dialog === "drawing" && !!s.view.parts.length && <DrawingDialog />}
       {s.dialog === "settings" && <SettingsDialog />}
       {typeof s.dialog === "object" && s.dialog && "settings" in s.dialog && <SettingsDialog start={s.dialog.settings} back={s.dialog.back} />}
