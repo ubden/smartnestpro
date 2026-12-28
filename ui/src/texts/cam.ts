@@ -1,7 +1,7 @@
 /** Takım yolu, benzetim, post'lar ve makine kodu. */
 export const tr = {
   camPath: "Kesim yolu ve benzetim", closePath: "Kesim yolunu kapat", outNc: "Makine kodu (G-kodu)", outNcHint: "Kerf, giriş ve sıra içinde", se_cam: "Kesim yolu ve G-kodu", camSettings: "Kesim yolu ayarları",
-  routeWait: "Kesim yolu, arama bitince hesaplanır.", routePick: "Kesim yolunu görmek için alttan bir plaka seç.", routeNone: "Bu plaka için kesim yolu yok.",
+  routeWait: "Kesim yolu, arama bitince hesaplanır.", routePick: "Kesim yolunu görmek için alttan bir plaka seç.", routeNone: "Bu plaka için kesim yolu yok.", routeLoading: "Kesim yolu hesaplanıyor…", calculating: "Hesaplanıyor…", loading: "Yükleniyor…",
   play: "Oynat", pause: "Duraklat", prevCut: "Önceki kesim", nextCut: "Sonraki kesim", simTime: "Programdaki an", simRate: "Benzetim hızı", cutsTotal: "{0} kesim", passCount: "{0} paso",
   pathCut: "Kesim", pierceCount: "Delme", idleLength: "Boşta", kerf: "Kerf", sharedLength: "Ortak kesim", jointCount: "Mikro bağlantı",
   kd_mark: "Markalama", kd_inner: "Delik", kd_outer: "Dış hat", kd_common: "Ortak kenar", kd_offcut: "Artık ayırma", kd_skeleton: "İskelet kesme",
@@ -32,7 +32,7 @@ export const tr = {
 
 export const en: typeof tr = {
   camPath: "Toolpath and simulation", closePath: "Close the toolpath", outNc: "Machine code (G-code)", outNcHint: "With kerf, lead-ins and sequence", se_cam: "Toolpath and G-code", camSettings: "Toolpath settings",
-  routeWait: "The toolpath is calculated when the search ends.", routePick: "Pick a sheet below to see its toolpath.", routeNone: "There is no toolpath for this sheet.",
+  routeWait: "The toolpath is calculated when the search ends.", routePick: "Pick a sheet below to see its toolpath.", routeNone: "There is no toolpath for this sheet.", routeLoading: "Calculating the toolpath…", calculating: "Calculating…", loading: "Loading…",
   play: "Play", pause: "Pause", prevCut: "Previous cut", nextCut: "Next cut", simTime: "Moment in the program", simRate: "Simulation speed", cutsTotal: "{0} cuts", passCount: "{0} passes",
   pathCut: "Cut", pierceCount: "Pierces", idleLength: "Rapid", kerf: "Kerf", sharedLength: "Common cut", jointCount: "Micro joints",
   kd_mark: "Marking", kd_inner: "Hole", kd_outer: "Outline", kd_common: "Common edge", kd_offcut: "Remnant cut", kd_skeleton: "Skeleton cut",

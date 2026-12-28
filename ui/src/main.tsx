@@ -9,6 +9,7 @@ import "./giris.css";
 import "./sektor.css";
 import "./cam.css";
 import "./hakkinda.css";
+import "./duzen.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 store.start().catch((e) => store.set({ notice: failure(e) }));

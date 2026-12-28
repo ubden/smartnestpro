@@ -51,11 +51,19 @@ struct Found(Mutex<Option<update::File>>);
 
 #[tauri::command]
 async fn update_check(found: State<'_, Found>) -> Result<Option<update::Release>, update::Failed> {
+    if update::from_store() {
+        return Ok(None);
+    }
     let r = spawn_blocking(update::latest).await.unwrap_or(Ok(None))?;
     if let Ok(mut f) = found.0.lock() {
         *f = r.as_ref().filter(|r| r.newer).and_then(|r| r.file.clone());
     }
     Ok(r)
+}
+
+#[tauri::command]
+fn from_store() -> bool {
+    update::from_store()
 }
 
 /// İndirir, doğrular, kurulumu başlatır ve uygulamayı kapatır.
@@ -120,7 +128,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(Startup(Mutex::new(first)))
         .manage(Found::default())
-        .invoke_handler(tauri::generate_handler![call, startup, link, update_check, update_install])
+        .invoke_handler(tauri::generate_handler![call, startup, link, from_store, update_check, update_install])
         .setup(setup)
         .run(tauri::generate_context!())
         .expect("pencere açılamadı");

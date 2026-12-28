@@ -63,6 +63,16 @@ fn newer(there: &str, here: &str) -> bool {
     number(there).zip(number(here)).is_some_and(|(a, b)| a > b)
 }
 
+/// Microsoft Store'dan mı kuruldu? Onu Store günceller; uygulama GitHub'a sormaz.
+pub fn from_store() -> bool {
+    std::env::current_exe().is_ok_and(|e| store_folder(&e))
+}
+
+/// Store paketinin kökünde, programın yanında bildirim dosyası durur.
+fn store_folder(exe: &Path) -> bool {
+    cfg!(windows) && exe.with_file_name("AppxManifest.xml").is_file()
+}
+
 /// Yalnız kurulmuş Windows uygulaması kendini günceller; kurulumsuz kopyada ve diğer sistemlerde indirme sayfası açılır.
 fn wanted(version: &str) -> Option<String> {
     let installed = std::env::current_exe().is_ok_and(|e| e.with_file_name("uninstall.exe").is_file());
@@ -209,6 +219,18 @@ mod tests {
             assert!(r.newer && r.file.is_none() && r.size.is_none(), "{url} {digest}");
         }
         assert!(read("{}", "1.0.0", None).is_none() && read("<html>", "1.0.0", None).is_none());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_store_package_is_recognised() {
+        let dir = std::env::temp_dir().join(format!("snp store-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let exe = dir.join("smartnestpro.exe");
+        assert!(!store_folder(&exe));
+        std::fs::write(dir.join("AppxManifest.xml"), "<Package/>").unwrap();
+        assert!(store_folder(&exe));
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[cfg(windows)]

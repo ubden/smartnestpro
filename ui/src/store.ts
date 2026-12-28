@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { addFiles, call, chooseDrawings, chooseProject, chooseTarget, deliver, desktop, failure, isTable, putProject, startupFile, tableSource, web } from "./api";
+import { addFiles, call, chooseDrawings, chooseProject, chooseTarget, deliver, desktop, failure, fromStore, isTable, putProject, startupFile, tableSource, web } from "./api";
 import { openTable } from "./dialogs/Table";
 import { setLocale, t } from "./i18n";
 import { check, type Update } from "./update";
@@ -39,12 +39,14 @@ export interface State {
   dropping: boolean;
   /** Sürüm denetiminin son durumu; hiç bakılmadıysa `null`. */
   update: Update | null;
+  /** Microsoft Store sürümü: güncelleme sorusu ve denetimi görünmez. */
+  byStore: boolean;
   /** Geometri önbelleği dolunca artar. */
   shapes: number;
 }
 
 let state: State = {
-  boot: null, sectors: [], cuts: {}, view: null, search: null, review: [], inspect: null, selection: [], picked: [], tool: "move", page: "job", tab: "parts", route: false, sheet: null, dialog: null, busy: null, notice: null, dropping: false, update: null, shapes: 0,
+  boot: null, sectors: [], cuts: {}, view: null, search: null, review: [], inspect: null, selection: [], picked: [], tool: "move", page: "job", tab: "parts", route: false, sheet: null, dialog: null, busy: null, notice: null, dropping: false, update: null, byStore: false, shapes: 0,
 };
 const listeners = new Set<() => void>();
 export const get = () => state;
@@ -306,14 +308,14 @@ export async function start() {
   setLocale(boot.settings);
   applyTheme(boot.settings.theme);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => state.boot && applyTheme(state.boot.settings.theme));
-  set({ boot, sectors: await call<Sector[]>("sector.list"), dialog: boot.recovery && !web ? "recover" : null });
+  set({ boot, byStore: await fromStore(), sectors: await call<Sector[]>("sector.list"), dialog: boot.recovery && !web ? "recover" : null });
   show(await call<View>("project.get"));
   // Demoda sayfayı yenilemek olağandır; iş sorulmadan geri açılır.
   if (web && boot.recovery) await actions.recover();
   if (state.view?.result || state.view?.released.length) set({ tab: "layout" });
   if (state.view?.running) void poll();
   if (!desktop) return;
-  if (boot.settings.updates) setTimeout(() => void check(true), 4000);
+  if (boot.settings.updates && !state.byStore) setTimeout(() => void check(true), 4000);
   const [{ getCurrentWebview }, { getCurrentWindow }] = await Promise.all([import("@tauri-apps/api/webview"), import("@tauri-apps/api/window")]);
   void getCurrentWebview().onDragDropEvent(({ payload: p }) => {
     if (p.type === "drop") actions.dropPaths(p.paths);

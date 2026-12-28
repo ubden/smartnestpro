@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Canvas } from "./canvas/Canvas";
 import { command, onKey, tip } from "./commands";
 import { DemoBar, Logo, Powered, UpdateAsk } from "./dialogs/About";
@@ -25,7 +26,7 @@ import { Route } from "./panels/Route";
 import { Strip } from "./panels/Strip";
 import { go } from "./shop";
 import { act, actions, set, useApp } from "./store";
-import { Choice, Icon, type IconName, Modal, TextField } from "./ui";
+import { Choice, Icon, type IconName, Modal, TextField, useSlot } from "./ui";
 
 function Tool({ id, icon, on }: { id: Text; icon: IconName; on?: boolean }) {
   const c = command(id);
@@ -44,7 +45,7 @@ function Top() {
       {!job && <div className="grow" />}
       {job && <><TextField className="plain title" value={v.name} placeholder={t("untitled")} label={t("project")} onChange={(name) => void act("project.set", { name })} />
       {v.dirty && !!v.files.length && <span className="dot" title={t("unsavedTitle")} />}
-      <nav>
+      <nav className="file-tools">
         <Tool id="open" icon="folder" /><Tool id="save" icon="save" /><Tool id="undo" icon="undo" /><Tool id="redo" icon="redo" />
       </nav>
       <div className="grow">
@@ -56,6 +57,26 @@ function Top() {
       {job && <button disabled={!v.parts.length} onClick={() => set({ dialog: "export" })} title={tip("export")} aria-label={t("export")}><Icon name="out" /><span className="word">{t("export")}</span></button>}
     </header>
   );
+}
+
+/** Süren iş ve bildirim. Ekranda düğme olmayan bir yerde, pencere açıksa onun başlığının altında durur. */
+function Toasts() {
+  const { busy, notice } = useApp();
+  const slot = useSlot();
+  if (!busy && !notice) return null;
+  const box = (
+    <div className="toasts">
+      {busy && <div className="busy" role="status"><span />{busy}</div>}
+      {notice && (
+        <div className={`notice${notice.good ? " good" : ""}`} role="alert">
+          <Icon name={notice.good ? "check" : "warn"} />
+          <p>{notice.message}{notice.detail && notice.detail !== notice.message && <small>{notice.detail}</small>}</p>
+          <button className="quiet" onClick={() => set({ notice: null })} title={t("close")} aria-label={t("close")}><Icon name="x" size={15} /></button>
+        </div>
+      )}
+    </div>
+  );
+  return slot ? createPortal(box, slot) : box;
 }
 
 function Empty() {
@@ -110,7 +131,7 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   if (!s.boot || !s.view) return s.notice ? <p className="center">{s.notice.message}</p> : web ? <p className="center">{navigator.language.startsWith("tr") ? "SmartNestPro yükleniyor…" : "Loading SmartNestPro…"}</p> : null;
-  if (!s.boot.settings.ready) return <Wizard />;
+  if (!s.boot.settings.ready) return <><Wizard /><Toasts /></>;
   const job = s.page === "job", some = job && (s.view.files.length > 0 || s.view.released.length > 0);
   return (
     <div className={`app${some ? "" : " bare"}`}>
@@ -127,19 +148,12 @@ export function App() {
         {some && !s.review.length && <div className="zoom"><Tool id="zoomIn" icon="plus" /><Tool id="zoomOut" icon="minus" /><Tool id="fit" icon="fit" /></div>}
         {some && !s.review.length && s.route && s.tab === "layout" && <Route />}
       </main>
+      <Toasts />
       {some && <Inspector />}
       {some && !s.review.length && <Strip />}
-      {desktop && s.boot.settings.updates === null && !s.dialog && !s.busy && !s.notice && <UpdateAsk />}
+      {desktop && !s.byStore && s.boot.settings.updates === null && <UpdateAsk />}
       {web && !some && <DemoBar />}
       {(over || s.dropping) && <div className="dropping">{t("dropNow")}</div>}
-      {s.busy && <div className="busy" role="status"><span />{s.busy}</div>}
-      {s.notice && (
-        <div className={`notice${s.notice.good ? " good" : ""}`} role="alert">
-          <Icon name={s.notice.good ? "check" : "warn"} />
-          <p>{s.notice.message}{s.notice.detail && s.notice.detail !== s.notice.message && <small>{s.notice.detail}</small>}</p>
-          <button className="quiet" onClick={() => set({ notice: null })} title={t("close")}><Icon name="x" size={15} /></button>
-        </div>
-      )}
       {s.dialog === "palette" && <Palette />}
       {s.dialog === "export" && <ExportDialog />}
       {s.dialog === "labels" && <ExportDialog start="labels" />}
@@ -159,8 +173,7 @@ export function App() {
       {s.dialog === "scenarios" && <ScenarioDialog />}
       {s.dialog === "versions" && <VersionsDialog />}
       {s.dialog === "recover" && (
-        <Modal className="ask" label={t("recoverTitle")}>
-          <h2>{t("recoverTitle")}</h2>
+        <Modal className="ask" title={t("recoverTitle")}>
           <p>{t("recoverText")}</p>
           <footer>
             <button onClick={() => void actions.discard()}>{t("discard")}</button>
@@ -171,8 +184,7 @@ export function App() {
       {typeof s.dialog === "object" && s.dialog && "cut" in s.dialog && <CutDialog id={s.dialog.cut} />}
       {typeof s.dialog === "object" && s.dialog && "remnants" in s.dialog && <RemnantDialog ids={s.dialog.remnants} />}
       {typeof s.dialog === "object" && s.dialog && "ask" in s.dialog && (
-        <Modal className="ask" close={() => set({ dialog: null })} label={s.dialog.ask}>
-          <h2>{s.dialog.ask}</h2>
+        <Modal className="ask" close={() => set({ dialog: null })} title={s.dialog.ask}>
           <p>{s.dialog.text}</p>
           <footer>{[...s.dialog.actions].reverse().map((a) => <button key={a.label} className={a.main ? "main" : ""} data-focus={a.main || undefined} onClick={a.run}>{a.label}</button>)}</footer>
         </Modal>

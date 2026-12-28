@@ -72,8 +72,7 @@ export function TableDialog() {
   const start = data.header ?? 0;
   const lines = data.rows.map((r, i) => [i, r] as const).filter(([i, r]) => i >= start && r.some((c) => c.trim())).slice(0, 14);
   return (
-    <Modal className="table" close={close} label={t("tbTitle")}>
-      <h2>{t("tbTitle")}<small>{data.name}</small></h2>
+    <Modal className="table" close={close} title={t("tbTitle")} side={<small className="of" title={data.name}>{data.name}</small>}>
       <p className="note">{t(data.known ? "tbKnown" : "tbText")}</p>
       <div className="table-tools">
         {data.sheets.length > 1 && (

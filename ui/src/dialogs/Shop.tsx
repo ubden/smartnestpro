@@ -26,8 +26,7 @@ export function ReleaseDialog() {
     set({ dialog: null, sheet: null });
   };
   return (
-    <Modal className="choose" label={t("releaseTitle")} close={close}>
-      <h2>{t("releaseTitle")}</h2>
+    <Modal className="choose" title={t("releaseTitle")} close={close}>
       <p className="note">{t("releaseText")}</p>
       <ul className="sheet-tiles">
         {sheets.map((s, i) => (
@@ -88,40 +87,41 @@ export function CutDialog({ id }: { id: number }) {
     }
   };
   return (
-    <Modal className="cut" label={t("markCut")} close={close}>
-      <div className="cut-picture">
-        <SheetPicture v={v} sheet={sheet} />
-        <svg viewBox={`0 0 ${p.width} ${p.height}`} aria-hidden>
-          {offers?.map((o, i) => (
-            <g key={i} className={kept[i]?.on ? "on" : ""} onClick={() => put(i, { on: !kept[i]!.on })}>
-              <path d={shape(o.rest)} fillRule="evenodd" vectorEffect="non-scaling-stroke" />
-              <text x={o.rest.at[0] + o.rest.width / 2} y={p.height - o.rest.at[1] - o.rest.height / 2} fontSize={m / 18}>{i + 1}</text>
-            </g>
-          ))}
-        </svg>
+    <Modal className="cut" title={`${t("markCut")}: ${sheet.released!.number}`} close={close}>
+      <div className="cut-body">
+        <div className="cut-picture">
+          <SheetPicture v={v} sheet={sheet} />
+          <svg viewBox={`0 0 ${p.width} ${p.height}`} aria-hidden>
+            {offers?.map((o, i) => (
+              <g key={i} className={kept[i]?.on ? "on" : ""} onClick={() => put(i, { on: !kept[i]!.on })}>
+                <path d={shape(o.rest)} fillRule="evenodd" vectorEffect="non-scaling-stroke" />
+                <text x={o.rest.at[0] + o.rest.width / 2} y={p.height - o.rest.at[1] - o.rest.height / 2} fontSize={m / 18}>{i + 1}</text>
+              </g>
+            ))}
+          </svg>
+        </div>
+        <div className="options">
+          <p className="note">{t("cutText")}</p>
+          <Choice value={exact ? "exact" : "rect"} label={t("remnantShape")} options={[["rect", t("rectangle")], ["exact", t("trueShape")]]} onChange={(k) => setExact(k === "exact")} />
+          <Row label={t("leastSide")}><NumberField length min={10} max={5000} value={least} label={t("leastSide")} onChange={(x) => x !== null && setLeast(x)} /></Row>
+          {offers && !offers.length && <p className="note">{t("noRemnant")}</p>}
+          <ul className="keeps">
+            {offers?.map((o, i) => kept[i] && (
+              <li key={i} className={kept[i]!.on ? "" : "off"}>
+                <Check on={kept[i]!.on} onChange={(on) => put(i, { on })} label={`${i + 1} · ${size([o.rest.width, o.rest.height])} ${unitName()}`} hint={area(o.rest.area)} />
+                {kept[i]!.on && (
+                  <div className="form">
+                    <label>{t("location")}<TextField keep value={kept[i]!.location} label={t("location")} onChange={(location) => put(i, { location })} /></label>
+                    <label>{t("shelf")}<TextField keep value={kept[i]!.shelf} label={t("shelf")} onChange={(shelf) => put(i, { shelf })} /></label>
+                    <label>{t("value")}<NumberField empty max={1e9} digits={2} suffix={boot!.settings.currency} value={kept[i]!.value} label={t("value")} onChange={(value) => put(i, { value })} /></label>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <div className="options">
-        <h2>{sheet.released!.number}</h2>
-        <p className="note">{t("cutText")}</p>
-        <Choice value={exact ? "exact" : "rect"} label={t("remnantShape")} options={[["rect", t("rectangle")], ["exact", t("trueShape")]]} onChange={(k) => setExact(k === "exact")} />
-        <Row label={t("leastSide")}><NumberField length min={10} max={5000} value={least} label={t("leastSide")} onChange={(x) => x !== null && setLeast(x)} /></Row>
-        {offers && !offers.length && <p className="note">{t("noRemnant")}</p>}
-        <ul className="keeps">
-          {offers?.map((o, i) => kept[i] && (
-            <li key={i} className={kept[i]!.on ? "" : "off"}>
-              <Check on={kept[i]!.on} onChange={(on) => put(i, { on })} label={`${i + 1} · ${size([o.rest.width, o.rest.height])} ${unitName()}`} hint={area(o.rest.area)} />
-              {kept[i]!.on && (
-                <div className="form">
-                  <label>{t("location")}<TextField keep value={kept[i]!.location} label={t("location")} onChange={(location) => put(i, { location })} /></label>
-                  <label>{t("shelf")}<TextField keep value={kept[i]!.shelf} label={t("shelf")} onChange={(shelf) => put(i, { shelf })} /></label>
-                  <label>{t("value")}<NumberField empty max={1e9} digits={2} suffix={boot!.settings.currency} value={kept[i]!.value} label={t("value")} onChange={(value) => put(i, { value })} /></label>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-        <footer><button onClick={close}>{t("cancel")}</button><button className="main" disabled={!offers} onClick={() => void go()}><Icon name="check" size={16} />{t("markCut")}</button></footer>
-      </div>
+      <footer><button onClick={close}>{t("cancel")}</button><button className="main" disabled={!offers} onClick={() => void go()}><Icon name="check" size={16} />{t("markCut")}</button></footer>
     </Modal>
   );
 }
@@ -143,11 +143,10 @@ export function RemnantDialog({ ids, title }: { ids: number[]; title?: string })
     };
   }, [ids.join(), format]);
   return (
-    <Modal className="choose labels" label={t("remnantLabel")} close={close}>
-      <h2>{title ?? t("remnantLabel")}</h2>
+    <Modal className="choose labels" title={title ?? t("remnantLabel")} close={close}>
       <p className="note">{rows.map((s) => `${s.code} (${size([s.width, s.height])} ${unitName()})`).join(", ")}</p>
       <Choice value={format} label={t("remnantLabel")} options={[["labels", t("label")], ["pdf", t("remnantSheet")], ["zpl", "Zebra (ZPL)"]]} onChange={setFormat} />
-      {format !== "zpl" && <div className="preview">{url && <iframe src={`${url}#toolbar=0&navpanes=0`} title={t("preview")} />}</div>}
+      {format !== "zpl" && <div className="preview">{url && <iframe src={`${url}#toolbar=0&navpanes=0&view=FitH`} title={t("preview")} />}</div>}
       <footer>
         <button onClick={close}>{t("close")}</button>
         <button onClick={() => void saveRemnants(ids, format)}><Icon name="save" size={16} />{t("save")}</button>
@@ -194,8 +193,7 @@ export function ScenarioDialog() {
   const fromStock = (s: Stock): Plate => ({ id: 0, name: s.name, width: s.width, height: s.height, count: s.count - s.reserved, stock: s.id, remnant: s.remnant, code: s.code, heat: s.heat, cost: s.cost, margins: [0, 0, 0, 0], outline: s.outline, defects: s.defects });
   const waiting = list.filter((s) => !s.ready || s.stale);
   return (
-    <Modal className="scenarios" label={t("compareTitle")} close={close}>
-      <header><h2>{t("compareTitle")}</h2><button className="quiet" title={t("close")} aria-label={t("close")} onClick={close}><Icon name="x" size={16} /></button></header>
+    <Modal className="scenarios" title={t("compareTitle")} close={close}>
       <p className="note">{t("compareText")}</p>
       <div className="adders">
         <button onClick={() => void add(t("currentSettings"))}><Icon name="plus" size={15} />{t("currentSettings")}</button>
@@ -259,8 +257,7 @@ export function VersionsDialog() {
   const v = view!;
   const [name, setName] = useState("");
   return (
-    <Modal className="choose" label={t("versions")} close={close}>
-      <h2>{t("versions")}</h2>
+    <Modal className="choose" title={t("versions")} close={close}>
       <p className="note">{t("versionsText")}</p>
       <form className="tools" onSubmit={(e) => (e.preventDefault(), void act("version.save", { name }).then((ok) => ok && setName("")))}>
         <input className="text" data-focus value={name} placeholder={t("versionName")} aria-label={t("versionName")} onChange={(e) => setName(e.target.value)} /><button className="main">{t("saveVersion")}</button>
@@ -273,6 +270,7 @@ export function VersionsDialog() {
             <button className="quiet" title={t("remove")} aria-label={`${t("remove")}: ${x.name}`} onClick={() => void act("version.remove", { id: x.id })}><Icon name="trash" size={15} /></button>
           </div></li>
         ))}
+        {!v.versions.length && <li className="note">{t("noVersions")}</li>}
       </ul>
       <footer><button onClick={close}>{t("close")}</button></footer>
     </Modal>
@@ -301,9 +299,8 @@ export function OrderDialog() {
     close();
   };
   return (
-    <Modal className="record" label={t("makeOrder")} close={close}>
+    <Modal className="record" title={t("makeOrder")} close={close}>
       <form onSubmit={(e) => (e.preventDefault(), void go())}>
-        <h2>{t("makeOrder")}</h2>
         <p className="note">{t("makeOrderText", parts.length, parts.reduce((s, p) => s + p.quantity, 0))}</p>
         {!!selection.length && selection.length < all.length && <Check on={only} onChange={setOnly} label={t("onlySelected")} />}
         {!!taken.length && <p className="problem"><Icon name="warn" size={16} />{t("alreadyOrdered", taken.join(", "))}</p>}

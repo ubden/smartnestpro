@@ -47,12 +47,14 @@ export function Setting({ hint, label, children }: { hint: Hint; label: string; 
   const [open, setOpen] = useState(false);
   const id = useId();
   const [text, picture] = HINTS[hint];
+  // Soru işareti tek başına alt satıra düşmesin diye son kelimeye yapışıktır.
+  const last = label.lastIndexOf(" ") + 1;
   return (
     <>
       <div className="row">
         <span>
-          {label}
-          <button className="info" aria-expanded={open} aria-controls={id} aria-label={t("explain", label)} onClick={() => setOpen(!open)}>?</button>
+          {label.slice(0, last)}
+          <span className="glue">{label.slice(last)}<button className="info" aria-expanded={open} aria-controls={id} aria-label={t("explain", label)} onClick={() => setOpen(!open)}>?</button></span>
         </span>
         {children}
       </div>

@@ -22,10 +22,12 @@ export interface Sim {
   rate: number;
   /** Her kesimin bittiği an. */
   ends: number[];
+  /** Yol hesaplanıyor; "yol yok" demek için bitmesi beklenir. */
+  loading: boolean;
   /** Sorunun plakadaki yeri; tuval oraya gider. */
   look: [number, number] | null;
 }
-const EMPTY: Sim = { path: null, at: 0, total: 0, playing: false, rate: 20, ends: [], look: null };
+const EMPTY: Sim = { path: null, at: 0, total: 0, playing: false, rate: 20, ends: [], loading: false, look: null };
 let sim = EMPTY;
 const listeners = new Set<() => void>();
 export const simOf = () => sim;
@@ -42,6 +44,7 @@ let wanted = 0;
 export async function loadPath(sheet: string | null) {
   const mine = ++wanted;
   if (!sheet) return setSim({ ...EMPTY, rate: sim.rate });
+  setSim({ loading: true });
   try {
     const path = await call<Toolpath | null>("cam.path", { sheet });
     if (mine !== wanted) return;
@@ -49,7 +52,7 @@ export async function loadPath(sheet: string | null) {
     const k = path?.factor ?? 1, ends = (path?.steps ?? []).map((s) => (t += span(s) * k));
     // Ayar değişince benzetim aynı plakada kaldığı yerde durur.
     const at = sim.path?.sheet === sheet && sim.at < sim.total ? Math.min(sim.at, t) : t;
-    setSim({ path, ends, total: t, at, playing: false, look: null });
+    setSim({ path, ends, total: t, at, playing: false, loading: false, look: null });
   } catch (e) {
     if (mine !== wanted) return;
     setSim({ ...EMPTY, rate: sim.rate });

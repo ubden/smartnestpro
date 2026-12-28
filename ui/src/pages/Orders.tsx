@@ -3,7 +3,7 @@ import { date, t } from "../i18n";
 import { saveTable } from "../output";
 import { both, change, customerName, go, left, type Line, type Order, today, useShop } from "../shop";
 import { notify, set, shapes } from "../store";
-import { Check, Icon, NumberField, TextField, Thumb } from "../ui";
+import { Check, Close, Icon, NumberField, TextField, Thumb } from "../ui";
 import { CustomerPicker } from "./Customer";
 
 type State = "late" | "open" | "released" | "done" | "closed";
@@ -48,10 +48,11 @@ export function OrdersPage() {
         <h1>{t("pageOrders")}</h1>
         <label className="search"><Icon name="search" size={16} /><input value={find} placeholder={t("findOrder")} aria-label={t("findOrder")} onChange={(e) => setFind(e.target.value)} /></label>
         <Check on={past} onChange={setPast} label={t("showDone")} />
-        <span className="grow" />
-        {!!chosen.length && <button className="main" onClick={() => void nestOrders(chosen).then(() => setChosen([]))}>{t("nestChosen", chosen.length)}</button>}
-        {!!orders.length && <><button onClick={() => void saveTable("orders", "xlsx")}><Icon name="out" />Excel</button><button onClick={() => void saveTable("orders", "csv")}>CSV</button></>}
-        <button onClick={() => void add()}><Icon name="plus" />{t("newOrder")}</button>
+        <div className="actions">
+          {!!orders.length && <><button onClick={() => void saveTable("orders", "xlsx")}><Icon name="out" />Excel</button><button onClick={() => void saveTable("orders", "csv")}>CSV</button></>}
+          <button className={chosen.length ? "" : "main"} onClick={() => void add()}><Icon name="plus" />{t("newOrder")}</button>
+          {!!chosen.length && <button className="main" onClick={() => void nestOrders(chosen).then(() => setChosen([]))}>{t("nestChosen", chosen.length)}</button>}
+        </div>
       </header>
       <div className="split">
         <div className="scroll">
@@ -65,7 +66,7 @@ export function OrdersPage() {
                   <tr key={o.id} className={o.id === open ? "on" : ""} onClick={(e) => !(e.target as HTMLElement).closest("input") && setOpen(o.id)}>
                     <td><input type="checkbox" checked={chosen.includes(o.id)} aria-label={t("choose1", o.number)} onChange={(e) => setChosen(e.target.checked ? [...chosen, o.id] : chosen.filter((x) => x !== o.id))} /></td>
                     <td><button className="link" onClick={() => setOpen(o.id)}>{o.number}</button></td>
-                    <td>{customer}</td>
+                    <td className="long" title={customer}>{customer}</td>
                     <td>{o.due && date(o.due)}</td>
                     <td><Progress lines={o.lines} /></td>
                     <td><span className={`state ${state}`}>{t(STATE[state])}</span></td>
@@ -97,7 +98,7 @@ function Detail({ order: o, close }: { order: Order; close: () => void }) {
   const waiting = o.lines.some((l) => left(l) > 0 && l.item !== null);
   return (
     <aside className="record-side" aria-label={o.number}>
-      <header><h2>{o.number}</h2><small>{customerName(o.customer)}</small><button className="quiet" title={t("close")} aria-label={t("close")} onClick={close}><Icon name="x" size={16} /></button></header>
+      <header><h2>{o.number}</h2><small title={customerName(o.customer)}>{customerName(o.customer)}</small><Close close={close} /></header>
       <div className="scroll">
         <div className="form">
           <label className="full">{t("customer")}<CustomerPicker value={o.customer} onChange={(customer) => save({ customer })} /></label>

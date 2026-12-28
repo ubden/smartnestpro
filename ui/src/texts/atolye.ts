@@ -40,7 +40,7 @@ export const tr = {
 
   compare: "Karşılaştır", compareTitle: "Senaryoları karşılaştır", compareText: "Aynı parçaları başka ayar veya başka plakayla dene, sonuçları yan yana gör.", currentSettings: "Şimdiki ayarlar", turnedSheet: "Çevrilmiş plaka", otherSheet: "Stoktan başka plaka…", noScenarios: "En az iki senaryo ekle.", inQueue: "sırada", notRun: "denenmedi", best: "en iyi",
   gapShort: "ara", cutTime: "Kesim süresi", pierces: "Delme", cutLength: "Kesim boyu", remnantArea: "Artık", remnantValue: "Artık değeri", cost: "Maliyet", secondsEach: "Her biri", runScenarios: "Dene", runAgain: "Yeniden dene", compareNote: "Süre ve maliyet, Ayarlar'daki hız ve ücretlerden hesaplanan tahmindir.",
-  versions: "Sürümler", versionsText: "Projenin o anki hâlini adıyla sakla. Bir sürüme dönmek de geri alınabilir.", versionName: "Sürüm adı", saveVersion: "Sakla", restore: "Dön", restored: "Dönüldü: {0}",
+  versions: "Sürümler", versionsText: "Projenin o anki hâlini adıyla sakla. Bir sürüme dönmek de geri alınabilir.", versionName: "Sürüm adı", noVersions: "Henüz saklanan sürüm yok.", openStock: "Stok sayfasını aç", saveVersion: "Sakla", restore: "Dön", restored: "Dönüldü: {0}",
 
   makeOrder: "Siparişe dönüştür", makeOrderText: "{0} parça, toplam {1} adet kütüphaneye ve yeni siparişe yazılır.", onlySelected: "Yalnız seçili parçalar", alreadyOrdered: "Bu parçalar zaten şu siparişte: {0}", orderMade: "{0} açıldı.",
   noCustomer: "Seçilmedi", newCustomer: "Yeni müşteri…", editCustomer: "Müşteriyi düzenle", customerName: "Müşteri adı", contact: "İlgili kişi", layerHabit: "Katman alışkanlığı", layerHabitText: "Bu müşterinin dosyalarında seçtiğin işlemler. Yeni dosyada kendiliğinden önerilir.", habitTag: "müşterinin katmanları uygulandı",
@@ -98,7 +98,7 @@ export const en: Record<keyof typeof tr, string> = {
 
   compare: "Compare", compareTitle: "Compare scenarios", compareText: "Try the same parts with other settings or sheets and see the results side by side.", currentSettings: "Current settings", turnedSheet: "Turned sheet", otherSheet: "Another sheet from stock…", noScenarios: "Add at least two scenarios.", inQueue: "queued", notRun: "not tried", best: "best",
   gapShort: "gap", cutTime: "Cutting time", pierces: "Pierces", cutLength: "Cut length", remnantArea: "Remnant", remnantValue: "Remnant value", cost: "Cost", secondsEach: "Each", runScenarios: "Try", runAgain: "Try again", compareNote: "Time and cost are estimates from the speeds and rates in Settings.",
-  versions: "Versions", versionsText: "Keep the project as it is now under a name. Going back to a version can be undone too.", versionName: "Version name", saveVersion: "Keep", restore: "Go back", restored: "Restored: {0}",
+  versions: "Versions", versionsText: "Keep the project as it is now under a name. Going back to a version can be undone too.", versionName: "Version name", noVersions: "No versions kept yet.", openStock: "Open stock page", saveVersion: "Keep", restore: "Go back", restored: "Restored: {0}",
 
   makeOrder: "Turn into an order", makeOrderText: "{0} parts, {1} pieces in total, go to the library and a new order.", onlySelected: "Selected parts only", alreadyOrdered: "These parts are already in order {0}", orderMade: "{0} created.",
   noCustomer: "Not chosen", newCustomer: "New customer…", editCustomer: "Edit customer", customerName: "Customer name", contact: "Contact", layerHabit: "Layer habits", layerHabitText: "Operations you chose in this customer's files. Suggested by themselves in new files.", habitTag: "customer's layers applied",

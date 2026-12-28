@@ -30,18 +30,20 @@ export function Review() {
     <div className="review">
       <header>
         {one && files.length > 1 && <button className="quiet" onClick={() => set({ inspect: null })}><Icon name="back" />{t("back")}</button>}
-        <div>
+        <div className="titles">
           <h1>{t(settled ? "drawing" : "checkSizes")}</h1>
           <p>{t(settled ? "drawingText" : "checkSizesText")}</p>
         </div>
-        {settled ? (
-          <button className="main" onClick={() => set({ review: [], inspect: null })}>{t("ready")}</button>
-        ) : (
-          <>
-            <button onClick={() => void actions.confirm(false)}>{t("sizesOkOnly")}</button>
-            <button className="main" disabled={!ready} onClick={() => void actions.confirm(true)}>{t("sizesOk")}</button>
-          </>
-        )}
+        <div className="actions">
+          {settled ? (
+            <button className="main" onClick={() => set({ review: [], inspect: null })}>{t("ready")}</button>
+          ) : (
+            <>
+              <button onClick={() => void actions.confirm(false)}>{t("sizesOkOnly")}</button>
+              <button className="main" disabled={!ready} onClick={() => void actions.confirm(true)}>{t("sizesOk")}</button>
+            </>
+          )}
+        </div>
       </header>
       {one ? <Detail file={one} /> : <div className="cards">{files.map((f) => <Card key={f.id} file={f} />)}</div>}
     </div>
@@ -117,6 +119,7 @@ function Detail({ file }: { file: SourceFile }) {
   return (
     <div className="detail">
       <div className={`drawing${marks ? " measuring" : ""}`}>
+        {!drawing && <p className="center" role="status">{t("loading")}</p>}
         <DrawingView drawing={drawing} file={file} mode={mode} focus={focus} marks={marks} mark={(p) => setMarks((m) => (m && m.length < 2 ? [...m, p] : [p]))} />
         {marks && (
           <Measure marks={marks} close={() => setMarks(null)} apply={(k) => {
@@ -209,7 +212,8 @@ function DrawingView({ drawing, file, mode, focus, marks, mark }: {
 }) {
   const [near, setNear] = useState<Point | null>(null);
   const ref = useRef<HTMLCanvasElement>(null);
-  const cam = useRef({ x: 0, y: 0, k: 0 });
+  /** `own`: görünümü kullanıcı kaydırdı veya yaklaştırdı; o zamana kadar çizim alana sığdırılır. */
+  const cam = useRef({ x: 0, y: 0, k: 0, own: false });
   const [, tick] = useState(0);
   const paths = useMemo(() => {
     if (!drawing) return null;
@@ -223,16 +227,16 @@ function DrawingView({ drawing, file, mode, focus, marks, mark }: {
     drawing.parts.forEach((rings) => rings.forEach((r) => line(solid, r, true)));
     return { styles, solid };
   }, [drawing, file.styles]);
-  useEffect(() => void (cam.current.k = 0), [drawing?.bounds.join()]);
+  useEffect(() => void (cam.current.own = false), [drawing?.bounds.join()]);
 
   useEffect(() => {
     const cv = ref.current!;
     const draw = () => {
       const r = devicePixelRatio, W = cv.clientWidth, H = cv.clientHeight, g = cv.getContext("2d")!;
       Object.assign(cv, { width: W * r, height: H * r });
-      if (!drawing || !paths) return;
+      if (!drawing || !paths || !W || !H) return;
       const [x0, y0, x1, y1] = drawing.bounds, c = cam.current;
-      if (!c.k) Object.assign(c, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: Math.min((W - 60) / (x1 - x0 || 1), (H - 110) / (y1 - y0 || 1)) });
+      if (!c.own) Object.assign(c, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: Math.min((W - Math.min(60, W / 5)) / (x1 - x0 || 1), (H - Math.min(60, H / 5)) / (y1 - y0 || 1)) });
       const css = getComputedStyle(document.documentElement), color = (n: string) => css.getPropertyValue(n);
       const world = () => g.setTransform(c.k * r, 0, 0, -c.k * r, (W / 2 - c.x * c.k) * r, (H / 2 + c.y * c.k) * r);
       world();
@@ -300,7 +304,7 @@ function DrawingView({ drawing, file, mode, focus, marks, mark }: {
       onWheel={(e) => {
         const c = cam.current, b = ref.current!.getBoundingClientRect(), k = c.k * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015));
         const dx = e.clientX - b.left - b.width / 2, dy = b.height / 2 - (e.clientY - b.top);
-        Object.assign(c, { x: c.x + dx / c.k - dx / k, y: c.y + dy / c.k - dy / k, k });
+        Object.assign(c, { x: c.x + dx / c.k - dx / k, y: c.y + dy / c.k - dy / k, k, own: true });
         tick((n) => n + 1);
       }}
       onPointerDown={(e) => (e.currentTarget.setPointerCapture(e.pointerId), (drag.current = [e.clientX, e.clientY]), (moved.current = 0))}
@@ -309,7 +313,7 @@ function DrawingView({ drawing, file, mode, focus, marks, mark }: {
         if (marks && !d) setNear(snap(e));
         if (!d) return;
         moved.current += Math.abs(e.clientX - d[0]) + Math.abs(e.clientY - d[1]);
-        Object.assign(c, { x: c.x - (e.clientX - d[0]) / c.k, y: c.y + (e.clientY - d[1]) / c.k });
+        Object.assign(c, { x: c.x - (e.clientX - d[0]) / c.k, y: c.y + (e.clientY - d[1]) / c.k, own: c.own || moved.current >= 4 });
         drag.current = [e.clientX, e.clientY];
         tick((n) => n + 1);
       }}
@@ -318,7 +322,7 @@ function DrawingView({ drawing, file, mode, focus, marks, mark }: {
         // Sürükleme görünümü kaydırır, tıklama nokta seçer.
         if (marks && drawing && moved.current < 4) mark(snap(e));
       }}
-      onDoubleClick={() => ((cam.current.k = 0), tick((n) => n + 1))}
+      onDoubleClick={() => ((cam.current.own = false), tick((n) => n + 1))}
     />
   );
 }

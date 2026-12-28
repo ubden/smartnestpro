@@ -213,8 +213,7 @@ export function ExportDialog({ start }: { start?: What }) {
 
   if (!allowed && possible)
     return (
-      <Modal close={close} className="ask" label={t("output")}>
-        <h2>{t("staleTitle")}</h2>
+      <Modal close={close} className="ask" title={t("staleTitle")}>
         <p>{t("staleExport")}</p>
         <footer>
           <button onClick={() => setAccepted(true)}>{t("exportAnyway")}</button>
@@ -225,122 +224,126 @@ export function ExportDialog({ start }: { start?: What }) {
   const file = shown?.files[at];
   const cad = what === "dxf" || what === "svg" || (what === "drawings" && kind === "dxf");
   return (
-    <Modal close={close} className="output" label={t("output")}>
-      <nav aria-label={t("output")}>
-        <h2>{t("output")}</h2>
-        {GROUPS.map(([group, items]) => (
-          <div key={group}>
-            <h3>{t(group)}</h3>
-            {items.filter(([w]) => w !== "nc" || routes).map(([w, name, hint]) => (
-              <button key={w} className={w === what ? "on" : ""} aria-pressed={w === what} data-focus={w === what || undefined} onClick={() => (setWhat(w), setAt(0))}>
-                <b>{name ? t(name) : w.toUpperCase()}</b><small>{t(hint)}</small>
-              </button>
-            ))}
-          </div>
-        ))}
-      </nav>
-      <div className="options">
-        <div className="scroll">
-          {kind && <Row label={t("fileKind")}><Choice value={kind} label={t("fileKind")} options={KINDS[what as keyof typeof KINDS].map((k) => [k, { xlsx: "Excel", zpl: "ZPL" }[k as string] ?? k.toUpperCase()] as const)} onChange={(k) => setKinds({ ...kinds, [what]: k })} /></Row>}
-          {onPlate && plates > 1 && (
-            <Row label={t("whichSheets")}>
-              <select aria-label={t("whichSheets")} value={sheet} onChange={(e) => (setSheet(e.target.value), setAt(0))}>
-                <option value="">{t("allSheets", plates)}</option>
-                {Array.from({ length: plates }, (_, i) => <option key={i} value={i}>{v.released[i] ? plateName(i) : t("oneSheet", plateName(i))}</option>)}
-              </select>
-            </Row>
-          )}
-          {fewer && <Check on={merge} onChange={setMerge} label={t("merge")} hint={t("mergeText", fresh, v.programs!.length)} />}
-          {what === "nc" && cam && post && (
-            <>
-              <Row label={t("post")}>
-                <select value={cam.post} aria-label={t("post")} onChange={(e) => void actions.settings({ ...boot!.settings, cam: { ...boot!.settings.cam, post: e.target.value } })}>{cam.posts.filter((p) => p.meta.processes.includes(cam.process)).map((p) => <option key={p.key} value={p.key}>{p.meta.name}{p.own ? ` (${p.key.slice(6)})` : ""}</option>)}</select>
-              </Row>
-              <p className="facts"><Status post={post} /></p>
-              {shown?.cam?.sheets[at] && <CodeFacts info={shown.cam.sheets[at]} />}
-              {first && (
-                <section className="missing">
-                  <p><Icon name="warn" size={16} /><b>{t("firstTitle")}</b></p>
-                  <p className="note">{t("firstText")}</p>
-                  <ol>{t(["router", "knife"].includes(boot?.settings.machine ?? "") ? "firstTool" : "firstList").split("\n").map((x) => <li key={x}>{x}</li>)}</ol>
-                  <Check on={warned} label={t("firstAccept")} onChange={setWarned} />
-                </section>
-              )}
-              <button className="link end" onClick={() => set({ dialog: { settings: "cam" } })}>{t("camSettings")}</button>
-            </>
-          )}
-          {what === "quote" && (
-            <>
-              <Row label={t("q_number")}><span>{v.quote?.number || "–"}</span></Row>
-              <button className="link end" onClick={() => set({ dialog: "quote" })}>{t("quoteEdit")}</button>
-            </>
-          )}
-          {what === "labels" && current !== null && (
-            <Row label={t("whichParts")}>
-              <select aria-label={t("whichParts")} value={cut !== null ? "sheet" : parts.length ? "some" : "all"} onChange={(e) => (setOnSheet(e.target.value === "sheet"), setChosen(e.target.value === "some"))}>
-                <option value="sheet">{t("thisSheet", plateName(current))}</option>
-                {selection.length > 0 && <option value="some">{t("chosenParts", selection.length)}</option>}
-                <option value="all">{t("allParts", v.parts.length)}</option>
-              </select>
-            </Row>
-          )}
-          {ofParts && !(what === "labels" && current !== null) && selection.length > 0 && <Row label={t("whichParts")}><Choice value={chosen ? "some" : "all"} label={t("whichParts")} options={[["some", t("chosenParts", selection.length)], ["all", t("allParts", v.parts.length)]]} onChange={(x) => setChosen(x === "some")} /></Row>}
-          {several && ext !== "svg" && ext !== "png" && what !== "nc" && <Check on={separate} onChange={setSeparate} label={t(what === "drawings" ? "separateParts" : "separateSheets")} />}
-          {cad && <Row label={t("layers")}><Choice value={options.original_layers ? "original" : "standard"} label={t("layers")} options={[["standard", t("layersStandard")], ["original", t("layersOwn")]]} onChange={(x) => option({ original_layers: x === "original" })} /></Row>}
-          {(what === "dxf" || what === "svg") && <Check on={options.sheet_outline} onChange={(sheet_outline) => option({ sheet_outline })} label={t("outline")} />}
-          {cad && what !== "svg" && (
-            <>
-              <Check on={options.polyline !== null} onChange={(on) => option({ polyline: on ? 0.01 : null })} label={t("polyline")} hint={t("polylineText")} />
-              <Check on={options.r12} onChange={(r12) => option({ r12 })} label={t("r12")} hint={t("r12Text")} />
-            </>
-          )}
-          {cad && !options.original_layers && (
-            <details>
-              <summary>{t("layerNames")}</summary>
-              {LAYER_NAMES.map(([k, name]) => <Row key={k} label={t(name)}><TextField value={options.layers[k]} label={t(name)} onChange={(x) => option({ layers: { ...options.layers, [k]: x } })} /></Row>)}
-            </details>
-          )}
-          {(what === "report" || what === "list") && (
-            <>
-              <Row label={t("paper")}>
-                <select aria-label={t("paper")} value={paper} onChange={(e) => setPaper(e.target.value)}>
-                  {PAPERS.map((p) => <option key={p} value={p}>{paperName(p)}</option>)}
+    <Modal close={close} className="output" title={t("output")}>
+      <div className="output-body">
+        <nav aria-label={t("output")}>
+          {GROUPS.map(([group, items]) => (
+            <div key={group}>
+              <h3>{t(group)}</h3>
+              {items.filter(([w]) => w !== "nc" || routes).map(([w, name, hint]) => (
+                <button key={w} className={w === what ? "on" : ""} aria-pressed={w === what} data-focus={w === what || undefined} onClick={() => (setWhat(w), setAt(0))}>
+                  <b>{name ? t(name) : w.toUpperCase()}</b><small>{t(hint)}</small>
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="options">
+          <select className="narrow-pick" aria-label={t("output")} value={what} onChange={(e) => (setWhat(e.target.value as typeof what), setAt(0))}>
+            {GROUPS.map(([group, items]) => <optgroup key={group} label={t(group)}>{items.filter(([w]) => w !== "nc" || routes).map(([w, name]) => <option key={w} value={w}>{name ? t(name) : w.toUpperCase()}</option>)}</optgroup>)}
+          </select>
+          <div className="scroll">
+            {kind && <Row label={t("fileKind")}><Choice value={kind} label={t("fileKind")} options={KINDS[what as keyof typeof KINDS].map((k) => [k, { xlsx: "Excel", zpl: "ZPL" }[k as string] ?? k.toUpperCase()] as const)} onChange={(k) => setKinds({ ...kinds, [what]: k })} /></Row>}
+            {onPlate && plates > 1 && (
+              <Row label={t("whichSheets")}>
+                <select aria-label={t("whichSheets")} value={sheet} onChange={(e) => (setSheet(e.target.value), setAt(0))}>
+                  <option value="">{t("allSheets", plates)}</option>
+                  {Array.from({ length: plates }, (_, i) => <option key={i} value={i}>{v.released[i] ? plateName(i) : t("oneSheet", plateName(i))}</option>)}
                 </select>
               </Row>
-              <Row label={t("project")}><TextField value={v.name} label={t("project")} onChange={(name) => void act("project.set", { name })} /></Row>
-              <Row label={t("material")}><TextField keep value={v.material} label={t("material")} onChange={(material) => void act("project.set", { material })} /></Row>
-              <Row label={t("number")}><TextField keep value={number} label={t("number")} onChange={setNumber} /></Row>
-              {!number && <button className="link end" onClick={() => void attempt(async () => setNumber(await call<string>("doc.number", { date: today() })))}>{t("nextNumber")}</button>}
-            </>
-          )}
-          {(what === "report" || what === "list" || what === "quote" || (what === "drawings" && kind !== "dxf")) && <Missing key={String(what === "quote")} quote={what === "quote"} />}
-          {what === "drawings" && (parts.length || v.parts.length) > FIRST && <p className="note">{t("previewFirst", FIRST)}</p>}
-          {what === "labels" && meta && label && (
-            <LabelOptions value={label} onChange={setLabel} fields={meta.label_fields} stocks={meta.stocks} zpl={kind === "zpl"} reset={() => setLabel(localized(meta.label_default, meta.label_fields, language))} />
+            )}
+            {fewer && <Check on={merge} onChange={setMerge} label={t("merge")} hint={t("mergeText", fresh, v.programs!.length)} />}
+            {what === "nc" && cam && post && (
+              <>
+                <Row label={t("post")}>
+                  <select value={cam.post} aria-label={t("post")} onChange={(e) => void actions.settings({ ...boot!.settings, cam: { ...boot!.settings.cam, post: e.target.value } })}>{cam.posts.filter((p) => p.meta.processes.includes(cam.process)).map((p) => <option key={p.key} value={p.key}>{p.meta.name}{p.own ? ` (${p.key.slice(6)})` : ""}</option>)}</select>
+                </Row>
+                <p className="facts"><Status post={post} /></p>
+                {shown?.cam?.sheets[at] && <CodeFacts info={shown.cam.sheets[at]} />}
+                {first && (
+                  <section className="missing">
+                    <p><Icon name="warn" size={16} /><b>{t("firstTitle")}</b></p>
+                    <p className="note">{t("firstText")}</p>
+                    <ol>{t(["router", "knife"].includes(boot?.settings.machine ?? "") ? "firstTool" : "firstList").split("\n").map((x) => <li key={x}>{x}</li>)}</ol>
+                    <Check on={warned} label={t("firstAccept")} onChange={setWarned} />
+                  </section>
+                )}
+                <button className="link end" onClick={() => set({ dialog: { settings: "cam" } })}>{t("camSettings")}</button>
+              </>
+            )}
+            {what === "quote" && (
+              <>
+                <Row label={t("q_number")}><span>{v.quote?.number || "–"}</span></Row>
+                <button className="link end" onClick={() => set({ dialog: "quote" })}>{t("quoteEdit")}</button>
+              </>
+            )}
+            {what === "labels" && current !== null && (
+              <Row label={t("whichParts")}>
+                <select aria-label={t("whichParts")} value={cut !== null ? "sheet" : parts.length ? "some" : "all"} onChange={(e) => (setOnSheet(e.target.value === "sheet"), setChosen(e.target.value === "some"))}>
+                  <option value="sheet">{t("thisSheet", plateName(current))}</option>
+                  {selection.length > 0 && <option value="some">{t("chosenParts", selection.length)}</option>}
+                  <option value="all">{t("allParts", v.parts.length)}</option>
+                </select>
+              </Row>
+            )}
+            {ofParts && !(what === "labels" && current !== null) && selection.length > 0 && <Row label={t("whichParts")}><Choice value={chosen ? "some" : "all"} label={t("whichParts")} options={[["some", t("chosenParts", selection.length)], ["all", t("allParts", v.parts.length)]]} onChange={(x) => setChosen(x === "some")} /></Row>}
+            {several && ext !== "svg" && ext !== "png" && what !== "nc" && <Check on={separate} onChange={setSeparate} label={t(what === "drawings" ? "separateParts" : "separateSheets")} />}
+            {cad && <Row label={t("layers")}><Choice value={options.original_layers ? "original" : "standard"} label={t("layers")} options={[["standard", t("layersStandard")], ["original", t("layersOwn")]]} onChange={(x) => option({ original_layers: x === "original" })} /></Row>}
+            {(what === "dxf" || what === "svg") && <Check on={options.sheet_outline} onChange={(sheet_outline) => option({ sheet_outline })} label={t("outline")} />}
+            {cad && what !== "svg" && (
+              <>
+                <Check on={options.polyline !== null} onChange={(on) => option({ polyline: on ? 0.01 : null })} label={t("polyline")} hint={t("polylineText")} />
+                <Check on={options.r12} onChange={(r12) => option({ r12 })} label={t("r12")} hint={t("r12Text")} />
+              </>
+            )}
+            {cad && !options.original_layers && (
+              <details>
+                <summary>{t("layerNames")}</summary>
+                {LAYER_NAMES.map(([k, name]) => <Row key={k} label={t(name)}><TextField value={options.layers[k]} label={t(name)} onChange={(x) => option({ layers: { ...options.layers, [k]: x } })} /></Row>)}
+              </details>
+            )}
+            {(what === "report" || what === "list") && (
+              <>
+                <Row label={t("paper")}>
+                  <select aria-label={t("paper")} value={paper} onChange={(e) => setPaper(e.target.value)}>
+                    {PAPERS.map((p) => <option key={p} value={p}>{paperName(p)}</option>)}
+                  </select>
+                </Row>
+                <Row label={t("project")}><TextField value={v.name} label={t("project")} onChange={(name) => void act("project.set", { name })} /></Row>
+                <Row label={t("material")}><TextField keep value={v.material} label={t("material")} onChange={(material) => void act("project.set", { material })} /></Row>
+                <Row label={t("number")}><TextField keep value={number} label={t("number")} onChange={setNumber} /></Row>
+                {!number && <button className="link end" onClick={() => void attempt(async () => setNumber(await call<string>("doc.number", { date: today() })))}>{t("nextNumber")}</button>}
+              </>
+            )}
+            {(what === "report" || what === "list" || what === "quote" || (what === "drawings" && kind !== "dxf")) && <Missing key={String(what === "quote")} quote={what === "quote"} />}
+            {what === "drawings" && (parts.length || v.parts.length) > FIRST && <p className="note">{t("previewFirst", FIRST)}</p>}
+            {what === "labels" && meta && label && (
+              <LabelOptions value={label} onChange={setLabel} fields={meta.label_fields} stocks={meta.stocks} zpl={kind === "zpl"} reset={() => setLabel(localized(meta.label_default, meta.label_fields, language))} />
+            )}
+          </div>
+          {!possible && <p className="problem"><Icon name="warn" size={16} />{t("noNesting")}</p>}
+          {error && <p className="problem" role="alert"><Icon name="warn" size={16} />{error.message}</p>}
+        </div>
+        <div className="preview">
+          {!file ? <p className="center">{ready && !error ? `${t("preview")}…` : ""}</p>
+            : shown?.cam ? <textarea className="code" readOnly spellCheck={false} aria-label={t("preview")} value={file.text} />
+            : file.ext !== "pdf" ? <img src={file.url} alt={t("preview")} />
+            : navigator.pdfViewerEnabled === false ? <p className="center">{t("previewNone")}</p>
+            : <iframe ref={frame} src={`${file.url}#navpanes=0&view=FitH`} title={t("preview")} />}
+          {(shown?.files.length ?? 0) > 1 && (
+            <div className="pager">
+              <button className="quiet" disabled={!at} aria-label={t("prevPage")} onClick={() => setAt(at - 1)}><Icon name="back" /></button>
+              {t("pageOf", at + 1, shown!.files.length)}
+              <button className="quiet" disabled={at + 1 >= shown!.files.length} aria-label={t("nextPage")} onClick={() => setAt(at + 1)}><Icon name="next" /></button>
+            </div>
           )}
         </div>
-        {!possible && <p className="problem"><Icon name="warn" size={16} />{t("noNesting")}</p>}
-        {error && <p className="problem" role="alert"><Icon name="warn" size={16} />{error.message}</p>}
-        <footer>
-          <button onClick={close}>{t("cancel")}</button>
-          {ext === "pdf" && <button disabled={!ready || working} onClick={() => void attempt(() => printOutput(args, preview.parts.length === (parts.length || (what === "drawings" ? v.parts.length : 0)) && what !== "labels" ? frame.current : null))}><Icon name="print" />{t("print")}</button>}
-          <button className="main" disabled={!ready || working || (first && !warned) || (what === "nc" && !!error)} onClick={() => void save()}><Icon name="save" />{t("save")}</button>
-        </footer>
       </div>
-      <div className="preview">
-        {!file ? <p className="center">{ready && !error ? `${t("preview")}…` : ""}</p>
-          : shown?.cam ? <textarea className="code" readOnly spellCheck={false} aria-label={t("preview")} value={file.text} />
-          : file.ext !== "pdf" ? <img src={file.url} alt={t("preview")} />
-          : navigator.pdfViewerEnabled === false ? <p className="center">{t("previewNone")}</p>
-          : <iframe ref={frame} src={`${file.url}#navpanes=0&view=FitH`} title={t("preview")} />}
-        {(shown?.files.length ?? 0) > 1 && (
-          <div className="pager">
-            <button className="quiet" disabled={!at} aria-label={t("prevPage")} onClick={() => setAt(at - 1)}><Icon name="back" /></button>
-            {t("pageOf", at + 1, shown!.files.length)}
-            <button className="quiet" disabled={at + 1 >= shown!.files.length} aria-label={t("nextPage")} onClick={() => setAt(at + 1)}><Icon name="next" /></button>
-          </div>
-        )}
-      </div>
+      <footer>
+        <button onClick={close}>{t("cancel")}</button>
+        {ext === "pdf" && <button disabled={!ready || working} onClick={() => void attempt(() => printOutput(args, preview.parts.length === (parts.length || (what === "drawings" ? v.parts.length : 0)) && what !== "labels" ? frame.current : null))}><Icon name="print" />{t("print")}</button>}
+        <button className="main" disabled={!ready || working || (first && !warned) || (what === "nc" && !!error)} onClick={() => void save()}><Icon name="save" />{t("save")}</button>
+      </footer>
     </Modal>
   );
 }

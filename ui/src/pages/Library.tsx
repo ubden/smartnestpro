@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { len, size, t, unitName } from "../i18n";
 import { both, change, customerName, go, type Item, refresh, useShop } from "../shop";
 import { notify, set, shapes } from "../store";
-import { Icon, Modal, NumberField, TextField, Thumb } from "../ui";
+import { Close, Icon, Modal, NumberField, TextField, Thumb } from "../ui";
 import { CustomerPicker } from "./Customer";
 
 const matches = (i: Item, q: string) => !q || [i.code, i.name, i.material, customerName(i.customer)].some((s) => s.toLocaleLowerCase().includes(q.toLocaleLowerCase()));
@@ -55,7 +55,7 @@ function Detail({ item: i, close }: { item: Item; close: () => void }) {
   const own = uses.filter((u) => u.item === i.id);
   return (
     <aside className="record-side" aria-label={i.name}>
-      <header><h2>{i.name}</h2><small>{t("revisionOf", i.revision)}</small><button className="quiet" title={t("close")} aria-label={t("close")} onClick={close}><Icon name="x" size={16} /></button></header>
+      <header><h2>{i.name}</h2><small>{t("revisionOf", i.revision)}</small><Close close={close} /></header>
       <div className="scroll">
         <Thumb shape={shapes.get(i.shape)} />
         <p className="facts">{size(i.size)} {unitName()} · {t("revisionCount", i.revisions)}</p>
@@ -93,8 +93,7 @@ export function LibraryDialog() {
   const close = () => set({ dialog: null });
   const list = Object.entries(counts).filter(([, n]) => n > 0).map(([id, n]) => [+id, n] as [number, number]);
   return (
-    <Modal className="choose" label={t("fromLibrary")} close={close}>
-      <h2>{t("fromLibrary")}</h2>
+    <Modal className="choose" title={t("fromLibrary")} close={close}>
       <div className="tools"><label className="search"><Icon name="search" size={16} /><input value={find} data-focus placeholder={t("findPart")} aria-label={t("findPart")} onChange={(e) => setFind(e.target.value)} /></label></div>
       <ul className="options-list">
         {items.filter((i) => matches(i, find)).map((i) => (

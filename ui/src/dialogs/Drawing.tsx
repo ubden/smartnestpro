@@ -3,7 +3,7 @@ import { call, failure } from "../api";
 import { type Text, t } from "../i18n";
 import { act, notify, set, useApp } from "../store";
 import type { Failure } from "../types";
-import { Check, Choice, Icon, Modal, Row, TextField } from "../ui";
+import { Check, Choice, Close, Icon, Modal, Row, TextField } from "../ui";
 import { paperName, PAPERS, printOutput, saveOutput, today } from "./Export";
 
 type P = [number, number];
@@ -312,14 +312,14 @@ export function DrawingDialog() {
             <button className="quiet" disabled={!future.length} title={t("redo")} aria-label={t("redo")} onClick={forward}><Icon name="redo" /></button>
             <i />
             {([["horizontal", "dimHorizontal"], ["vertical", "dimVertical"], ["aligned", "dimAligned"], ["note", "dimNote"]] as const).map(([k, label]) => (
-              <button key={k} className={`quiet${tool?.kind === k ? " on" : ""}`} aria-pressed={tool?.kind === k} title={`${t("addDim")}: ${t(label)}`} onClick={() => setTool(tool?.kind === k ? null : { kind: k, first: null })}><DimIcon kind={k} />{t(label)}</button>
+              <button key={k} className={`quiet${tool?.kind === k ? " on" : ""}`} aria-pressed={tool?.kind === k} title={`${t("addDim")}: ${t(label)}`} aria-label={`${t("addDim")}: ${t(label)}`} onClick={() => setTool(tool?.kind === k ? null : { kind: k, first: null })}><DimIcon kind={k} /><span className="word">{t(label)}</span></button>
             ))}
             <span className="grow">{tool ? t(tool.kind === "note" ? "pickNote" : tool.first ? "pickSecond" : "pickFirst") : ""}</span>
             <button className="quiet" title={t("zoomOut")} aria-label={t("zoomOut")} disabled={zoom <= 1} onClick={() => setZoom(Math.max(1, zoom / 1.4))}><Icon name="minus" /></button>
             <button className="quiet" title={t("zoomFit")} aria-label={t("zoomFit")} onClick={() => setZoom(1)}><Icon name="fit" /></button>
             <button className="quiet" title={t("zoomIn")} aria-label={t("zoomIn")} disabled={zoom >= 8} onClick={() => setZoom(Math.min(8, zoom * 1.4))}><Icon name="plus" /></button>
             <i />
-            <button className="quiet" onClick={close} title={t("close")} aria-label={t("close")}><Icon name="x" /></button>
+            <Close close={close} />
           </div>
           <div className="desk" onWheel={(e) => (e.ctrlKey || e.metaKey) && setZoom(Math.min(8, Math.max(1, zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))))}>
             {error && <p className="problem" role="alert"><Icon name="warn" size={16} />{error.message}</p>}

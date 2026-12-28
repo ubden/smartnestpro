@@ -22,6 +22,9 @@ export async function call<T = unknown>(name: string, args: Record<string, unkno
 /** Uygulama bir `.snest` dosyasıyla başlatıldıysa yolu (bir kez verilir). */
 export const startupFile = async () => (await import("@tauri-apps/api/core")).invoke<string | null>("startup");
 
+/** Microsoft Store'dan mı kuruldu? Öyleyse güncellemeyi Store yapar. */
+export const fromStore = async () => desktop && (await import("@tauri-apps/api/core")).invoke<boolean>("from_store");
+
 export function failure(e: unknown): Failure {
   if (e && typeof e === "object" && "message" in e) return e as Failure;
   return { message: String(e) };

@@ -1,22 +1,23 @@
 /* Dosya okuma: ölçek, hazır şekiller, parça listesi */
-.empty > p:has(.link) { display: flex; gap: 22px; }
+.empty > p:has(.link) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; }
 .fixes .arc { border-color: var(--good); }
 .fixes .suggest { border-color: var(--warn); }
 .arcs summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0; }
 .repairs-all { align-self: flex-start; font-size: 13px; }
 
 .drawing.measuring canvas { cursor: crosshair; }
-.measure-box { position: absolute; left: 14px; top: 14px; display: flex; flex-direction: column; gap: 8px; width: 250px; padding: 12px 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); font-size: 13px; }
+.drawing > .center { position: absolute; inset: 0; pointer-events: none; }
+/* Çizimin üstüne binmez, üstünde şerit olarak durur. */
+.measure-box { order: -1; flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px 14px; background: var(--raised); border-bottom: 1px solid var(--line); font-size: 13px; }
 .measure-box p { color: var(--muted); }
-.measure-box .number { width: 100%; }
-.measure-box footer { display: flex; justify-content: flex-end; gap: 6px; }
+.measure-box .number { width: 130px; }
+.measure-box footer { display: flex; justify-content: flex-end; gap: 6px; margin-left: auto; }
 .card .set-scale { font-size: 13px; }
 
 dialog.shapes { width: 900px; }
-dialog.shapes form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 20px; }
+dialog.shapes form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 16px 20px; }
+dialog.shapes footer { grid-column: 1 / -1; }
 .shape-form { display: flex; flex-direction: column; gap: 14px; }
-.shape-form h2, dialog.table h2 { font-size: 18px; }
-.shape-form footer { margin-top: auto; }
 .kinds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .kinds label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px 7px; border: 1px solid var(--line); border-radius: 7px; background: var(--raised); font-size: 12px; line-height: 1.2; text-align: center; cursor: pointer; }
 .kinds label:hover { border-color: var(--faint); }
@@ -40,10 +41,8 @@ dialog.shapes form { display: grid; grid-template-columns: minmax(0, 1fr) minmax
 .picture.stale figcaption { color: var(--faint); }
 
 dialog.table { width: 1080px; }
-dialog.table > div { display: flex; flex-direction: column; gap: 12px; max-height: min(86vh, 860px); }
-dialog.table h2 small { margin-left: 10px; font-weight: 400; }
 .table-tools { display: flex; flex-wrap: wrap; gap: 8px 26px; }
-.table-tools .row > select { width: 230px; }
+.table-tools .row { --field: 230px; }
 .sheet-view { border: 1px solid var(--line); border-radius: 7px; background: var(--raised); flex: 1 1 260px; min-height: 160px; }
 .sheet-view table { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 100%; }
 .sheet-view thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); padding: 6px; border-bottom: 1px solid var(--line); }
@@ -56,12 +55,3 @@ dialog.table h2 small { margin-left: 10px; font-weight: 400; }
 .summary { display: flex; flex-direction: column; gap: 4px; }
 .summary p { display: flex; gap: 14px; }
 .summary .bad { color: var(--warn); }
-dialog.table footer { margin-top: 0; }
-
-@media (max-width: 760px) {
-  dialog.shapes form { grid-template-columns: 1fr; }
-  .picture { min-height: 200px; grid-row: 1; }
-  .picture svg { height: 180px; }
-  .kinds { grid-template-columns: repeat(3, 1fr); }
-  .measure-box { left: 8px; right: 8px; width: auto; }
-}

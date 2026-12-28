@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { len, num, parse, plain, t, unitName } from "./i18n";
 import type { Shape } from "./types";
@@ -82,7 +82,7 @@ export function TextField(p: { value: string; onChange: (v: string) => void; lab
     <input
       className={p.className ?? "text"}
       value={text ?? p.shown ?? p.value}
-      title={p.className && p.value}
+      title={p.value || undefined}
       onFocus={() => p.shown && setText(p.value)}
       aria-label={p.label}
       placeholder={p.placeholder}
@@ -133,30 +133,57 @@ export function Choice<T extends string>({ value, options, onChange, label }: { 
   );
 }
 
-export function Modal({ children, close, className = "", label }: { children: ReactNode; close?: () => void; className?: string; label: string }) {
-  const ref = useRef<HTMLDialogElement>(null);
+/**
+ * Açık pencerelerin bildirim yerleri, en üstteki sonda. Pencere tarayıcının en üst katmanındadır;
+ * dışına çizilen bildirim arkasında kalır, bu yüzden açık pencerenin içinde gösterilir.
+ */
+let slots: HTMLElement[] = [];
+const watchers = new Set<() => void>();
+const setSlots = (next: HTMLElement[]) => {
+  slots = next;
+  watchers.forEach((f) => f());
+};
+export const useSlot = () => useSyncExternalStore((f) => (watchers.add(f), () => void watchers.delete(f)), () => slots.at(-1) ?? null);
+
+/**
+ * `title` verilirse başlık ve kapatma düğmesi üstte, gövdenin son `footer`'ı altta sabit kalır; yalnız arası kayar.
+ * `side` başlığın yanındaki sekmedir. Başlıksız pencere kendi düzenini çizer.
+ */
+export function Modal({ children, close, className = "", title, side, label }: { children: ReactNode; close?: () => void; className?: string; title?: string; side?: ReactNode; label?: string }) {
+  const ref = useRef<HTMLDialogElement>(null), slot = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const own = slot.current!;
     ref.current?.showModal();
-    // React'in autoFocus'u kapalı pencerede işlemez; varsayılan düğmeyi burada seç.
-    ref.current?.querySelector<HTMLElement>("[data-focus]")?.focus();
+    // React'in autoFocus'u kapalı pencerede işlemez; varsayılan düğmeyi burada seç. Tarayıcıya kalsa odak başlıktaki kapatma düğmesine gider. Dokunmatikte yazı alanı seçilmez, klavye açılıp pencereyi örter.
+    const seen = (sel: string) => [...ref.current!.querySelectorAll<HTMLElement>(sel)].find((e) => e.getClientRects().length);
+    (seen("[data-focus]:not(:disabled)") ?? seen(matchMedia("(pointer: coarse)").matches ? ".body :is(button, select):not(:disabled)" : ".body :is(button, input, select, textarea):not(:disabled)"))?.focus();
+    setSlots([...slots, own]);
+    return () => setSlots(slots.filter((x) => x !== own));
   }, []);
   // Pencere, onu açan formun veya etiketin içinde kalmasın diye gövdeye çizilir.
   return createPortal(
     <dialog
       ref={ref}
-      className={className}
-      aria-label={label}
+      className={title ? `framed ${className}` : className}
+      aria-label={label ?? title}
       onCancel={(e) => {
         e.preventDefault();
         close?.();
       }}
       onPointerDown={(e) => e.target === ref.current && close?.()}
     >
-      <div>{children}</div>
+      <div>
+        {title && <header className="titlebar"><h2>{title}</h2>{side}{close && <Close close={close} />}</header>}
+        <div className="slot" ref={slot} />
+        {title ? <div className="body">{children}</div> : children}
+      </div>
     </dialog>,
     document.body,
   );
 }
+
+/** Pencerelerin ve yan panellerin sağ üst köşesindeki tek kapatma düğmesi. */
+export const Close = ({ close }: { close: () => void }) => <button type="button" className="quiet close" title={t("close")} aria-label={t("close")} onClick={close}><Icon name="x" /></button>;
 
 const path = (r: number[], h: number) => {
   let d = "";

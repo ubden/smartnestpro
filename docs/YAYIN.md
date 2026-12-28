@@ -52,3 +52,19 @@ Başvuru metni:
 > **SmartNestPro** is an open source (GPL-3.0-only) desktop application for cutting layout nesting: sheet metal, panels, fabric, leather and signs. It reads DXF, DWG, SVG and PDF drawings, nests them, and produces drawings, labels, quotes and machine code. It runs entirely on the user's computer.
 > Repository: https://github.com/ubden/smartnestpro · Download: https://github.com/ubden/smartnestpro/releases · Code signing policy: https://github.com/ubden/smartnestpro/blob/main/CODE_SIGNING.md
 > Built with GitHub Actions (`.github/workflows/paket.yml`). Files to sign: `smartnestpro.exe` and the NSIS installer.
+
+## 7. Microsoft Store
+
+Store, gönderilen MSIX paketini kendi imzasıyla yayımlar; ayrı bir sertifika gerekmez ve SmartScreen uyarısı çıkmaz. Paket Windows SDK ister (`makeappx`, `makepri`):
+
+```
+npm --prefix ui run app:build -- --no-bundle
+node tools/paket/topla.mjs store
+```
+
+Sonuç `dist/paket/SmartNestPro_<sürüm>_x64.msix` dosyasıdır ve imzasızdır; bu hâliyle elle kurulmaz.
+
+- `apps/desktop/msix/kimlik.json` şimdilik deneme değerleri taşır. Göndermeden önce Partner Center'daki "Product identity" sayfasından Name, Publisher ve PublisherDisplayName değerlerini yaz.
+- Gönderirken `runFullTrust` için gerekçe istenir: program, dosya açıp kaydeden ve çözücüyü ayrı süreçte çalıştıran sıradan bir Windows masaüstü uygulamasıdır.
+- Store sürümünü Store günceller. Program bunu yanındaki `AppxManifest.xml` dosyasından anlar; güncelleme sorusu ve denetimi çıkmaz.
+- Store sürümü kaldırılınca Windows ayarları, siparişleri ve stok kayıtlarını da siler. Kaydedilmiş `.snest` dosyaları kalır.

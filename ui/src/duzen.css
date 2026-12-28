@@ -1,0 +1,176 @@
+/* Pencerelerin ortak çatısı, bildirimlerin yeri ve dar ekran düzeni. En son yüklenir. */
+
+/* Başlık ve düğmeler yerinde durur, yalnız arası kayar. Kutunun kendisi kaymaz: kayınca tarayıcı WebGL kanvasın üstünü siyah çiziyor. */
+dialog > div { display: flex; flex-direction: column; max-height: calc(min(86vh, 860px) - 2px); }
+dialog:is(.output, .technical) > div { height: 100%; max-height: none; }
+.titlebar { flex: none; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 9px 8px 18px; border-bottom: 1px solid var(--line); }
+.titlebar h2 { font-size: 17px; min-width: 0; overflow-wrap: anywhere; }
+.titlebar .choice { flex: none; }
+.titlebar .of { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titlebar .close, .find .close { margin-left: auto; }
+.close { flex: none; width: 34px; padding: 0; }
+.body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 0; }
+.body:not(:has(footer)) { padding-bottom: 18px; }
+.body > :is(.choice, .link) { align-self: flex-start; }
+.body footer { flex: none; position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 4px -18px 0; padding: 11px 18px; background: var(--panel); border-top: 1px solid var(--line); }
+.body footer .away { margin-right: auto; }
+.settings .body { display: grid; grid-template-columns: 190px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+.settings nav footer { position: static; margin-inline: 0; align-items: flex-start; border: 0; background: none; }
+:is(.cost, .output) .body { overflow: hidden; }
+.record-side > header { flex: none; }
+.narrow-pick { display: none; flex: none; }
+
+/* Bildirim: tuvalin üst ortasında; sayfada ve pencerede kendi satırında. Düğmelerin üstüne gelmez. */
+.toasts { grid-area: main; align-self: start; justify-self: center; z-index: 12; margin: 12px 60px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.toasts > .notice { pointer-events: auto; }
+main:has(.route) + .toasts { margin-top: 58px; }
+.wizard + .toasts { position: fixed; top: 0; left: 0; right: 0; }
+:is(.slot > .toasts, main:has(> :is(.page, .review)) + .toasts) { grid-area: say; justify-self: stretch; margin: 0; padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+:is(.slot > .toasts, main:has(> :is(.page, .review)) + .toasts) > * { box-shadow: none; }
+.slot { flex: none; }
+
+/* Klavyeyle geçilen alan sabit alt çubuğun altında kalmaz. */
+.body, .wizard { scroll-padding-bottom: 72px; }
+
+/* Yer daralınca ikinci derece sütunlar kalkar; kaydın ayrıntısında durur. */
+@media (min-width: 1300px) { .top .title { width: 304px; } }
+@media (max-width: 1400px) { .split:has(> .record-side) .minor { display: none; } }
+@media (max-width: 1080px) {
+  .right { --field: 122px; }
+  .minor { display: none; }
+  .left > header, .file-head { padding-left: 10px; }
+  .left > header button { padding: 0 5px; }
+  .file li { gap: 8px; padding: 4px 8px 4px 10px; }
+  .file li .number { width: 52px; }
+  .file .thumb { width: 32px; height: 32px; }
+  .record-side { width: 350px; }
+  .grid :is(th, td) { padding-inline: 8px; }
+}
+
+/* Üst çubuk iki sıra olur: sayfalar ve genel düğmeler üstte, işin araçları altta. */
+@media (max-width: 900px) {
+  .top { flex-wrap: wrap; gap: 4px; padding: 6px 8px; }
+  .top .pages { margin-right: auto; align-self: center; }
+  .top .pages button { min-height: 34px; }
+  .top .word { display: none; }
+  .top .file-tools { order: 2; margin: 0; }
+  .top .dot { order: 2; margin: 0 4px; }
+  .top .grow { order: 3; justify-content: flex-end; }
+  .app.bare .top > .grow { display: none; }
+  .top:has(.file-tools)::after { content: ""; order: 1; flex-basis: 100%; }
+
+  .narrow-pick { display: block; width: 100%; }
+  .settings .body { grid-template-columns: minmax(0, 1fr); }
+  .settings nav, .output-body > nav, .narrow-pick + h3 { display: none; }
+  .settings section { padding: 14px 18px 20px; }
+  .settings section.materials { overflow: auto; padding-bottom: 18px; }
+  .settings section > .split-list { flex: none; display: flex; flex-direction: column; }
+  .split-list > div { overflow: visible; padding: 0; }
+  .split-list ul { flex: none; max-height: 190px; }
+
+  .cost .body { overflow: auto; }
+  .cost-body { flex: none; display: flex; flex-direction: column; gap: 18px; }
+  .cost-body > section { overflow: visible; padding: 0; }
+
+  .output-body { grid-template-columns: 300px minmax(0, 1fr); }
+  .output .options { border: 0; padding: 0; }
+
+  .technical-body { grid-template: "sheet" minmax(0, 1fr) "aside" minmax(0, 42%) / minmax(0, 1fr); }
+  .technical section { grid-area: sheet; }
+  .technical aside { grid-area: aside; border: 0; border-top: 1px solid var(--line); }
+  .technical .draw-bar { position: relative; flex-wrap: wrap; padding-right: 50px; }
+  .technical .draw-bar .close { position: absolute; right: 9px; top: 6px; }
+  .technical .draw-bar > i:last-of-type { display: none; }
+}
+
+/* Tek sütun: tuval, plakalar, ayarlar ve parçalar alt alta; sayfa bütünüyle kayar. */
+@media (max-width: 760px) {
+  body { overflow: auto; }
+  .app, .app.bare { display: flex; flex-direction: column; height: auto; min-height: 100%; }
+  .app > * { flex: none; }
+  .app > .toasts { order: 1; }
+  .app > .ask-bar { order: 2; }
+  .app > main { order: 3; min-height: 62vh; }
+  .app.bare > main { flex: 1 0 auto; }
+  main > :is(.page, .review) { position: static; }
+  .app > .strip { order: 4; flex-wrap: wrap; }
+  .app > .right { order: 5; }
+  .app > .left { order: 6; }
+  .left, .right { --field: 170px; border: 0; border-top: 1px solid var(--line); }
+  /* Kendi satırında durur; sayfa kaysa da üstte görünür. */
+  .app > .toasts, .app > main + .toasts { position: sticky; top: 0; z-index: 20; align-self: stretch; margin: 0; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .strip .tray { flex: 1 1 100%; max-width: none; border: 0; border-top: 1px solid var(--line); padding: 8px 0 0; }
+  .detail { display: flex; flex-direction: column; }
+  .drawing { min-height: 52vh; }
+  .facts-panel { border: 0; border-top: 1px solid var(--line); }
+
+  /* Kaydın ayrıntısı listenin altında değil, üstünde tam ekran açılır. */
+  .split > .record-side { position: fixed; inset: 0; z-index: 25; width: auto; border: 0; }
+
+  .cut-body { flex: none; display: flex; flex-direction: column; }
+  .cut-body > .options { flex: none; overflow: visible; }
+  .cut-picture { flex: none; min-height: 240px; }
+  dialog.shapes form { grid-template-columns: minmax(0, 1fr); }
+  .picture { min-height: 0; order: -1; }
+  .picture svg { height: 150px; }
+}
+@media (max-width: 800px) { .grid .long { max-width: 206px; } }
+@media (max-width: 620px) {
+  .titlebar { padding-left: 14px; gap: 10px; }
+  .body { padding: 14px 14px 0; }
+  .body footer { margin-inline: -14px; padding-inline: 14px; }
+  .settings .body { padding: 0; }
+  .settings section { --field: 172px; }
+  .top .file-tools { order: 0; }
+  .top .dot { order: 0; }
+  .top .pages { order: 2; flex: 1 0 100%; justify-content: space-between; margin: 0; }
+  .top .grow { order: 3; justify-content: center; flex: 1 0 100%; }
+  .app.bare .top { justify-content: flex-end; }
+  .app.bare .top .logo { margin-right: auto; }
+  .top .file-tools { margin-right: auto; }
+  .top:has(.file-tools)::after { display: none; }
+  .page > header { padding: 12px 14px; }
+  .page > header .search { flex: 1 1 100%; }
+  .contacts { grid-template-columns: minmax(0, 1fr); }
+  .form { gap: 10px; }
+  .keeps .form { grid-template-columns: 1fr 1fr; }
+  .kinds { grid-template-columns: repeat(3, 1fr); }
+  .wizard { padding: 12px; }
+  .settings section > button { white-space: normal; max-width: 100%; text-align: left; }
+  .output .body > footer { margin-top: auto; }
+  .wizard > div { padding: 22px 18px 18px; }
+  .wizard footer { bottom: -12px; margin-inline: -18px; padding-inline: 18px; }
+  .output .body { overflow: auto; }
+  .output-body { flex: none; display: flex; flex-direction: column; }
+  .output .options, .output .options > .scroll { flex: none; overflow: visible; padding: 0; }
+  .output .preview { flex: none; height: 56vh; }
+  .hero { flex-wrap: wrap; }
+  .technical .draw-bar .grow { flex: 1 0 100%; }
+}
+
+/* Kesim yolu kutusu tuval kadar daralır; o zaman kaydırıcı kendi satırına geçer. */
+.route { container: route / inline-size; }
+@container route (max-width: 440px) {
+  .route .sim { flex-wrap: wrap; justify-content: space-between; }
+  .route .sim input { order: -1; flex: 1 0 100%; }
+}
+
+/* Ölçü ekranında orta alan daralınca çizim üstte, bilgiler altta durur. */
+.review { container: review / inline-size; }
+@container review (max-width: 540px) {
+  .detail { grid-template: minmax(180px, 46%) minmax(0, 1fr) / minmax(0, 1fr); }
+  .facts-panel { border-left: 0; border-top: 1px solid var(--line); }
+}
+
+/* Dokunmatik ekran: parmakla basılan her düğme yeterince büyük. */
+@media (pointer: coarse) {
+  :is(.chips, .adders) button, .adders select { min-height: 40px; height: auto; border-radius: 20px; padding-inline: 14px; }
+  .adders :is(button, select) { border-radius: 7px; }
+  .summary-page h2 button { min-height: 40px; }
+  .block :is(h3, h4) .quiet:not(.link) { min-width: 40px; min-height: 40px; }
+  .file .peek { min-width: 42px; min-height: 42px; }
+  .file .part input.plain { min-height: 34px; }
+  .plate { grid-template-columns: 1fr 34px 1fr 56px 36px; }
+  .record-side li > .quiet { min-width: 38px; }
+  .flag { min-width: 38px; }
+}

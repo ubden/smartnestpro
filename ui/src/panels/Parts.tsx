@@ -10,8 +10,7 @@ export function PartsPanel() {
   return (
     <aside className="left" aria-label={t("parts")}>
       <header>
-        <h2>{t("parts")}</h2>
-        {!!v.parts.length && <small>{v.parts.length} · {count(total, "copies")}</small>}
+        <div><h2>{t("parts")}</h2>{!!v.parts.length && <small>{v.parts.length} · {count(total, "copies")}</small>}</div>
         <button className="quiet" onClick={() => set({ dialog: "library" })} title={t("fromLibrary")} aria-label={t("fromLibrary")}><Icon name="list" /></button>
         <button className="quiet" onClick={() => void actions.choose()} title={t("addFiles")} aria-label={t("addFiles")}><Icon name="plus" /></button>
       </header>
@@ -65,12 +64,12 @@ function FileGroup({ file, parts, selection }: { file: SourceFile; parts: Part[]
                 <TextField className="plain" value={p.name} shown={tail(p.name, parts.length === 1)} label={t("name")} onChange={(name) => void actions.part([p.id], { name })} />
                 <small>
                   <span className="no">{view!.parts.indexOf(p) + 1}</span>
+                  <span className="dims">{size(p.size)}</span>
                   {blocked && <em>{t("blockedTag")}</em>}
-                  {size(p.size)}
                   {single && !!flags.length && <button className="flag" onClick={open} title={flags.join(" · ")} aria-label={flags.join(", ")}><Icon name="warn" size={14} /></button>}
                   {p.rule && <em className="mark" title={t("exception")}>●</em>}
                   {p.outdated && <em title={t("outdated", p.outdated)}>{t("newRevision", p.outdated)}</em>}
-                  {p.tag.order && <span className="order-tag">{p.tag.order}</span>}
+                  {p.tag.order && <span className="order-tag" title={p.tag.order}>{p.tag.order}</span>}
                 </small>
               </span>
               <NumberField value={p.most ? null : p.quantity} placeholder={p.most ? "∞" : ""} integer max={10000} label={`${p.name}, ${t("quantity")}`} onChange={(q) => q !== null && void actions.part([p.id], { quantity: q })} />

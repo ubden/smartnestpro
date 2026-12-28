@@ -36,7 +36,7 @@ export function Plates({ plates, simple }: { plates: Plate[]; simple: boolean })
                 <NumberField length suffix="" min={1} max={100000} value={p.height} label={t(high)} onChange={(height) => height !== null && change(i, { height })} />
               </>
             ) : (
-              <span className="from-stock"><b>{len(p.width)} × {len(p.height)}</b><small>{[p.code, p.remnant ? t("remnant") : p.name, p.heat].filter(Boolean).join(" · ")}</small></span>
+              <span className="from-stock"><b>{len(p.width)} × {len(p.height)}</b><small title={[p.code, p.remnant ? t("remnant") : p.name, p.heat].filter(Boolean).join(" · ")}>{[p.code, p.remnant ? t("remnant") : p.name, p.heat].filter(Boolean).join(" · ")}</small></span>
             )}
             <NumberField integer empty={p.stock === null} max={9999} value={p.count} label={t("stock")} placeholder="∞" onChange={(count) => change(i, { count })} />
             <button className="quiet" title={t("remove")} aria-label={t("remove")} disabled={plates.length < 2} onClick={() => void actions.plates(plates.filter((_, j) => j !== i))}><Icon name="x" size={14} /></button>

@@ -61,8 +61,9 @@ function Reader({ paper, back }: { paper: Paper; back: () => void }) {
 }
 
 function Updates() {
-  const { boot, update: u } = useApp();
+  const { boot, update: u, byStore } = useApp();
   const s = boot!.settings;
+  if (byStore) return <section className="updates"><h4>{t("updates")}</h4><p>{t("updateStore")}</p></section>;
   return (
     <section className="updates" aria-live="polite">
       <h4>{t("updates")}{u?.state !== "new" && <button className="link" disabled={u?.state === "busy"} onClick={() => void check()}>{t(u?.state === "busy" ? "updateBusy" : "updateNow")}</button>}</h4>

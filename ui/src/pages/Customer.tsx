@@ -16,7 +16,7 @@ export function CustomerPicker({ value, onChange }: { value: number | null; onCh
   const own = customers.find((c) => c.id === value);
   return (
     <span className="picker">
-      <select value={own ? value! : ""} aria-label={t("customer")} onChange={(e) => (e.target.value === "+" ? setEdit(EMPTY) : onChange(e.target.value ? +e.target.value : null))}>
+      <select value={own ? value! : ""} aria-label={t("customer")} title={own?.name} onChange={(e) => (e.target.value === "+" ? setEdit(EMPTY) : onChange(e.target.value ? +e.target.value : null))}>
         <option value="">{t("noCustomer")}</option>
         {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         <option value="+">{t("newCustomer")}</option>
@@ -34,9 +34,8 @@ function CustomerDialog({ customer, close }: { customer: Customer; close: (id?: 
     if (id !== null) close(id);
   };
   return (
-    <Modal className="record" label={t("customer")} close={() => close()}>
+    <Modal className="record" title={c.id ? customer.name : t("newCustomer")} close={() => close()}>
       <form onSubmit={(e) => (e.preventDefault(), e.stopPropagation(), void save())}>
-        <h2>{c.id ? c.name : t("newCustomer")}</h2>
         <div className="form">
           {FIELDS.map(([k, label]) => <label key={k} className={k === "address" || k === "note" || k === "name" ? "full" : ""}>{t(label)}<input className="text" value={c[k]} required={k === "name"} data-focus={k === "name" || undefined} onChange={(e) => setC({ ...c, [k]: e.target.value })} /></label>)}
         </div>

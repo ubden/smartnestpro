@@ -1,7 +1,7 @@
 // Derlenen paketleri tek klasörde, sürümlü adlarla toplar: dist/paket/
-// Kullanım: node tools/paket/topla.mjs <windows | windows-offline | macos | linux | cli>
+// Kullanım: node tools/paket/topla.mjs <windows | windows-offline | store | macos | linux | cli>
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,6 +40,22 @@ if (what === "windows") {
   pack(folder("SmartNestPro", "smartnestpro.exe", "SmartNestPro.exe"), `SmartNestPro_${version}_x64-portable`);
 } else if (what === "windows-offline") {
   move(setup, `SmartNestPro_${version}_x64-offline-setup.exe`);
+} else if (what === "store") {
+  // İmzasız .msix: Microsoft Store yayımlarken kendi imzasını atar.
+  const dir = folder("store", "smartnestpro.exe", "smartnestpro.exe"), msix = join(root, "apps/desktop/msix"), manifest = join(dir, "AppxManifest.xml");
+  const kits = join(process.env["ProgramFiles(x86)"], "Windows Kits/10/bin");
+  const kit = join(kits, readdirSync(kits).filter((d) => existsSync(join(kits, d, "x64/makeappx.exe"))).sort().at(-1), "x64");
+  const values = { ...JSON.parse(readFileSync(join(msix, "kimlik.json"), "utf8")), version };
+  writeFileSync(manifest, readFileSync(join(msix, "AppxManifest.xml"), "utf8").replace(/\{(\w+)\}/g, (_, k) => values[k].replaceAll("&", "&amp;").replaceAll('"', "&quot;")));
+  cpSync(join(msix, "simge"), join(dir, "simge"), { recursive: true });
+  const config = join(root, "target/toplanan/priconfig.xml"), quiet = { stdio: ["ignore", "ignore", "inherit"] };
+  execFileSync(join(kit, "makepri.exe"), ["createconfig", "/cf", config, "/dq", "en-US", "/pv", "10.0.0", "/o"], quiet);
+  // Kaynak dizini tek dosyada kalsın; ayrı dil ve ölçek paketi üretilmez.
+  writeFileSync(config, readFileSync(config, "utf8").replace(/<packaging>[\s\S]*?<\/packaging>/, ""));
+  execFileSync(join(kit, "makepri.exe"), ["new", "/pr", dir, "/cf", config, "/mn", manifest, "/of", join(dir, "resources.pri"), "/o"], quiet);
+  const name = `SmartNestPro_${version}_x64.msix`;
+  execFileSync(join(kit, "makeappx.exe"), ["pack", "/o", "/d", dir, "/p", join(out, name)], quiet);
+  console.log(name);
 } else if (what === "macos") {
   const dir = join(root, "target/universal-apple-darwin/release/bundle/dmg");
   move(join(dir, readdirSync(dir).find((f) => f.endsWith(".dmg"))), `SmartNestPro_${version}_universal.dmg`);

@@ -95,13 +95,8 @@ export function CostDialog({ start = "cost" }: { start?: "cost" | "quote" }) {
   };
   const c = data?.cost;
   return (
-    <Modal close={close} className="cost" label={t("costTitle")}>
-      <header>
-        <h2>{t("costTitle")}</h2>
-        <Choice value={tab} label={t("costTitle")} options={[["cost", t("costTab")], ["quote", t("quoteTab")]]} onChange={setTab} />
-        <button className="quiet" onClick={close} title={t("close")} aria-label={t("close")}><Icon name="x" /></button>
-      </header>
-      {data === undefined ? <p className="center">…</p> : !data || !c || !quote ? <p className="center">{t("costNone")}</p> : (
+    <Modal close={close} className="cost" title={t("costTitle")} side={<Choice value={tab} label={t("costTitle")} options={[["cost", t("costTab")], ["quote", t("quoteTab")]]} onChange={setTab} />}>
+      {data === undefined ? <p className="center" role="status">{t("calculating")}</p> : !data || !c || !quote ? <p className="center">{t("costNone")}</p> : (
         <>
           {(v.stale || data.left > 0 || c.missing.length > 0) && (
             <div className="gaps">
@@ -197,8 +192,7 @@ export function CostDialog({ start = "cost" }: { start?: "cost" | "quote" }) {
             </div>
           )}
           <footer>
-            <button className="quiet" onClick={() => settings("cost")}><Icon name="gear" />{t("se_cost")}</button>
-            <span className="grow" />
+            <button className="quiet away" onClick={() => settings("cost")}><Icon name="gear" />{t("costSettings")}</button>
             <button className="main" onClick={() => void pdf()}><Icon name="file" size={16} />{t("quotePdf")}</button>
           </footer>
         </>

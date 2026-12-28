@@ -22,7 +22,7 @@ export function Route() {
   const { sheet, view } = useApp();
   const sim = useSim(), path = sim.path;
   if (sheet === null || view?.running) return <section className="route"><p>{t(view?.running ? "routeWait" : "routePick")}</p><Close /></section>;
-  if (!path) return <section className="route"><p>{t("routeNone")}</p><Close /></section>;
+  if (!path) return <section className="route"><p>{t(sim.loading ? "routeLoading" : "routeNone")}</p><Close /></section>;
   const now = moment(sim), s = path.steps[Math.min(now.step, path.steps.length - 1)], ended = now.phase === "done";
   const w = path.work, facts: [Text, string][] = [
     ["pathCut", `${num((w.cut + w.mark) / 1000, 2)} m`], ["pierceCount", String(w.pierces)], ["idleLength", `${num(w.idle / 1000, 2)} m`], ...(path.tech.kerf > 0 ? [[path.tech.process === "router" ? "toolDiameter" : "kerf", `${len(path.tech.kerf, 3)} ${unitName()}`] as [Text, string]] : []),

@@ -28,12 +28,12 @@
 .paper { margin: 0; padding: 14px; overflow: auto; flex: 1; min-height: 0; font: 12px/1.5 "IBM Plex Mono", monospace; white-space: pre-wrap; background: var(--bench); border-radius: 8px; user-select: text; -webkit-user-select: text; }
 .settings nav footer { margin-top: auto; padding: 0 10px; display: flex; flex-direction: column; }
 .settings nav footer small { margin: 0; padding: 0; }
-.ask-bar { position: fixed; z-index: 30; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 10px 12px 10px 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
-.ask-bar p { display: flex; flex-direction: column; }
+/* Üst çubuğun altında kendi satırında durur; hiçbir düğmenin üstüne binmez. */
+.ask-bar { grid-area: ask; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; padding: 7px 12px 7px 16px; background: var(--raised); border-bottom: 1px solid var(--line); }
+.ask-bar p { display: flex; flex-direction: column; min-width: 0; }
 .empty .powered, .wizard .powered { margin-top: 8px; }
 .wizard .powered { display: block; text-align: center; }
 @media (max-width: 760px) {
   .contacts { grid-template-columns: 1fr; }
-  .ask-bar { flex-wrap: wrap; left: 12px; right: 12px; transform: none; }
 }
 .top .new-version { border-color: var(--accent); color: var(--accent); }

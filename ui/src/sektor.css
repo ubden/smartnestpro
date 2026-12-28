@@ -1,6 +1,5 @@
 /* Sektör, kesim yöntemi, işlem, maliyet ve ayar ekranları. */
 .pair { display: flex; gap: 4px; justify-content: flex-end; }
-.row > .pair { width: 158px; flex: none; }
 .pair > * { flex: 1; min-width: 0; width: 100%; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .chips button { min-height: 26px; padding: 0 9px; font-size: 12px; border-radius: 13px; }
@@ -14,9 +13,6 @@
 .finish > .note, .finish > .facts { margin-top: 6px; }
 .bands { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
 .bands .row { margin-top: 0 !important; }
-.bands .row > select { width: 150px; }
-.finish .row > .pair { width: 126px; }
-.finish .row > .pair:only-child, .finish .row > :empty + .pair { width: 176px; margin-left: auto; }
 .band-box { display: grid; grid-template: 16px 74px 16px / 16px 118px 16px; justify-content: center; grid-template-areas: ". top ." "left art right" ". bottom ."; }
 .band-box > :last-child { grid-area: art; width: 100%; height: 100%; }
 .band-box button { min-height: 0; padding: 0; border: 0; background: none; position: relative; }
@@ -29,42 +25,40 @@
 .extra .number, .extra .text { width: 100%; min-width: 0; }
 .extra .quiet { padding: 0; }
 .zone { display: flex; flex-direction: column; gap: 5px; }
-.plate-more .row > .pair { width: 142px; }
 .proven { display: flex; gap: 6px; align-items: flex-start; color: var(--good); font-size: 13px; margin-top: 8px; }
 .proven svg { flex: none; margin-top: 2px; }
 .result .buttons { flex-wrap: wrap; }
 
 .wizard > div:has(.tiles) { width: min(780px, 100%); }
-.wizard .tiles, .samples .tiles { grid-template-columns: repeat(5, 1fr); }
+.wizard .tiles, .samples .tiles { grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); }
 .wizard .tiles.small { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
-dialog.samples { width: 860px; overflow: hidden; }
-dialog.samples > div { display: flex; flex-direction: column; gap: 12px; max-height: calc(min(86vh, 860px) - 2px); overflow: auto; }
-.samples header, .cost header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.samples h2, .cost h2 { font-size: 18px; }
+dialog.samples { width: 860px; }
 .samples .tiles button { min-height: 128px; gap: 4px; }
 .samples .tiles b { font-weight: 500; }
 .samples .tiles small { font-size: 12px; }
 
 dialog.settings { width: 880px; }
-dialog.settings > div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0; padding: 0; height: min(86vh, 720px); max-height: none; overflow: hidden; }
-.settings nav { display: flex; flex-direction: column; gap: 2px; padding: 20px 12px 14px; background: var(--bench); }
-.settings nav h2 { font-size: 18px; padding: 0 10px 12px; }
+dialog.settings > div { height: calc(min(86vh, 720px) - 2px); }
+.settings nav { display: flex; flex-direction: column; gap: 2px; padding: 14px 12px; background: var(--bench); overflow: auto; }
+.settings nav > * { flex: none; }
 .settings nav button { justify-content: flex-start; border-color: transparent; background: none; }
 .settings nav button:hover { background: var(--line); }
 .settings nav button.on { background: var(--raised); border-color: var(--line); font-weight: 600; }
 .settings nav small { margin-top: auto; padding: 0 10px; color: var(--muted); }
-.settings section { display: flex; flex-direction: column; gap: 10px; padding: 16px 22px 24px; overflow: auto; }
+.settings section { display: flex; flex-direction: column; gap: 10px; padding: 16px 22px 24px; overflow: auto; scrollbar-gutter: stable; --field: 230px; }
+.settings section > * { flex: none; }
 .settings section > button:not(.link) { align-self: flex-start; }
 .settings section > .link { align-self: flex-start; }
-.settings section > header { min-height: 34px; }
 .settings h3 { margin: 0; padding: 0; border: 0; font-size: 16px; }
 .settings h4, .cost h4 { margin: 12px 0 0; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
-.settings .row > .number, .settings .row > select, .settings .row > input.text { width: 230px; }
-.settings .row > .pair { width: 230px; }
 .settings section.materials { overflow: hidden; padding-bottom: 0; }
-.split-list { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; }
+.settings section > .split-list { flex: 1; }
+.split-list { min-height: 0; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; }
 .split-list > div { min-height: 0; display: flex; flex-direction: column; gap: 9px; overflow: auto; padding-bottom: 22px; }
 .split-list > div > .link { align-self: flex-start; margin-top: 12px; }
+/* Uzun adlar ve ölçü listeleri kesilmesin diye yazı alanı bütün satırı kaplar. */
+:is(.split-list, .output .options) .row:has(> input.text:not([type="date"])) { flex-direction: column; align-items: stretch; gap: 3px; }
+:is(.split-list, .output .options) .row:has(> input.text:not([type="date"])) > * { flex: none; width: 100%; }
 .split-list ul { flex: 1; overflow: auto; border: 1px solid var(--line); border-radius: 7px; background: var(--raised); min-height: 120px; }
 .split-list li button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 6px 10px; min-height: 0; line-height: 1.3; font-weight: 400; }
 .split-list li button small { display: block; color: var(--muted); font-size: 12px; }
@@ -72,21 +66,19 @@ dialog.settings > div { display: grid; grid-template-columns: 190px minmax(0, 1f
 .price { display: flex; flex-wrap: wrap; gap: 5px; }
 .price .number { width: 112px; } .price select { width: auto; max-width: 150px; }
 
-dialog.cost { width: 1080px; overflow: hidden; }
-dialog.cost > div { display: flex; flex-direction: column; gap: 14px; height: calc(min(86vh, 820px) - 2px); box-sizing: border-box; }
-.cost header .choice { margin-right: auto; }
-.cost footer { display: flex; align-items: center; gap: 8px; margin-top: 0; }
-.cost .grow { flex: 1; }
+dialog.cost { width: 1080px; }
+dialog.cost > div { height: calc(min(86vh, 820px) - 2px); }
 .gaps { display: flex; flex-direction: column; gap: 5px; }
-.cost-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 28px; }
-.cost-body > section { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
+.cost-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 330px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 28px; }
+.cost-body > section { overflow: auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
+.cost-body > section > * { flex: none; }
 .cost-body h3 { font-size: 14px; margin-top: 10px; }
 .cost-body > section > h3:first-child { margin-top: 0; }
 .sums { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .sums th { text-align: left; font-weight: 400; color: var(--muted); padding: 4px 0; }
 .sums td { text-align: right; padding: 4px 0; white-space: nowrap; }
 .sums tfoot :is(th, td) { border-top: 1px solid var(--line); padding-top: 8px; font-weight: 600; color: var(--ink); font-size: 16px; }
-.sums.final { width: 340px; align-self: flex-end; margin-top: 8px; }
+.sums.final { width: 340px; max-width: 100%; align-self: flex-end; margin-top: 8px; }
 .wide-table { overflow-x: auto; }
 .wide-table table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .wide-table :is(th, td) { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
@@ -102,7 +94,7 @@ dialog.cost > div { display: flex; flex-direction: column; gap: 14px; height: ca
 .calibrate { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); display: flex; flex-direction: column; gap: 6px; }
 .calibrate > div { display: flex; gap: 6px; }
 .calibrate .number { width: 110px; }
-.terms .row > .number, .terms .row > select, .terms .row > input { width: 170px; }
+.terms .row { --field: 160px; }
 .terms > .link { align-self: flex-start; }
 .area { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
 .area textarea { font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; resize: vertical; }
@@ -111,9 +103,3 @@ dialog.cost > div { display: flex; flex-direction: column; gap: 14px; height: ca
 .area-bar .net { background: var(--good); } .area-bar .kept { background: var(--mark); } .area-bar .wasteName { background: var(--faint); }
 .area-bar figcaption { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 7px; font-size: 13px; }
 .area-bar i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
-@media (max-width: 900px) {
-  .cost-body, dialog.settings > div, .split-list { grid-template-columns: 1fr; overflow: auto; }
-  .cost-body > section { overflow: visible; }
-  .settings nav { flex-flow: row wrap; }
-  .wizard .tiles, .samples .tiles { grid-template-columns: repeat(2, 1fr); }
-}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { call, failure } from "../api";
 import { setLocale, t, type Text } from "../i18n";
 import { act, actions, notify, set, useApp } from "../store";
@@ -12,6 +12,9 @@ import { CompanyForm, General } from "./Settings";
 export function Wizard() {
   const { boot, sectors } = useApp();
   const [step, setStep] = useState(0);
+  const page = useRef<HTMLElement>(null);
+  // Önceki adımın kaydırma yeri kalırsa yeni adımın başlığı görünmez.
+  useEffect(() => void page.current?.scrollTo(0, 0), [step]);
   const [s, setS] = useState<Settings>(boot!.settings);
   const [company, setCompany] = useState(boot!.company);
   const [touched, setTouched] = useState({ sector: false, machine: false });
@@ -33,7 +36,7 @@ export function Wizard() {
     }
   };
   return (
-    <main className="wizard">
+    <main className="wizard" ref={page}>
       <div>
         <ol aria-hidden>{[0, 1, 2].map((i) => <li key={i} className={i <= step ? "on" : ""} />)}</ol>
         {step === 0 && (

@@ -7,7 +7,7 @@ import { CamPage } from "./Cam";
 import { MaterialsPage } from "./Materials";
 import { CostPage, MachinePage } from "./Workshop";
 import type { Company, Settings } from "../types";
-import { Choice, Icon, Modal, Row, TextField } from "../ui";
+import { Choice, Modal, Row, TextField } from "../ui";
 
 export const CURRENCIES = ["TRY", "EUR", "USD", "GBP"] as const;
 const FIELDS: [keyof Company, Text][] = [["name", "companyName"], ["address", "address"], ["phone", "phone"], ["email", "email"], ["tax_office", "taxOffice"], ["tax_no", "taxNo"], ["drawn_by", "drawnBy"], ["approved_by", "approvedBy"]];
@@ -94,14 +94,14 @@ export function SettingsDialog({ start = "general", back }: { start?: SettingsPa
   const [page, setPage] = useState(start);
   const close = () => set({ dialog: back ? "cost" : null });
   return (
-    <Modal close={close} className="settings" label={t("settings")}>
+    <Modal close={close} className="settings" title={t("settings")}>
       <nav aria-label={t("settings")}>
-        <h2>{t("settings")}</h2>
         {PAGES.map(([p, name]) => <button key={p} className={p === page ? "on" : ""} aria-current={p === page ? "page" : undefined} data-focus={p === page || undefined} onClick={() => setPage(p)}>{t(name)}</button>)}
         <footer><small>SmartNestPro {version}</small><Powered /></footer>
       </nav>
-      <section className={page}>
-        <header><h3>{t(PAGES.find((p) => p[0] === page)![1])}</h3><button className="quiet" onClick={close} title={t("close")} aria-label={t("close")}><Icon name="x" /></button></header>
+      <section className={page} key={page}>
+        <select className="narrow-pick" aria-label={t("settings")} value={page} onChange={(e) => setPage(e.target.value as SettingsPage)}>{PAGES.map(([p, name]) => <option key={p} value={p}>{t(name)}</option>)}</select>
+        <h3>{t(PAGES.find((p) => p[0] === page)![1])}</h3>
         {page === "general" && (
           <>
             <General value={s} onChange={(x) => void actions.settings(x)} />

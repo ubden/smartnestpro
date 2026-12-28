@@ -8,7 +8,7 @@ main:has(.route) .cursor { display: none; }
 .route .sim button { flex: none; width: 34px; padding: 0; }
 .route .sim input { flex: 1; min-width: 60px; accent-color: var(--accent); }
 .route .sim output { font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 92px; text-align: right; }
-.route .sim select { width: 82px; padding-left: 10px; }
+.route .sim select { flex: none; width: 82px; padding-left: 10px; }
 .route .step { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .route .step b { color: var(--ink); font-weight: 600; margin-right: 8px; }
 .route ul { display: flex; flex-direction: column; gap: 3px; max-height: 92px; overflow: auto; }

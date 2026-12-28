@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { COMMANDS, shortcut } from "../commands";
 import { t } from "../i18n";
 import { set } from "../store";
-import { Icon, Modal } from "../ui";
+import { Close, Icon, Modal } from "../ui";
 
 const fold = (s: string) => s.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ı", "i");
 
@@ -39,6 +39,7 @@ export function Palette() {
             setAt((at + step + list.length) % (list.length || 1));
           }}
         />
+        <Close close={close} />
       </div>
       <ul role="listbox">
         {list.map((c, i) => (

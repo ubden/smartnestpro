@@ -110,10 +110,9 @@ export function ShapesDialog() {
     else close();
   };
   return (
-    <Modal className="shapes" close={close} label={t("shapes")}>
+    <Modal className="shapes" close={close} title={t(file === null ? "shapes" : "shapeEdit")}>
       <form onSubmit={(e) => (e.preventDefault(), void submit(false))}>
         <div className="shape-form">
-          <h2>{t(file === null ? "shapes" : "shapeEdit")}</h2>
           {file === null && (
             <div className="kinds" role="radiogroup" aria-label={t("shapes")}>
               {KINDS.map((k) => (
@@ -150,13 +149,13 @@ export function ShapesDialog() {
               <label><span>{t("quantity")}</span><span className={`number${countBad ? " bad" : ""}`}><input value={count} inputMode="numeric" onFocus={(e) => e.target.select()} onChange={(e) => setCount(e.target.value)} /></span></label>
             </div>
           )}
-          <footer>
-            <button type="button" onClick={close}>{t("cancel")}</button>
-            {file === null && <button type="button" disabled={!ok} onClick={() => void submit(true)}>{t("shapeMore")}</button>}
-            <button className="main" disabled={!ok}>{t(file === null ? "shapeAdd" : "ready")}</button>
-          </footer>
         </div>
         <Picture shape={shown} stale={!!bad.length || !!problems.length} />
+        <footer>
+          <button type="button" onClick={close}>{t("cancel")}</button>
+          {file === null && <button type="button" disabled={!ok} onClick={() => void submit(true)}>{t("shapeMore")}</button>}
+          <button className="main" disabled={!ok}>{t(file === null ? "shapeAdd" : "ready")}</button>
+        </footer>
       </form>
     </Modal>
   );

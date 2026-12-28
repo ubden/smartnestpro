@@ -3,7 +3,7 @@ import { area, date, len, money, num, percent, size, type Text, t, unitName } fr
 import { both, change, free, go, type Program, refresh, type Stock, useShop } from "../shop";
 import { saveTable } from "../output";
 import { act, set, useApp } from "../store";
-import { Check, Choice, Icon, Modal, NumberField } from "../ui";
+import { Check, Choice, Close, Icon, Modal, NumberField } from "../ui";
 
 type Tab = "sheets" | "programs" | "summary";
 const EMPTY: Stock = {
@@ -31,7 +31,6 @@ export function StockPage() {
       <header>
         <h1>{t("pageStock")}</h1>
         <Choice value={tab} label={t("pageStock")} options={[["sheets", t("sheets")], ["programs", t("programs")], ["summary", t("summary")]]} onChange={setTab} />
-        {tab === "sheets" ? null : <span className="grow" />}
         {tab === "sheets" && <Sheets.Tools />}
       </header>
       {tab === "sheets" ? <Sheets /> : tab === "programs" ? <Programs /> : <SummaryView />}
@@ -63,17 +62,17 @@ function Sheets() {
       <div className="scroll">
         {!!chosen.length && <p className="bulk"><button className="main" onClick={() => void use()}>{t("useInJob", chosen.length)}</button></p>}
         <table className="grid">
-          <thead><tr><th /><th>{t("code")}</th><th>{t("sheet")}</th><th>{t("material")}</th><th className="n">{t("thicknessShort")}</th><th className="n">{t("size")} ({unitName()})</th><th className="n">{t("count")}</th><th className="n">{t("reserved")}</th><th>{t("place")}</th><th>{t("heat")}</th></tr></thead>
+          <thead><tr><th /><th>{t("code")}</th><th>{t("sheet")}</th><th>{t("material")}</th><th className="n">{t("thicknessShort")}</th><th className="n">{t("size")} ({unitName()})</th><th className="n">{t("count")}</th><th className="n minor">{t("reserved")}</th><th className="minor">{t("place")}</th><th className="minor">{t("heat")}</th></tr></thead>
           <tbody>
             {rows.map((s) => (
               <tr key={s.id} className={`${s.id === open ? "on" : ""}${s.count ? "" : " off"}`} onClick={(e) => !(e.target as HTMLElement).closest("input") && setOpen(s.id)}>
                 <td><input type="checkbox" disabled={!free(s)} checked={chosen.includes(s.id)} aria-label={t("choose1", s.code)} onChange={(e) => setChosen(e.target.checked ? [...chosen, s.id] : chosen.filter((x) => x !== s.id))} /></td>
                 <td><button className="link" onClick={() => setOpen(s.id)}>{s.code}</button></td>
-                <td className="with"><StockShape s={s} /><span>{s.name}{s.remnant && <small>{t("remnantOf", s.parent)}</small>}</span></td>
+                <td className="long" title={s.name}><div className="with"><StockShape s={s} /><span>{s.name}{s.remnant && <small>{t("remnantOf", s.parent)}</small>}</span></div></td>
                 <td>{[s.material, s.grade].filter(Boolean).join(" ")}</td>
                 <td className="n">{s.thickness ? len(s.thickness) : ""}</td><td className="n">{size([s.width, s.height])}</td>
-                <td className="n">{s.count}{s.on_order > 0 && <small> +{s.on_order}</small>}</td><td className="n">{s.reserved || ""}</td>
-                <td>{[s.location, s.shelf].filter(Boolean).join(" / ")}</td><td>{s.heat}</td>
+                <td className="n">{s.count}{s.on_order > 0 && <small> +{s.on_order}</small>}</td><td className="n minor">{s.reserved || ""}</td>
+                <td className="minor">{[s.location, s.shelf].filter(Boolean).join(" / ")}</td><td className="minor">{s.heat}</td>
               </tr>
             ))}
           </tbody>
@@ -98,10 +97,11 @@ Sheets.Tools = function Tools() {
       <label className="search"><Icon name="search" size={16} /><input value={filter.find} placeholder={t("findStock")} aria-label={t("findStock")} onChange={(e) => put({ find: e.target.value })} /></label>
       <Choice value={filter.kind} label={t("kind")} options={[["all", t("all")], ["sheet", t("fullSheets")], ["remnant", t("remnants")]]} onChange={(kind) => put({ kind })} />
       <Check on={filter.empty} onChange={(empty) => put({ empty })} label={t("showEmpty")} />
-      <span className="grow" />
-      <button onClick={() => void saveTable("stock", "xlsx")}><Icon name="out" />Excel</button>
-      <button onClick={() => void saveTable("stock", "csv")}>CSV</button>
-      <button className="main" onClick={() => setAdding(true)}><Icon name="plus" />{t("newStock")}</button>
+      <div className="actions">
+        <button onClick={() => void saveTable("stock", "xlsx")}><Icon name="out" />Excel</button>
+        <button onClick={() => void saveTable("stock", "csv")}>CSV</button>
+        <button className="main" onClick={() => setAdding(true)}><Icon name="plus" />{t("newStock")}</button>
+      </div>
       {adding && <Modal className="record" label={t("newStock")} close={() => setAdding(false)}><StockForm stock={EMPTY} close={() => setAdding(false)} /></Modal>}
     </>
   );
@@ -125,7 +125,7 @@ export function StockForm({ stock, close }: { stock: Stock; close: () => void })
   };
   return (
     <form className="record-side" onSubmit={(e) => (e.preventDefault(), void save())} aria-label={s.code || t("newStock")}>
-      <header><h2>{s.code || t("newStock")}</h2>{s.remnant && <small>{t("remnantOf", s.parent)}</small>}<button type="button" className="quiet" title={t("close")} aria-label={t("close")} onClick={close}><Icon name="x" size={16} /></button></header>
+      <header><h2>{s.code || t("newStock")}</h2>{s.remnant && <small>{t("remnantOf", s.parent)}</small>}<Close close={close} /></header>
       <div className="scroll">
         <div className="form">
           {field("name", "name", true)}
@@ -162,18 +162,19 @@ function Programs() {
   return (
     <div className="scroll">
       <table className="grid">
-        <thead><tr><th>{t("numberLabel")}</th><th>{t("project")}</th><th>{t("sheet")}</th><th>{t("material")}</th><th className="n">{t("piece")}</th><th className="n">{t("full")}</th><th>{t("releasedOn")}</th><th>{t("cutOn")}</th><th /></tr></thead>
+        <thead><tr><th>{t("numberLabel")}</th><th>{t("project")}</th><th>{t("sheet")}</th><th className="minor">{t("material")}</th><th className="n">{t("piece")}</th><th className="n">{t("full")}</th><th className="minor">{t("releasedOn")}</th><th>{t("cutOn")}</th><th /></tr></thead>
         <tbody>
           {programs.flatMap((p) => [
             <tr key={p.id} className={open === p.id ? "on" : ""} onClick={(e) => !(e.target as HTMLElement).closest("button:not(.link)") && setOpen(open === p.id ? null : p.id)}>
-              <td><button className="link" aria-expanded={open === p.id}>{p.number}</button></td><td>{p.doc.project}</td>
-              <td>{[p.doc.code, size([p.doc.width, p.doc.height])].filter(Boolean).join(" · ")}</td><td>{[p.doc.material, p.doc.thickness ? `${len(p.doc.thickness)} ${unitName()}` : ""].filter(Boolean).join(" ")}</td>
+              <td><button className="link" aria-expanded={open === p.id}>{p.number}</button></td><td className="long" title={p.doc.project}>{p.doc.project}</td>
+              <td>{[p.doc.code, size([p.doc.width, p.doc.height])].filter(Boolean).join(" · ")}</td><td className="minor">{[p.doc.material, p.doc.thickness ? `${len(p.doc.thickness)} ${unitName()}` : ""].filter(Boolean).join(" ")}</td>
               <td className="n">{p.doc.parts.reduce((s, x) => s + x.quantity, 0)}</td><td className="n">{percent(p.doc.placed / (p.doc.area || 1))}</td>
-              <td>{date(p.released)}</td><td>{p.cut ? date(p.cut) : <span className="state open">{t("stateReleased")}</span>}</td>
+              <td className="minor">{date(p.released)}</td><td>{p.cut ? date(p.cut) : <span className="state open">{t("stateReleased")}</span>}</td>
               <td>{p.state === "released" && <button onClick={() => cancel(p)}>{t("cancelProgram")}</button>}</td>
             </tr>,
             ...(open === p.id ? [
               <tr key={`${p.id}d`} className="inner"><td /><td colSpan={8}>
+                <p className="facts">{[p.doc.material, p.doc.thickness ? `${len(p.doc.thickness)} ${unitName()}` : ""].filter(Boolean).join(" ")} · {t("releasedSince", date(p.released))}</p>
                 <ul>{p.doc.parts.map((x, i) => <li key={i}>{x.name} × {x.quantity} <small>{[x.code, x.order, x.customer].filter(Boolean).join(" · ")}</small></li>)}</ul>
                 {!!p.doc.remnants.length && <p>{t("remnants")}: {p.doc.remnants.map((id) => stocks.find((s) => s.id === id)?.code ?? "?").join(", ")}</p>}
               </td></tr>,
@@ -238,8 +239,7 @@ export function StockDialog() {
     if (await both("plates.stock", { ids: chosen, replace: true })) close();
   };
   return (
-    <Modal className="choose" label={t("fromStock")} close={close}>
-      <h2>{t("fromStock")}</h2>
+    <Modal className="choose" title={t("fromStock")} close={close}>
       <div className="tools"><label className="search"><Icon name="search" size={16} /><input value={find} data-focus placeholder={t("findStock")} aria-label={t("findStock")} onChange={(e) => setFind(e.target.value)} /></label><Check on={everything} onChange={setEverything} label={t("otherMaterials")} /></div>
       <ul className="options-list">
         {list.map((s) => (
@@ -254,7 +254,7 @@ export function StockDialog() {
         ))}
         {!list.length && <li className="note">{t(stocks.length ? "noMatch" : "noStock")}</li>}
       </ul>
-      <footer><button onClick={() => (close(), go("stock"))}>{t("pageStock")}</button><button onClick={close}>{t("cancel")}</button><button className="main" disabled={!chosen.length} onClick={() => void use()}>{t("useChosen")}</button></footer>
+      <footer><button className="quiet away" onClick={() => (close(), go("stock"))}>{t("openStock")}</button><button onClick={close}>{t("cancel")}</button><button className="main" disabled={!chosen.length} onClick={() => void use()}>{t("useChosen")}</button></footer>
     </Modal>
   );
 }
