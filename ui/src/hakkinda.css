@@ -47,5 +47,9 @@
 .demo-bar ~ .toasts { top: 46px; }
 @media (max-width: 760px) {
   .demo-bar ~ .app { flex: 1 0 auto; }
-  #root > .demo-bar { padding: 8px 12px; font-size: 13px; }
+  #root > .demo-bar { gap: 6px 10px; padding: 5px 12px; font-size: 13px; }
+  /* Telefonda tek satır: açıklama görünmez, ekran okuyucu yine okur. */
+  .demo-bar p { line-height: 1.25; }
+  .demo-bar p span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .demo-bar button { padding-inline: 10px; }
 }

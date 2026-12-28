@@ -136,7 +136,7 @@ export function UpdateAsk() {
 export function DemoBar() {
   return (
     <div className="demo-bar" role="region" aria-label={t("demo")}>
-      <p><b>{t("demo")}</b> {t("demoText")}</p>
+      <p><b>{t("demo")}</b> <span>{t("demoText")}</span></p>
       <button className="main" onClick={() => visit(LINKS.latest)}>{t("demoGet")}</button>
     </div>
   );
