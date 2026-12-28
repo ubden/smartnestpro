@@ -23,7 +23,7 @@ async function save(command: string, name: string, ext: string, args: Record<str
   }
 }
 
-const NAMES = { stock: "pageStock", orders: "pageOrders", summary: "materialSummary", waste: "wasteTitle" } as const satisfies Record<string, Text>;
+const NAMES = { stock: "pageStock", orders: "pageOrders", summary: "materialSummary", waste: "wasteTitle", runs: "runsTitle" } as const satisfies Record<string, Text>;
 export const saveTable = (what: keyof typeof NAMES, format: "xlsx" | "csv" | "pdf") => save("list.table", t(NAMES[what]), format, { what, format });
 
 export type RemnantFormat = "labels" | "zpl" | "pdf";

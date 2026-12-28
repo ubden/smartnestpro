@@ -86,7 +86,7 @@ export async function both<T extends object>(name: string, args: Record<string, 
 export const left = (l: Line) => Math.max(0, l.quantity - l.cut - l.released);
 export const customerName = (id: number | null) => shop.customers.find((c) => c.id === id)?.name ?? "";
 export const free = (s: Stock) => Math.max(0, s.count - s.reserved);
-export const go = (page: "job" | "orders" | "stock" | "library" | "machines") => {
+export const go = (page: "job" | "orders" | "stock" | "library" | "machines" | "floor") => {
   setApp({ page });
   if (page !== "job" && page !== "machines") void refresh();
 };

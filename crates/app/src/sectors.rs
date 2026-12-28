@@ -150,7 +150,7 @@ fn machine(id: &str) -> (f64, f64, Process) {
     }
 }
 
-fn method(sector: &str, machine: &str) -> Method {
+pub(crate) fn method(sector: &str, machine: &str) -> Method {
     match (sector, machine) {
         (_, "saw" | "shear" | "bridge") => Method::Saw,
         (_, "bandsaw") => Method::Bar,

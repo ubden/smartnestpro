@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/gorsel/banner.png" alt="SmartNestPro: açık kaynak kesim yerleşimi. Powered by Ubden®" width="100%"></p>
 
 <p align="center">
-  <b>Sac, panel, kumaş, deri ve tabela için açık kaynak kesim yerleşimi (nesting).</b><br>
+  <b>Sac, panel, kumaş, deri ve tabela için Top #1 açık kaynak kesim yerleşimi (nesting).</b><br>
   Çizimi bırak, plakaya yerleşsin; teknik resmi, etiketi, teklifi ve makine kodu aynı programdan çıksın. Tamamen kendi bilgisayarında.
 </p>
 
@@ -31,9 +31,13 @@
 | **Atölyeyi izler** | Sipariş, stok, artık ve revizyonlu parça kütüphanesi. "Kesildi" deyince stok düşer, artık numarasıyla geri girer. |
 | **Belgesini verir** | Antetli teknik resim, yerleşim föyü, kesim listesi, QR ve barkodlu etiket, numaralı teklif. |
 | **Makineye konuşur** | Kerf, giriş ve çıkış, sıra, mikro bağlantı, ortak kesim, benzetim. LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect ve genel ISO kodu. |
-| **İşi yerine ulaştırır** | Dosyayı ağ klasörüne (NAS), FTP / SFTP sunucusuna veya FluidNC, grblHAL, Duet, MASSO denetleyicisine koyar; ortağa programsız açılan tek ZIP verir. Makineyi başlatmaz. |
+| **İşi yerine ulaştırır** | Dosyayı ağ klasörüne (NAS), FTP / SFTP sunucusuna veya FluidNC, grblHAL, Duet, MASSO denetleyicisine koyar; ortağa programsız açılan tek ZIP verir, etiketi ağdaki Zebra uyumlu yazıcıya basar. Makineyi başlatmaz. |
+| **Atölyeyi gösterir** | Telefon, tablet ve duvar televizyonu yerel ağdan bağlanır, uygulama kurulmaz. Sıradaki iş, duruş nedeni, bozulan parça, rafa giren artık ve termini riske giren siparişi gösteren canlı pano. |
+| **Makineleri kıyaslar** | Aynı işin her makinedeki süresi ve maliyeti yan yana. Gerçek ÷ tahmini süre, duruş ve bozulma raporu; ölçülen kesimlerden süre düzeltmesi önerir, sen onaylarsın. |
 
-Sen bir makine, ortak veya yazıcı ekleyip Gönder'e basmadıkça dosyaların bilgisayarından çıkmaz. Hesap, abonelik ve reklam yoktur. Türkçe, İngilizce ve Almanca, milimetre ve inç.
+> Son üç satır indirilebilen 1.0.1 sürümünde yok, sıradaki sürümle gelecek.
+
+Sen bir makine, ortak veya yazıcı ekleyip Gönder'e basmadıkça dosyaların bilgisayarından çıkmaz. Atölye ekranını açarsan işleri yalnız onayladığın cihazlar, yalnız yerel ağda görür. Hesap, abonelik ve reklam yoktur. Türkçe, İngilizce ve Almanca, milimetre ve inç.
 
 <table>
   <tr>
@@ -44,11 +48,19 @@ Sen bir makine, ortak veya yazıcı ekleyip Gönder'e basmadıkça dosyaların b
     <td><img src="docs/gorsel/teknik-resim.png" alt="Antetli teknik resim"><br><b>Teknik resim.</b> Ölçüler, delikler ve firma antetin hazır gelir.</td>
     <td><img src="docs/gorsel/maliyet.png" alt="Maliyet ve teklif"><br><b>Maliyet.</b> Her tutarın hesabı açılır, tek tıkla teklife dönüşür.</td>
   </tr>
+  <tr>
+    <td><img src="docs/gorsel/atolye-pano.png" alt="Canlı atölye panosu"><br><b>Atölye panosu.</b> Her makinede ne kesiliyor, yüzde kaçta, ne zaman biter.</td>
+    <td><img src="docs/gorsel/atolye-telefon.png" alt="Telefonda operatör ekranı"><br><b>Telefonda operatör ekranı.</b> Sıradaki iş, duruş nedeni ve pano; uygulama kurulmaz.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/gorsel/makineler.png" alt="Makineler sayfası"><br><b>Makineler.</b> Her makinenin bağlantısı, ayarı ve dosya adı kuralı ayrıdır.</td>
+    <td><img src="docs/gorsel/makine-kiyasi.png" alt="Makine kıyası"><br><b>Makine kıyası.</b> Aynı iş hangi makinede daha hızlı, hangisinde daha ucuz.</td>
+  </tr>
 </table>
 
 ## Kurulum
 
-Kurmadan önce [tarayıcıda deneyebilirsin](https://ubden.github.io/smartnestpro/). Demo kısıtlı özelliklerle çalışır, dosyaların sayfadan çıkmaz. Paketler [son sürüm sayfasında](https://github.com/ubden/smartnestpro/releases/latest).
+Kurmadan önce [tarayıcıda deneyebilirsin](https://ubden.github.io/smartnestpro/). Demo kısıtlı özelliklerle çalışır, dosyaların sayfadan çıkmaz; makine bağlantısı ve atölye ekranı demoda yoktur. Paketler [son sürüm sayfasında](https://github.com/ubden/smartnestpro/releases/latest).
 
 | Sistem | Dosya | Nasıl |
 |---|---|---|
@@ -79,6 +91,7 @@ Ayrıntılar [kullanım kılavuzunda](docs/KILAVUZ.md).
 ## Bilmen gerekenler
 
 - **Hazır post'lar gerçek bir makinede denenmedi.** Yazılan kod yazılımla geri okunup yolla karşılaştırılır, ama ilk kesimden önce kuru çalıştırma yap.
+- **Makine bağlantıları ve atölye ekranı gerçek cihazda denenmedi.** Bağlantılar sahte sunucularla, atölye ekranı tarayıcıda telefon, tablet ve televizyon boyutlarında sınandı.
 - DWG ve LightBurn okuma beta aşamasında.
 - Teknik resimler ISO 5457, ISO 7200 ve ASME düzeninde hazırlanır; uygunluk belgesi yoktur.
 - **Hız yalnız Deepnest ile ölçüldü.** [20 işlik ölçümde](bench/sonuc-deepnest.md) SmartNestPro, Deepnest'in 10 dakikada bulduğu sonuca her işte 30 saniye dolmadan ulaştı; 17 işte bu, Deepnest'ten en az 5 kat önceydi, 3 işte Deepnest daha çabuktu. İki dakikanın sonunda plakadan ortanca %10 daha az yer kullandı. Ticari programlarla karşılaştırma yapmadık.
@@ -92,6 +105,7 @@ Ayrıntılar [kullanım kılavuzunda](docs/KILAVUZ.md).
 | `crates/geom`, `crates/import` | Geometri, onarım ve dosya okuma |
 | `crates/engine` | Motorlar arası yarış ve bağımsız denetim |
 | `crates/cam`, `crates/export` | Kesim yolu, post'lar, belgeler ve etiketler |
+| `crates/link` | Makine bağlantıları, üretim paketi ve atölye ekranının yerel sunucusu |
 | `crates/app`, `crates/cli`, `crates/web` | Uygulama çekirdeği, komut satırı, tarayıcı |
 | `ui`, `apps/desktop` | Arayüz ve masaüstü kabuğu |
 

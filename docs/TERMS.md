@@ -32,6 +32,7 @@ The program creates toolpaths and G-code. Cutting machines can cause injury, fir
 - Try a new post, material or setting with a dry run first, then with a small part.
 - Check sizes, units, the zero point and the safe height at the machine yourself.
 - The program only sends files to a machine; it never starts the cut. The operator checks that the file on the machine is the right job and the right revision.
+- "Started", "Stopped" and "Finished" on the shop floor screen are only records; they do not start or stop a machine and do not replace an emergency stop.
 - The machine's safety rules and the operator's judgement always come before the program.
 
 ## Warranty and liability
@@ -43,6 +44,7 @@ The program is provided as is, without any warranty, to the extent permitted by 
 - Your drawings, projects, customers and company details stay on your computer. There are no accounts, no usage tracking and no advertising.
 - The program goes online only with your permission: it asks GitHub whether there is a new version and, if you want, downloads it from there. The request contains no files or company details; as with any web request, GitHub sees your IP address. You can turn this off at any time.
 - If you add a machine, a partner or a printer, the program passes the files you send to the address you typed and nowhere else. A package for a partner contains no prices; customer names go in only if you turn them on. Passwords are kept in the password vault of your computer. How the other side uses the files you send is their responsibility.
+- If you turn on the shop floor screen, the program serves a small page on your local network. Only devices you approve can see it, the connection is encrypted, and nothing goes to the internet. Cutting, stop and scrap records are kept per machine; who made an entry is not stored. You decide how long records are kept. The program keeps the name and last connection time of each device until you remove it.
 - In the browser demo your files do not leave the page either; all work is done inside the browser. The server that hosts the page only sees your visit.
 
 ## Third-party components

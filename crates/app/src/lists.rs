@@ -83,6 +83,47 @@ fn info(s: shop::Stock, settings: &Settings) -> RemnantInfo {
     }
 }
 
+/// Atölye kayıtları: bitmiş her kesim bir satır.
+fn runs(db: &rusqlite::Connection, lang: Lang) -> Result<Table> {
+    let sql = "SELECT p.number, coalesce(json_extract(p.json, '$.project'), ''), coalesce(json_extract(m.json, '$.name'), ''), r.machine,
+            strftime('%Y-%m-%d %H:%M', r.started, 'unixepoch', 'localtime'), strftime('%Y-%m-%d %H:%M', r.ended, 'unixepoch', 'localtime'),
+            r.ended - r.started - (SELECT total(ended - started) FROM stop WHERE run = r.id), r.estimated, (SELECT total(ended - started) FROM stop WHERE run = r.id),
+            r.counted, (SELECT total(quantity) FROM program_part WHERE program = p.id), (SELECT total(quantity) FROM scrap WHERE program = p.id)
+        FROM sheet_run r JOIN program p ON p.id = r.program LEFT JOIN machine m ON m.id = r.machine WHERE r.state = 'done' ORDER BY r.ended DESC";
+    let minutes = |s: f64| some((s / 6.0).round() / 10.0);
+    let rows = shop::rows(db, sql, [], |r| {
+        let (name, id): (String, i64) = (r.get(2)?, r.get(3)?);
+        let counted: bool = r.get(9)?;
+        // Süresi ölçü sayılmayan kesimin saatleri de yazılmaz; yanıltır.
+        let time = |i: usize| -> rusqlite::Result<Cell> { Ok(if counted { minutes(r.get(i)?) } else { Cell::Empty }) };
+        Ok(vec![
+            r.get::<_, String>(0)?.into(),
+            r.get::<_, String>(1)?.into(),
+            if name.is_empty() { id.to_string() } else { name }.into(),
+            r.get::<_, String>(4)?.into(),
+            r.get::<_, String>(5)?.into(),
+            time(6)?,
+            minutes(r.get(7)?),
+            time(8)?,
+            n(r.get::<_, f64>(10)?),
+            some(r.get(11)?),
+        ])
+    })?;
+    let heads = [
+        ("Program", "Program", "Programm", T, false),
+        ("Proje", "Project", "Projekt", T, false),
+        ("Makine", "Machine", "Maschine", T, false),
+        ("Başladı", "Started", "Begonnen", T, false),
+        ("Bitti", "Finished", "Beendet", T, false),
+        ("Kesim (dk)", "Cutting (min)", "Zuschnitt (min)", Kind::Number(1), true),
+        ("Tahmin (dk)", "Estimate (min)", "Schätzung (min)", Kind::Number(1), true),
+        ("Duruş (dk)", "Stopped (min)", "Stillstand (min)", Kind::Number(1), true),
+        ("Parça", "Parts", "Teile", I, true),
+        ("Bozuk", "Scrap", "Ausschuss", I, true),
+    ];
+    Ok(table(lang, ("Kesim kayıtları", "Cutting records", "Schnittaufzeichnungen"), &heads, rows))
+}
+
 fn build(db: &rusqlite::Connection, what: &str, settings: &Settings) -> Result<Table> {
     let lang = settings.lang();
     let word = |tr: &str, en: &str, de: &str| Cell::from(lang.of(tr, en, de));
@@ -181,6 +222,7 @@ fn build(db: &rusqlite::Connection, what: &str, settings: &Settings) -> Result<T
             ];
             table(lang, ("Siparişler", "Orders", "Aufträge"), &heads, rows)
         }
+        "runs" => runs(db, lang)?,
         "summary" | "waste" => {
             let s = shop::summary(db)?;
             let num = |r: &Value, k: &str, scale: f64| some(r[k].as_f64().unwrap_or_default() / scale);

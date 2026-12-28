@@ -31,5 +31,8 @@ zip = { version = "9.10", default-features = false, features = ["aes-crypto"] }
 [target.'cfg(target_family = "wasm")'.dependencies]
 rusqlite = { version = "0.44", features = ["ffi-sqlite-wasm-rs", "wasm-bindgen"] }
 
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
 [lints]
 workspace = true

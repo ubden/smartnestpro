@@ -4,6 +4,8 @@
 
 `Cargo.toml`, `ui/package.json` ve `ui/package-lock.json` içindeki sürümü ve `CHANGELOG.md` bölümünü güncelle. `node tools/notices.mjs` ile üçüncü taraf bildirimlerini yenile.
 
+Üç README'de özellik tablosunun altında, son özelliklerin indirilebilen sürümde bulunmadığını söyleyen not durur. O özellikleri içeren sürümde notu kaldır.
+
 ## 2. Paketleri derle
 
 `hazirlik/…` adlı bir dala göndermek testleri ve bütün paketleri derler. "Paketler" iş akışı her paketi kurup açar; ekran görüntüleri `deneme-*` dosyalarındadır.

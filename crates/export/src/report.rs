@@ -181,7 +181,8 @@ fn hatch(page: &mut Page, ring: &[Point], gap: f64, line: crate::page::Pen) {
 struct Look {
     line: f64,
     fill: bool,
-    numbers: bool,
+    /// Parça numarasının en büyük boyu; 0 ise yazılmaz.
+    numbers: f64,
     /// Kesim çizgileri kırmızı (1:1 çıktıda katman rengi), değilse siyah.
     plain: bool,
 }
@@ -238,7 +239,7 @@ fn picture(page: &mut Page, sheet: &SheetOut, to: &Affine, look: &Look) {
             page.path(vec![(piece.curve.transformed(to), piece.closed)], None, Some(line));
         }
     }
-    if look.numbers {
+    if look.numbers > 0.0 {
         for item in sheet.items.iter().filter(|i| i.bands != [false; 4]) {
             bands(page, item.shape.size, item.bands, &Affine::placement(&item.at).then(*to), 0.7);
         }
@@ -246,7 +247,7 @@ fn picture(page: &mut Page, sheet: &SheetOut, to: &Affine, look: &Look) {
         for item in &sheet.items {
             let (at, room) = item.shape.label();
             let label = (item.row + 1).to_string();
-            let size = (room * k * 1.1).min(3.4).min(room * k * 1.9 / width(&label, 1.0, true));
+            let size = (room * k * 1.1).min(look.numbers).min(room * k * 1.9 / width(&label, 1.0, true));
             if size >= 0.9 {
                 let q = Affine::placement(&item.at).then(*to).apply(at);
                 page.text(Text::new(q[0], q[1] + size * 0.35, size, label).bold(true).center().color([30, 40, 60]));
@@ -292,13 +293,22 @@ fn origin(page: &mut Page, at: Point) {
 
 /// Yalnız plaka: PNG görüntüsü için, kenarda küçük boşlukla.
 pub fn image(sheet: &SheetOut) -> Page {
+    whole(sheet, &Look { line: 0.25, fill: true, numbers: 3.4, plain: true })
+}
+
+/// Atölye ekranı için: telefonda da okunsun diye çizgi kalın, numara büyük.
+pub fn board(sheet: &SheetOut) -> Page {
+    whole(sheet, &Look { line: 0.5, fill: true, numbers: 8.0, plain: true })
+}
+
+fn whole(sheet: &SheetOut, look: &Look) -> Page {
     let long = sheet.width.max(sheet.height).max(1.0);
     // 300 mm'lik bir resme küçültülür: çizgi kalınlığı plaka ölçüsünden bağımsız kalır.
     let k = 300.0 / long;
     let pad = 4.0;
     let mut p = Page::new(sheet.width * k + 2.0 * pad, sheet.height * k + 2.0 * pad);
     let to = Affine { m: [[k, 0.0], [0.0, -k]], t: [pad, pad + sheet.height * k] };
-    picture(&mut p, sheet, &to, &Look { line: 0.25, fill: true, numbers: true, plain: true });
+    picture(&mut p, sheet, &to, look);
     let ring: Vec<Point> = outline(sheet).into_iter().map(|q| to.apply(q)).collect();
     p.poly(&ring, true, None, Some(pen(0.5)));
     p
@@ -308,7 +318,7 @@ pub fn image(sheet: &SheetOut) -> Page {
 pub fn full_size(sheet: &SheetOut) -> Page {
     let mut p = Page::new(sheet.width, sheet.height);
     let to = Affine { m: [[1.0, 0.0], [0.0, -1.0]], t: [0.0, sheet.height] };
-    picture(&mut p, sheet, &to, &Look { line: 0.1, fill: false, numbers: false, plain: false });
+    picture(&mut p, sheet, &to, &Look { line: 0.1, fill: false, numbers: 0.0, plain: false });
     if sheet.outline.len() > 2 {
         let ring: Vec<Point> = sheet.outline.iter().map(|q| to.apply(*q)).collect();
         p.poly(&ring, true, None, Some(pen(0.1).color([128; 3])));
@@ -468,7 +478,7 @@ pub fn nest(sheets: &[SheetOut], rows: &[Row], job: &Job) -> Vec<Page> {
         ];
 
         let p = &mut frame.page;
-        picture(p, sheet, &to, &Look { line: 0.18, fill: true, numbers: true, plain: true });
+        picture(p, sheet, &to, &Look { line: 0.18, fill: true, numbers: 3.4, plain: true });
         let ring: Vec<Point> = ring.into_iter().map(|q| to.apply(q)).collect();
         p.poly(&ring, true, None, Some(pen(0.5)));
         if sheet.outline.len() > 2 {

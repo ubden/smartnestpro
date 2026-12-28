@@ -14,11 +14,15 @@ use serde_json::{Value, json};
 use snp_geom::parts::Shape;
 use snp_host::{Instant, WEB, disk};
 
+// Demoda telefon bağlanamaz; cihaz onayının sunucuya bakan yarısı orada kullanılmaz.
+#[cfg_attr(target_family = "wasm", allow(dead_code))]
+mod board;
 mod cam;
 pub mod cost;
 mod docs;
 pub mod files;
 pub mod finish;
+mod floor;
 mod intake;
 mod kept;
 mod layout;
@@ -26,8 +30,11 @@ mod lists;
 mod machines;
 pub mod messages;
 mod package;
+#[cfg_attr(target_family = "wasm", path = "panel_none.rs")]
+mod panel;
 mod plan;
 pub mod project;
+mod report;
 mod search;
 pub mod sectors;
 mod send;
@@ -120,6 +127,8 @@ struct Inner {
     hunt: Mutex<Option<search::Hunt>>,
     /// Şu an dosya gönderilen hedefler; her hedefe tek iş parçacığı.
     sending: Mutex<BTreeSet<send::Place>>,
+    /// Atölye ekranının sunucusu ve eşleşmeyi bekleyen cihazlar.
+    board: board::Live,
 }
 
 #[derive(Clone)]
@@ -186,6 +195,7 @@ impl App {
             state: Mutex::new(state),
             hunt: Mutex::default(),
             sending: Mutex::default(),
+            board: Default::default(),
         }));
         if WEB {
             return Ok(app);
@@ -196,6 +206,7 @@ impl App {
                 let app = App(inner);
                 app.autosave();
                 app.dispatch().ok();
+                board::tick(&app).ok();
                 drop(app);
                 std::thread::sleep(Duration::from_secs(3));
             }
@@ -572,6 +583,8 @@ impl App {
             _ if name.starts_with("machine.") => return machines::run(self, name, a),
             _ if name.starts_with("target.") => return targets::run(self, name, a),
             _ if name.starts_with("send.") || name.starts_with("link.") => return send::run(self, name, a),
+            _ if name.starts_with("floor.") => return floor::run(self, name, a),
+            _ if name.starts_with("board.") => return board::run(self, name, a),
             _ if name.starts_with("list.") => return lists::run(self, name, a),
             _ if ["layout.", "sheet."].iter().any(|p| name.starts_with(p)) => {
                 if let Some(out) = self.layout(name, a)? {
@@ -772,19 +785,7 @@ impl App {
         ensure!(c.raw_seconds > 0.0, fail(Code::NoResult, &[]));
         let factor = (minutes * 60.0 / c.raw_seconds * 1e4).round() / 1e4;
         ensure!((0.05..=20.0).contains(&factor), fail(Code::BadFactor, &[&format!("{:.1}", c.raw_seconds / 60.0)]));
-        let process = &mut settings.process;
-        if process.row(&p.material, p.thickness).is_none() {
-            process.table.push(settings::Cutting {
-                material: p.material.clone(),
-                thickness: p.thickness,
-                speed: process.speed,
-                pierce: process.pierce,
-                ..Default::default()
-            });
-        }
-        let (material, thickness) = (p.material.trim().to_lowercase(), p.thickness);
-        let own = |r: &&mut settings::Cutting| r.material.trim().to_lowercase() == material && (r.thickness - thickness).abs() < 0.005;
-        process.table.iter_mut().find(own).into_iter().for_each(|r| r.factor = factor);
+        settings.process.learn(&p.material, p.thickness, factor);
         lock(&self.0.db).set("settings", &settings)
     }
 

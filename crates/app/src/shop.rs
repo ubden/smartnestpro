@@ -7,11 +7,14 @@ use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
+use snp_engine::remnant::Rest;
 use snp_geom::{Point, parts::Shape};
 use snp_import::Op;
 
 use crate::{
-    App, arg, lock,
+    App, arg,
+    floor::{self, Offer, Took},
+    lock,
     messages::{Code, fail},
     project::File,
 };
@@ -159,6 +162,9 @@ pub struct Program {
     pub stock: Option<i64>,
     pub released: String,
     pub cut: Option<String>,
+    /// Keseceği makine; boşsa seçili olan. `rank`: elle verilen sırası.
+    pub machine: Option<i64>,
+    pub rank: Option<i64>,
     pub doc: ProgramDoc,
 }
 
@@ -183,11 +189,16 @@ pub struct ProgramDoc {
     pub parts: Vec<ProgramPart>,
     /// Kesimde oluşan artık stok kayıtları.
     pub remnants: Vec<i64>,
+    /// Her makinedeki kesim süresi ve maliyeti; çıkabilecek artıklar. Yayımlarken hesaplanır.
+    pub times: Vec<Took>,
+    pub rests: Vec<Offer>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ProgramPart {
+    /// Projedeki parça numarası; 1.2'den önce yayımlananlarda 0.
+    pub part: u32,
     pub name: String,
     pub code: String,
     pub order: String,
@@ -215,7 +226,7 @@ fn read<T: DeserializeOwned>(json: &str) -> Result<T> {
     Ok(serde_json::from_str(json)?)
 }
 
-fn rows<T>(db: &Connection, sql: &str, args: impl rusqlite::Params, f: impl Fn(&rusqlite::Row) -> rusqlite::Result<T>) -> Result<Vec<T>> {
+pub fn rows<T>(db: &Connection, sql: &str, args: impl rusqlite::Params, f: impl Fn(&rusqlite::Row) -> rusqlite::Result<T>) -> Result<Vec<T>> {
     let mut q = db.prepare_cached(sql)?;
     let out = q.query_map(args, |r| f(r))?.collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(out)
@@ -390,8 +401,10 @@ pub fn put_item(db: &Connection, item: &mut Item, file: &File, key: &str, shape:
 pub fn orders(db: &Connection) -> Result<Vec<Order>> {
     let list = rows(db, "SELECT id, number, json FROM orders", [], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)))?;
     let sql = "SELECT l.id, l.json,
-        (SELECT total(quantity) FROM program_part x JOIN program p ON p.id = x.program WHERE x.line = l.id AND p.state = 'cut'),
+        (SELECT total(quantity) FROM program_part x JOIN program p ON p.id = x.program WHERE x.line = l.id AND p.state = 'cut')
+            - (SELECT total(quantity) FROM scrap x JOIN program p ON p.id = x.program WHERE x.line = l.id AND p.state = 'cut'),
         (SELECT total(quantity) FROM program_part x JOIN program p ON p.id = x.program WHERE x.line = l.id AND p.state = 'released')
+            - (SELECT total(quantity) FROM scrap x JOIN program p ON p.id = x.program WHERE x.line = l.id AND p.state = 'released')
         FROM line l WHERE l.orders = ?1 ORDER BY l.id";
     let mut out = vec![];
     for (id, number, json) in list {
@@ -447,8 +460,12 @@ pub fn put_order(db: &Connection, o: &mut Order) -> Result<()> {
 }
 
 pub fn programs(db: &Connection) -> Result<Vec<Program>> {
-    let sql = "SELECT id, number, project, state, stock, released, cut, json FROM program ORDER BY id DESC";
-    let list = rows(db, sql, [], |r| {
+    pick(db, "ORDER BY id DESC", [])
+}
+
+pub fn pick(db: &Connection, rest: &str, args: impl rusqlite::Params) -> Result<Vec<Program>> {
+    let sql = format!("SELECT id, number, project, state, stock, released, cut, machine, rank, json FROM program {rest}");
+    let list = rows(db, &sql, args, |r| {
         let p = Program {
             id: r.get(0)?,
             number: r.get(1)?,
@@ -457,9 +474,11 @@ pub fn programs(db: &Connection) -> Result<Vec<Program>> {
             stock: r.get(4)?,
             released: r.get(5)?,
             cut: r.get(6)?,
+            machine: r.get(7)?,
+            rank: r.get(8)?,
             ..Default::default()
         };
-        Ok((p, r.get::<_, String>(7)?))
+        Ok((p, r.get::<_, String>(9)?))
     })?;
     list.into_iter().map(|(p, j)| Ok(Program { doc: read(&j)?, ..p })).collect()
 }
@@ -486,7 +505,30 @@ pub fn release(db: &Connection, project: &str, stock: Option<i64>, doc: &Program
 }
 
 pub fn program(db: &Connection, id: i64) -> Result<Option<Program>> {
-    Ok(programs(db)?.into_iter().find(|p| p.id == id))
+    Ok(pick(db, "WHERE id = ?1", [id])?.pop())
+}
+
+/// Programın bilgilerini yeniler; durumu değişmez.
+pub fn redoc(db: &Connection, id: i64, doc: &ProgramDoc) -> Result<()> {
+    db.execute("UPDATE program SET json = ?2 WHERE id = ?1", params![id, serde_json::to_string(doc)?])?;
+    Ok(())
+}
+
+/// Kesilen plakadan ayrılan artığın stok kaydı.
+pub fn remnant(doc: &ProgramDoc, rest: Rest) -> Stock {
+    // Dış hattın iç boşlukları kusur sayılır.
+    let (outline, defects) = rest.outline.into_iter().next().map_or((vec![], vec![]), |g| (g.outer, g.holes));
+    Stock {
+        name: format!("{:.0} × {:.0}", rest.width, rest.height),
+        material: doc.material.clone(),
+        grade: doc.grade.clone(),
+        thickness: doc.thickness,
+        width: rest.width,
+        height: rest.height,
+        outline,
+        defects,
+        ..Default::default()
+    }
 }
 
 /// "Kesildi": stok düşer, artıklar stoğa girer. Kaydedilen artıklar döner.
@@ -505,6 +547,7 @@ pub fn cut(db: &Connection, id: i64, remnants: Vec<Stock>) -> Result<Vec<Stock>>
         out.push(r);
     }
     db.execute("UPDATE program SET state = 'cut', cut = ?2, json = ?3 WHERE id = ?1", params![id, now(db)?, serde_json::to_string(&doc)?])?;
+    floor::close(db, id)?;
     Ok(out)
 }
 
@@ -524,11 +567,12 @@ pub fn uncut(db: &Connection, id: i64) -> Result<()> {
         db.execute("UPDATE stock SET count = count + 1 WHERE id = ?1", [stock])?;
     }
     db.execute("UPDATE program SET state = 'released', cut = NULL, json = ?2 WHERE id = ?1", params![id, serde_json::to_string(&doc)?])?;
-    Ok(())
+    floor::forget(db, id)
 }
 
 /// Yayımı geri alır: ayrılan plaka boşa çıkar.
 pub fn cancel(db: &Connection, id: i64) -> Result<()> {
+    floor::free(db, id)?;
     ensure!(db.execute("DELETE FROM program WHERE id = ?1 AND state = 'released'", [id])? == 1, fail(Code::SheetLocked, &[]));
     // Bırakılan programın bekleyen gönderimi de düşer.
     db.execute("UPDATE delivery SET state = 'cancelled' WHERE program = ?1 AND state IN ('waiting', 'failed')", [id])?;

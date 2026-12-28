@@ -1,9 +1,12 @@
 //! Dosyayı atölyedeki yerine ulaştırır: ağ klasörü, FTP, SFTP, makine denetleyicisi, etiket yazıcısı.
+//! Atölye ekranını da yerel ağda sunar ([`serve`]).
 //!
-//! Değişmez kural: yalnız dosya gönderilir ve geri okunur. Makineyi başlatan, durduran, eksen
+//! Değişmez kural: makineye yalnız dosya gönderilir ve geri okunur. Makineyi başlatan, durduran, eksen
 //! oynatan veya G-kodu satırı çalıştıran hiçbir istek bu kitaplıkta yoktur ve eklenmez.
 mod name;
 
+#[cfg(not(target_family = "wasm"))]
+pub mod cert;
 #[cfg(not(target_family = "wasm"))]
 mod folder;
 #[cfg(not(target_family = "wasm"))]
@@ -15,11 +18,15 @@ pub mod masso;
 #[cfg_attr(target_family = "wasm", allow(dead_code))]
 mod place;
 #[cfg(not(target_family = "wasm"))]
+pub mod serve;
+#[cfg(not(target_family = "wasm"))]
 mod sftp;
 #[cfg(not(target_family = "wasm"))]
 pub mod sign;
 #[cfg(not(target_family = "wasm"))]
 mod tls;
+#[cfg(not(target_family = "wasm"))]
+pub use tls::print;
 #[cfg(not(target_family = "wasm"))]
 pub mod vault;
 

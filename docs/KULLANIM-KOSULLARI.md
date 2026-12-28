@@ -32,6 +32,7 @@ Program takım yolu ve G-code üretir. Kesim makineleri yaralanmaya, yangına ve
 - Yeni bir post'u, malzemeyi veya ayarı önce kuru çalıştırmayla, sonra küçük bir parçayla dene.
 - Ölçüleri, birimi, sıfır noktasını ve güvenli yüksekliği makinede kendin denetle.
 - Program makineye yalnız dosya gönderir, kesimi başlatmaz. Makinedeki dosyanın doğru iş ve doğru revizyon olduğunu operatör denetler.
+- Atölye ekranındaki "Başladı", "Durdu" ve "Bitti" yalnız kayıttır; makineyi başlatmaz, durdurmaz ve acil durdurma yerine geçmez.
 - Makinenin güvenlik kuralları ve operatörün yargısı her zaman programdan önce gelir.
 
 ## Garanti ve sorumluluk
@@ -43,6 +44,7 @@ Program olduğu gibi sunulur; yasaların izin verdiği ölçüde hiçbir garanti
 - Çizimlerin, projelerin, müşteri ve firma bilgilerin senin bilgisayarında durur. Hesap açılmaz, kullanım izlenmez, reklam yoktur.
 - Program internete yalnız sen izin verirsen çıkar: yeni sürüm var mı diye GitHub'a sorar ve istersen yeni sürümü oradan indirir. Bu istekte dosya veya firma bilgisi gitmez; GitHub, her web isteğinde olduğu gibi IP adresini görür. Dilediğinde kapatabilirsin.
 - Bir makine, ortak veya yazıcı eklersen program, gönderdiğin dosyayı yalnız yazdığın adrese iletir. Ortağa giden pakette fiyat bulunmaz; müşteri adları yalnız sen açarsan girer. Parolalar bilgisayarının parola kasasında durur. Gönderdiğin dosyayı karşı tarafın nasıl kullanacağı onun sorumluluğundadır.
+- Atölye ekranını açarsan program yerel ağında küçük bir sayfa sunar. Sayfayı yalnız senin onayladığın cihazlar görür, bağlantı şifrelidir ve internete bir şey gitmez. Kesim, duruş ve bozulma kayıtları makine başına tutulur; kaydı kimin girdiği saklanmaz. Kayıtların süresini sen belirlersin. Cihazların adını ve son bağlantı zamanını, sen çıkarana kadar program tutar.
 - Tarayıcı demosunda da dosyaların sayfadan çıkmaz; hesap tarayıcının içinde yapılır. Sayfayı barındıran sunucu yalnız ziyaretini görür.
 
 ## Üçüncü taraf bileşenler

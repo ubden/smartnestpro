@@ -16,7 +16,7 @@ use snp_host::WEB;
 use snp_link::{Error, Fault, Found, Link, Naming, Values, vault};
 
 use crate::{
-    App, arg, kept, lock,
+    App, arg, floor, kept, lock,
     machines::{self, Output},
     messages::{self, Code, fail},
     settings::Settings,
@@ -483,6 +483,9 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
                 let tx = db.sql().unchecked_transaction()?;
                 for mut d in made {
                     add(db.sql(), &mut d)?;
+                    if let Some(program) = d.program {
+                        floor::assign(db.sql(), program, m.id)?;
+                    }
                 }
                 tx.commit()?;
             }

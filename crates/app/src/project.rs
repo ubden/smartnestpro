@@ -326,6 +326,9 @@ pub struct Released {
     /// Yayımlandığı andaki ayarlar: kesim yöntemi, boşluk.
     #[serde(default)]
     pub nest: Option<Nest>,
+    /// Kesimde bozulan adet: parça numarası ve kaç tane. Atölye kaydından gelir.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub scrapped: Vec<(u32, u32)>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -514,9 +517,11 @@ impl Project {
     }
 
     /// Yayımlanmış plakalardaki adet; bunlar artık aranmaz.
+    /// Yayımlanan plakalardaki adet; kesimde bozulanlar sayılmaz.
     pub fn released(&self, part: u32) -> u32 {
         let id = part.to_string();
-        self.released.iter().flat_map(|r| &r.placements).filter(|p| p.part_id == id).count() as u32
+        let bad: u32 = self.released.iter().flat_map(|r| &r.scrapped).filter(|b| b.0 == part).map(|b| b.1).sum();
+        (self.released.iter().flat_map(|r| &r.placements).filter(|p| p.part_id == id).count() as u32).saturating_sub(bad)
     }
 
     /// Daha yerleştirilecek adet. "Sığdığı kadar" parçada üst sınırdır.

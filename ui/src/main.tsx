@@ -10,6 +10,7 @@ import "./sektor.css";
 import "./cam.css";
 import "./hakkinda.css";
 import "./baglanti.css";
+import "./pano.css";
 import "./duzen.css";
 
 createRoot(document.getElementById("root")!).render(<App />);

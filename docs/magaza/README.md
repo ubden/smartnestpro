@@ -80,6 +80,9 @@ Microsoft Store sürümü bize bağlanmaz; başka bir sunucuya da ancak sen onu 
 Dosya gönderme
 Bir makine, ortak veya etiket yazıcısı eklersen program, seçtiğin dosyaları yalnız yazdığın adrese gönderir. Ortağa giden pakette fiyat bulunmaz; müşteri adları yalnız sen açarsan girer. Parolalar Windows Kimlik Bilgisi Yöneticisi'nde durur. Dosyayı alan taraf onu kendi kurallarına göre işler.
 
+Atölye ekranı
+Atölye ekranını açarsan program yerel ağında küçük bir sayfa sunar. Sayfayı yalnız senin onayladığın telefon, tablet ve televizyonlar görür; internete bir şey gitmez. Kesim, duruş ve bozulma kayıtları makine başına tutulur, kaydı kimin girdiği saklanmaz. Kayıtların süresini programda sen belirlersin.
+
 Senin denetimin
 Kayıtları programda istediğin zaman değiştirebilir veya silebilirsin. Programı kaldırırsan Windows ayarlarını, siparişlerini ve stok kayıtlarını siler. Kendi klasörlerine kaydettiğin proje ve belgeler, sen silene kadar kalır.
 

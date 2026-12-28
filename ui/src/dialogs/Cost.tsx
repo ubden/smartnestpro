@@ -1,6 +1,6 @@
 import { spent } from "../canvas/build";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { call, failure } from "../api";
+import { call, failure, web } from "../api";
 import { Setting } from "../hints";
 import { money, num, percent, t, type Text } from "../i18n";
 import { act, actions, notify, set, useApp } from "../store";
@@ -120,6 +120,7 @@ export function CostDialog({ start = "cost" }: { start?: "cost" | "quote" }) {
                   <tbody>{c.time.map((l, i) => <tr key={`${l.id}${i}`}><th>{l.name}</th><td>{how(l.how, clock(l.seconds))}</td></tr>)}</tbody>
                   <tfoot><tr><th>{t("total")}</th><td>{clock(c.seconds)}</td></tr></tfoot>
                 </table>
+                {!web && <p><button className="link" onClick={() => set({ dialog: "machines" })}>{t("compareMachines")}</button></p>}
                 <div className="calibrate">
                   <b>{t("measuredTitle")}</b>
                   <p className="note">{t("measuredText")}{data.row && Math.abs(data.row.factor - 1) > 0.001 && ` ${t("factorNow", num(data.row.factor, 2))}`}</p>

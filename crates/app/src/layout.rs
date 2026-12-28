@@ -163,6 +163,7 @@ fn doc(project: &Project, plate: &Plate, parts: &[Used]) -> Result<ProgramDoc> {
         parts: parts
             .iter()
             .map(|u| ProgramPart {
+                part: u.id,
                 name: u.name.clone(),
                 code: u.tag.code.clone(),
                 order: u.tag.order.clone(),
@@ -360,6 +361,7 @@ impl App {
                             cut: None,
                             program: Some(program),
                             nest: r.nest.clone(),
+                            scrapped: vec![],
                         });
                     }
                     if !r.layout.sheets.is_empty() {
@@ -373,6 +375,8 @@ impl App {
                 })?;
                 // Yayım bitti; saklanamayan dosya gönderirken yeniden üretilir.
                 self.keep(&programs).ok();
+                // Süresi hesaplanamayan plaka atölye ekranında yüzdesiz görünür.
+                self.foresee(&programs).ok();
             }
             "sheet.unrelease" => {
                 let id: u32 = arg(a, "id")?;
@@ -430,32 +434,17 @@ impl App {
                 let (id, keep): (u32, Vec<Keep>) = (arg(a, "id")?, arg(a, "remnants")?);
                 let made = self.commit(|p, db| {
                     let rel = p.released.iter().find(|r| r.id == id && r.cut.is_none()).ok_or_else(|| fail(Code::NotFound, &[]))?;
-                    let program = program(db, p, rel)?.ok_or_else(|| fail(Code::ProgramMissing, &[&rel.number]))?.id;
+                    let program = program(db, p, rel)?.ok_or_else(|| fail(Code::ProgramMissing, &[&rel.number]))?;
                     let stock = keep
                         .into_iter()
                         .map(|k| {
-                            // Dış hattın iç boşlukları kusur sayılır.
-                            let shape = k.rest.outline.into_iter().next();
-                            let (outline, defects) = shape.map_or((vec![], vec![]), |g| (g.outer, g.holes));
-                            let name = if k.name.is_empty() { format!("{:.0} × {:.0}", k.rest.width, k.rest.height) } else { k.name };
-                            Stock {
-                                name,
-                                material: p.material.clone(),
-                                grade: p.grade.clone(),
-                                thickness: p.thickness,
-                                width: k.rest.width,
-                                height: k.rest.height,
-                                location: k.location,
-                                shelf: k.shelf,
-                                cost: k.value,
-                                outline,
-                                defects,
-                                ..Default::default()
-                            }
+                            let own = shop::remnant(&program.doc, k.rest);
+                            let name = if k.name.is_empty() { own.name.clone() } else { k.name };
+                            Stock { name, location: k.location, shelf: k.shelf, cost: k.value, ..own }
                         })
                         .collect();
-                    let made = shop::cut(db, program, stock)?;
-                    p.released.iter_mut().filter(|r| r.id == id).for_each(|r| r.cut = Some(program));
+                    let made = shop::cut(db, program.id, stock)?;
+                    p.released.iter_mut().filter(|r| r.id == id).for_each(|r| r.cut = Some(program.id));
                     Ok(made)
                 })?;
                 return Ok(Some(json!({ "remnants": made, "view": self.view() })));
@@ -466,6 +455,7 @@ impl App {
                     let i = p.released.iter().position(|r| r.id == id && r.cut.is_some()).ok_or_else(|| fail(Code::NotFound, &[]))?;
                     let program = program(db, p, &p.released[i])?.ok_or_else(|| fail(Code::ProgramMissing, &[&p.released[i].number]))?;
                     p.released[i].cut = None;
+                    p.released[i].scrapped.clear();
                     shop::uncut(db, program.id)
                 })?;
             }

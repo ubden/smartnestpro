@@ -238,6 +238,16 @@ impl Process {
         self.table.iter().find(same)
     }
 
+    /// Ölçülen süreye göre bulunan düzeltme katsayısı; bu malzemenin satırı yoksa açılır.
+    pub fn learn(&mut self, material: &str, thickness: f64, factor: f64) {
+        if self.row(material, thickness).is_none() {
+            let (speed, pierce) = (self.speed, self.pierce);
+            self.table.push(Cutting { material: material.trim().to_owned(), thickness, speed, pierce, ..Default::default() });
+        }
+        let own = |r: &&mut Cutting| r.material.trim().to_lowercase() == material.trim().to_lowercase() && (r.thickness - thickness).abs() < 0.005;
+        self.table.iter_mut().find(own).into_iter().for_each(|r| r.factor = factor);
+    }
+
     pub fn pace(&self, material: &str, thickness: f64) -> snp_export::time::Pace {
         let row = self.row(material, thickness);
         let pick = |v: Option<f64>, other: f64| v.filter(|v| *v > 0.0).unwrap_or(other);
@@ -426,7 +436,7 @@ impl Db {
         };
         let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
         // Eski sürüme dönülebilsin ve yarım kalan yükseltme veriyi götürmesin.
-        if !WEB && (1..3).contains(&version) {
+        if !WEB && (1..4).contains(&version) {
             keep(&db, path, version).with_context(|| format!("Ayarların yedeği alınamadı: {}", path.display()))?;
         }
         if version < 1 {
@@ -443,6 +453,9 @@ impl Db {
         }
         if version < 3 {
             db.execute_batch(crate::machines::SCHEMA)?;
+        }
+        if version < 4 {
+            db.execute_batch(crate::floor::SCHEMA)?;
         }
         db.pragma_update(None, "foreign_keys", "ON")?;
         Ok(Self(db))

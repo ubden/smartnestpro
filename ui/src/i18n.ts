@@ -4,11 +4,12 @@ import * as belge from "./texts/belge";
 import * as cam from "./texts/cam";
 import * as giris from "./texts/giris";
 import * as hakkinda from "./texts/hakkinda";
+import * as pano from "./texts/pano";
 import * as sektor from "./texts/sektor";
 import type { Language, Settings } from "./types";
 
 const tr = {
-  ...atolye.tr, ...baglanti.tr, ...belge.tr, ...cam.tr, ...giris.tr, ...hakkinda.tr, ...sektor.tr,
+  ...atolye.tr, ...baglanti.tr, ...belge.tr, ...cam.tr, ...giris.tr, ...hakkinda.tr, ...pano.tr, ...sektor.tr,
   parts: "Parçalar", sheets: "Plakalar", sheet: "Plaka", layout: "Yerleşim", addFiles: "Dosya ekle", nest: "Yerleştir", nestMore: "Aramayı sürdür",
   stop: "Durdur", export: "Dışa aktar", save: "Kaydet", saveAs: "Farklı kaydet", open: "Proje aç", newProject: "Yeni proje", undo: "Geri al", redo: "Yinele",
   settings: "Ayarlar", company: "Firma bilgisi", commands: "Komutlar", search: "Komut ara", noCommand: "Eşleşen komut yok", untitled: "Adsız proje",
@@ -51,7 +52,7 @@ const tr = {
 export type Text = keyof typeof tr;
 
 const en: Record<Text, string> = {
-  ...atolye.en, ...baglanti.en, ...belge.en, ...cam.en, ...giris.en, ...hakkinda.en, ...sektor.en,
+  ...atolye.en, ...baglanti.en, ...belge.en, ...cam.en, ...giris.en, ...hakkinda.en, ...pano.en, ...sektor.en,
   parts: "Parts", sheets: "Sheets", sheet: "Sheet", layout: "Nesting", addFiles: "Add files", nest: "Nest", nestMore: "Keep searching",
   stop: "Stop", export: "Export", save: "Save", saveAs: "Save as", open: "Open project", newProject: "New project", undo: "Undo", redo: "Redo",
   settings: "Settings", company: "Company details", commands: "Commands", search: "Search commands", noCommand: "No matching command", untitled: "Untitled project",
@@ -92,7 +93,7 @@ const en: Record<Text, string> = {
 };
 
 const de: Record<Text, string> = {
-  ...atolye.de, ...baglanti.de, ...belge.de, ...cam.de, ...giris.de, ...hakkinda.de, ...sektor.de,
+  ...atolye.de, ...baglanti.de, ...belge.de, ...cam.de, ...giris.de, ...hakkinda.de, ...pano.de, ...sektor.de,
   parts: "Teile", sheets: "Platten", sheet: "Platte", layout: "Nesting", addFiles: "Dateien hinzufügen", nest: "Verschachteln", nestMore: "Weitersuchen",
   stop: "Anhalten", export: "Ausgeben", save: "Speichern", saveAs: "Speichern unter", open: "Projekt öffnen", newProject: "Neues Projekt", undo: "Rückgängig", redo: "Wiederholen",
   settings: "Einstellungen", company: "Firmendaten", commands: "Befehle", search: "Befehl suchen", noCommand: "Kein passender Befehl", untitled: "Unbenanntes Projekt",

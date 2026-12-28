@@ -71,6 +71,29 @@ Hazır post'lar: LinuxCNC / QtPlasmaC, GRBL 1.1, Hypertherm EDGE Connect, genel 
 
 **Ortağa üretim paketi:** tek ZIP içinde DXF, üretim föyü, istersen parça çizimleri, etiket ve kod bulunur. Ortak `ONCE-BUNU-AC.html` dosyasını tarayıcıda açar, program kurmaz. Paketi klasöre, sunucuya veya e-posta taslağına koyabilirsin. Ortağın "teslim aldım" dosyasını **Gönderimler → Yanıt dosyası aç** ile içeri al. Fiyat pakete hiç girmez, müşteri adı yalnız sen açarsan girer.
 
+## Atölye: pano, telefon ve televizyon
+
+> **Bu ekran kayıt tutar, makineyi başlatmaz veya durdurmaz.** "Başladı"ya kesim başlayınca bas; plakayı yükleme süresi ayrıca hesaplanır.
+
+1. **Atölye** sayfasında (**Alt+6**) yayımlanmış plakalar makine makine sıralanır. Bir işe tıklayınca resmi, parçaları ve kesecek makine açılır; sırayı ve makineyi oradan değiştir.
+2. Kesim başlayınca **Başladı**, durunca **Durdu** ve nedeni, bitince **Bitti**. Bitti derken artığın yerini ve rafını yaz; plaka stoktan düşer, artık kendi numarasıyla stoğa girer.
+3. Bozulan adedi **Bozuk parça** ile yaz. Siparişte ve projede yeniden kesilecekler arasına döner.
+
+**Telefon, tablet, televizyon.** **Cihazlar** sekmesinde atölye ekranını aç, **Cihaz ekle**'ye bas ve kodu telefonun kamerasıyla okut. Cihazda çıkan dört haneli numara bilgisayardakiyle aynıysa onayla. *İzleyici* yalnız panoyu görür, *operatör* kesim kaydı girer. Cihazı istediğin an çıkarabilirsin.
+
+- Uygulama kurulmaz. Cihaz ile bilgisayar aynı yerel ağda olmalı ve SmartNestPro açık kalmalı.
+- Windows ağ izni sorarsa **Özel ağlar**'ı seçip izin ver. İptal edersen Windows bağlantıyı engeller; sonradan Windows Güvenlik Duvarı ayarından açılır.
+- Telefon ilk açılışta bağlantının gizli olmadığını söyler: yerel adrese hiçbir kurum sertifika vermediği için sertifikayı bilgisayarın kendisi üretir. Devam et ya da uyarıyı kaldırmak için sertifikayı kur; adımlar Cihaz ekle penceresinde yazar.
+- Televizyonda sayfayı aç ve **Duvar görünümü**'ne bas. Bilgisayara bağlı ekran için aynı düğme Pano'da vardır.
+- Bağlantı koparsa ekran "bilinmiyor" der, makine durdu demez.
+- Bu ekran tarayıcıda telefon ve tablet boyutlarında sınandı; gerçek iPhone, iPad, Android ve televizyonda henüz denenmedi.
+
+**Süre tahminini düzelt.** Aynı makinede aynı malzeme ve kalınlıkta en az üç kesim ölçülünce **Rapor** sekmesi düzeltme katsayısı önerir. **Uygula** dersen sonraki süreler ve teklifler buna göre hesaplanır. "Kesime başladım" veya "Bitti" düğmesine geç bastıysan pencerede süre işaretini kaldır; o kesim ölçü sayılmaz. Süre tahminden çok kısaysa işaret kaldırılmış gelir, telefon ise sorar.
+
+**Rapor**, çalışma ve duruş süresini, gerçek ÷ tahmini oranını, bozulanı ve en çok duruş nedenini gösterir. Vardiya saatlerini girersen OEE de görünür. Kesim kayıtları Excel ve CSV olarak kaydedilir. Kaydı kimin girdiği tutulmaz; kayıtlar 24 ay saklanır, süreyi değiştirebilirsin.
+
+**Hangi makinede keseyim?** Maliyet penceresindeki **Makineleri kıyasla**, aynı işin her makinedeki süresini ve maliyetini yan yana gösterir.
+
 ## Maliyet ve teklif
 
 **Ctrl+Q**: malzeme, süre, artık alacağı, işçilik, ek işlemler, genel gider, kâr ve KDV. Tutarın üstüne gelince hesabı görünür. **Teklif** sekmesinden numaralı PDF çıkar. Süreler makine hızına bağlı tahmindir.

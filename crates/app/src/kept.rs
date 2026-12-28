@@ -172,7 +172,14 @@ impl App {
         let made = files::parallel(&work, |(x, sheet)| -> Result<_> {
             let own = Project { released: project.released.iter().filter(|r| r.number == x.number).cloned().collect(), ..project.clone() };
             let file = recipe(self, &settings, &machine, x).and_then(|r| Ok((r, make(self, &settings, &machine, x, &own, false)?)));
-            Ok((snp_export::dxf(std::slice::from_ref(*sheet), &options)?, snp_export::svg(sheet, &Options::default()).into_bytes(), file.ok()))
+            // Resimdeki numara, işin parça listesindeki sırasıdır.
+            let mut plan = (*sheet).clone();
+            for r in &own.released {
+                for (item, at) in plan.items.iter_mut().zip(&r.placements) {
+                    item.row = r.parts.iter().position(|u| u.id.to_string() == at.part_id).unwrap_or(item.row);
+                }
+            }
+            Ok((snp_export::dxf(std::slice::from_ref(*sheet), &options)?, snp_export::report::board(&plan).svg().into_bytes(), file.ok()))
         });
         let db = lock(&self.0.db);
         let tx = db.sql().unchecked_transaction()?;
@@ -195,14 +202,22 @@ impl App {
         if s.project.released.is_empty() {
             return Ok(());
         }
-        let list = shop::programs(lock(&self.0.db).sql())?;
+        let (list, bad) = {
+            let db = lock(&self.0.db);
+            let bad = shop::rows(db.sql(), "SELECT program, part, quantity FROM scrap ORDER BY program, part", [], |r| {
+                Ok((r.get::<_, i64>(0)?, r.get::<_, u32>(1)? as usize, r.get::<_, u32>(2)?))
+            })?;
+            (shop::pick(db.sql(), "WHERE project = ?1", [&s.project.uid])?, bad)
+        };
         let fix = |p: &mut Project| {
             let mut changed = false;
             for r in &mut p.released {
                 let Some(x) = list.iter().find(|x| Some(x.id) == r.program && x.project == p.uid && x.number == r.number) else { continue };
                 let cut = (x.state == "cut").then_some(x.id);
-                changed |= r.cut != cut;
-                r.cut = cut;
+                // Bozulan parça yeniden kesilecekler arasına döner.
+                let scrapped: Vec<_> = bad.iter().filter(|b| b.0 == x.id).filter_map(|b| Some((x.doc.parts.get(b.1)?.part, b.2))).filter(|b| b.0 > 0).collect();
+                changed |= r.cut != cut || r.scrapped != scrapped;
+                (r.cut, r.scrapped) = (cut, scrapped);
             }
             changed
         };

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Canvas } from "./canvas/Canvas";
 import { command, onKey, tip } from "./commands";
 import { DemoBar, Logo, Powered, UpdateAsk } from "./dialogs/About";
+import { CompareMachines } from "./dialogs/Compare";
 import { CostDialog } from "./dialogs/Cost";
 import { DrawingDialog } from "./dialogs/Drawing";
 import { ExportDialog } from "./dialogs/Export";
@@ -17,6 +18,8 @@ import { Wizard } from "./dialogs/Wizard";
 import { desktop, web } from "./api";
 import { hasPath } from "./cam";
 import { type Text, t } from "./i18n";
+import { useFloor } from "./floor";
+import { FloorPage } from "./pages/Floor";
 import { LibraryDialog, LibraryPage } from "./pages/Library";
 import { useLinks } from "./links";
 import { MachinesPage } from "./pages/Machines";
@@ -39,13 +42,14 @@ function Tool({ id, icon, on }: { id: Text; icon: IconName; on?: boolean }) {
 function Top() {
   const { view, tab, review, page, update } = useApp();
   const { waiting, failed } = useLinks();
+  const { asks } = useFloor();
   const v = view!, job = page === "job";
   return (
     <header className="top">
       <Logo size={26} />
       <nav className="pages" aria-label={t("pages")}>
-        {([["job", "pageJob"], ["orders", "pageOrders"], ["stock", "pageStock"], ["library", "pageLibrary"], ["machines", "pageMachines"]] as const).filter(([p]) => !web || p !== "machines").map(([p, id]) => (
-          <button key={p} className={page === p ? "on" : ""} aria-current={page === p ? "page" : undefined} title={tip(id)} onClick={() => go(p)}>{t(id)}{p === "machines" && waiting + failed > 0 && <span className={`badge${failed ? " bad" : ""}`} title={t("badge", waiting + failed)}>{waiting + failed}</span>}</button>
+        {([["job", "pageJob"], ["orders", "pageOrders"], ["stock", "pageStock"], ["library", "pageLibrary"], ["machines", "pageMachines"], ["floor", "pageFloor"]] as const).filter(([p]) => !web || (p !== "machines" && p !== "floor")).map(([p, id]) => (
+          <button key={p} className={page === p ? "on" : ""} aria-current={page === p ? "page" : undefined} title={tip(id)} onClick={() => go(p)}>{t(id)}{p === "machines" && waiting + failed > 0 && <span className={`badge${failed ? " bad" : ""}`} title={t("badge", waiting + failed)}>{waiting + failed}</span>}{p === "floor" && asks > 0 && <span className="badge" title={t("floorWarn", asks)}>{asks}</span>}</button>
         ))}
       </nav>
       {!job && <div className="grow" />}
@@ -145,7 +149,7 @@ export function App() {
       <Top />
       {some && <PartsPanel />}
       <main>
-        {s.page === "orders" ? <OrdersPage /> : s.page === "stock" ? <StockPage /> : s.page === "library" ? <LibraryPage /> : s.page === "machines" ? <MachinesPage /> : !some ? <Empty /> : s.review.length ? <Review /> : <Canvas />}
+        {s.page === "orders" ? <OrdersPage /> : s.page === "stock" ? <StockPage /> : s.page === "library" ? <LibraryPage /> : s.page === "machines" ? <MachinesPage /> : s.page === "floor" ? <FloorPage /> : !some ? <Empty /> : s.review.length ? <Review /> : <Canvas />}
         {some && !s.review.length && (
           <div className="tools-bar" role="toolbar" aria-label={t("tools")}>
             <Tool id="toolMove" icon="move" on={s.tool === "move"} /><Tool id="toolBox" icon="box" on={s.tool === "box"} /><Tool id="toolMeasure" icon="ruler" on={s.tool === "measure"} />
@@ -166,6 +170,7 @@ export function App() {
       {s.dialog === "nc" && <ExportDialog start="nc" />}
       {s.dialog === "send" && !web && <SendMachineDialog />}
       {typeof s.dialog === "object" && s.dialog && "send" in s.dialog && <SendMachineDialog programs={s.dialog.send} />}
+      {s.dialog === "machines" && !web && <CompareMachines />}
       {s.dialog === "partner" && <SendPartnerDialog />}
       {s.dialog === "drawing" && !!s.view.parts.length && <DrawingDialog />}
       {s.dialog === "settings" && <SettingsDialog />}

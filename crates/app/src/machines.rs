@@ -12,7 +12,7 @@ use snp_link::{Link, Naming};
 use crate::{
     App, arg,
     cam::Cam,
-    lock,
+    floor, lock,
     messages::{Code, fail},
     project::Nest,
     sectors, send,
@@ -174,6 +174,13 @@ pub fn approve(db: &Db, id: Option<i64>, place: &str, mark: String) -> Result<()
     }
 }
 
+/// Seçili olmayan makinenin kendi kaydındaki değerlerini değiştirir.
+pub fn change(db: &Db, id: i64, f: impl FnOnce(&mut Machine)) -> Result<()> {
+    let mut m = load(db.sql(), id)?;
+    f(&mut m);
+    save(db.sql(), &mut m)
+}
+
 pub fn list(db: &Db) -> Result<Value> {
     let machines: Vec<_> = all(db)?
         .into_iter()
@@ -244,6 +251,7 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
             let m = load(db.sql(), id)?;
             let used = send::waiting(db.sql(), send::Place { at: send::At::Machine, id })?;
             ensure!(used == 0, fail(Code::InUse, &[&m.name, &used]));
+            floor::leave(db.sql(), id)?;
             secret = m.link.secret;
             db.sql().execute("DELETE FROM machine WHERE id = ?1", [id])?;
         }

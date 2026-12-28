@@ -2,7 +2,7 @@
 
 ## Yayımlanmadı / Unreleased
 
-Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider. / Send a nesting to the machine, a partner or a label printer without leaving the app.
+Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider; atölye telefondan, tabletten ve duvar televizyonundan izlenir. / Send a nesting to the machine, a partner or a label printer without leaving the app, and follow the shop floor on a phone, a tablet or a wall TV.
 
 **Türkçe**
 
@@ -14,6 +14,13 @@ Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider.
 - Etiketler ağdaki Zebra uyumlu yazıcıya doğrudan basılır.
 - Proje kapalıyken "kesildi" işaretlenen plaka, proje açılınca da kesilmiş görünür.
 - Bu bağlantılar sahte sunucularla sınandı, gerçek makinede henüz denenmedi.
+- Yeni **Atölye** sayfası: her makinenin sırası, süren kesim, yüzdesi, tahmini bitişi ve termini riske giren siparişler; büyük ekran için duvar görünümü.
+- Telefon, tablet ve televizyon QR kodla yerel ağdan bağlanır, uygulama kurulmaz. Her cihazı bilgisayarda sen onaylarsın; yetkisi izleyici veya operatördür. Kapalı gelir.
+- Operatör kesimin başladığını, durduğunu ve nedenini, bozuk parçayı ve bittiğini kaydeder; artık yeri ve rafıyla stoğa girer. Düğmeler makineyi başlatmaz veya durdurmaz.
+- Rapor: çalışma ve duruş süresi, gerçek ÷ tahmini, bozulma ve duruş nedenleri; vardiya girilirse OEE. Kesim kayıtları Excel ve CSV olur.
+- Ölçülen kesimlerden süre için düzeltme katsayısı önerilir; onaylarsan sonraki süreler ve teklifler ona göre hesaplanır.
+- **Makineleri kıyasla:** aynı işin her makinedeki süresi ve maliyeti yan yana.
+- Atölye ekranı tarayıcıda telefon ve tablet boyutlarında sınandı, gerçek telefon ve televizyonda henüz denenmedi.
 
 **English**
 
@@ -25,6 +32,13 @@ Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider.
 - Labels print directly on a Zebra-compatible network printer.
 - A sheet marked as cut while its project is closed also shows as cut when the project is opened.
 - These connections were tested against simulated servers, not yet on real machines.
+- New **Shop floor** page: the queue of each machine, the running cut with percentage and expected finish, and orders at risk; a wall view for a large screen.
+- Phones, tablets and a TV connect over the local network with a QR code and no app to install. You approve each device on the computer, as a viewer or an operator. Off by default.
+- The operator records when cutting started, stopped and why, scrapped parts and the finish; the remnant enters stock with its location and shelf. The buttons do not start or stop a machine.
+- Report: cutting and stopped time, actual ÷ estimated, reasons for scrap and stops; OEE if you enter shift hours. Cutting records export to Excel and CSV.
+- Measured cuts suggest a correction factor for times; if you accept it, later times and quotes use it.
+- **Compare machines:** time and cost of the same job on each machine, side by side.
+- The shop floor screen was tested in a browser at phone and tablet sizes, not yet on a real phone or TV.
 
 ## 1.0.1
 

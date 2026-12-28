@@ -2,3 +2,5 @@
 # Kurulan programı etkilemez.
 [env]
 SNP_KASA = "bellek"
+# Atölye ekranı testlerde ve geliştirirken yalnız bu bilgisayardan açılır.
+SNP_EKRAN = "yerel"

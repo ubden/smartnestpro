@@ -47,9 +47,13 @@ dialog.send { width: 600px; }
 .send .missing ol { padding-left: 18px; display: grid; gap: 4px; }
 
 @media (max-width: 1400px) { .log .minor { display: none; } }
-@media (max-width: 1000px) {
+@media (max-width: 1060px) {
   .top .word { display: none; }
   .pages button { padding: 0 6px; }
+}
+@media (max-width: 960px) {
+  .top { gap: 6px; }
+  .pages button { padding: 0 3px; }
 }
 @media (max-width: 760px) {
   /* Geçmişte her gönderim kendi kutusunda durur; tablo yana kaymaz. */

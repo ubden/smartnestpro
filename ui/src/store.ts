@@ -1,13 +1,14 @@
 import { useSyncExternalStore } from "react";
 import { addFiles, call, chooseDrawings, chooseProject, chooseTarget, deliver, desktop, failure, fromStore, isTable, putProject, startupFile, tableSource, web } from "./api";
 import { openTable } from "./dialogs/Table";
+import { watchFloor } from "./floor";
 import { setLocale, t } from "./i18n";
 import { getLinks, loadLinks } from "./links";
 import { check, type Update } from "./update";
 import type { Boot, Company, Failure, FileSettings, Finish, Nest, Plate, Rule, Search, Sector, Settings, Shape, Tag, View } from "./types";
 
 type Added = { added: number[]; errors: { name: string; message: string }[]; view: View };
-export type Dialog = null | "palette" | "export" | "settings" | "recover" | "shapes" | "table" | "drawing" | "labels" | "scenarios" | "versions" | "release" | "stock" | "library" | "order" | "samples" | "cost" | "quote" | "quote-pdf" | "nc" | "send" | "partner" | { send: number[] } | { settings: SettingsPage; back?: boolean } | { cut: number } | { remnants: number[] } | { ask: string; text: string; actions: { label: string; main?: boolean; run: () => void }[] };
+export type Dialog = null | "palette" | "export" | "settings" | "recover" | "shapes" | "table" | "drawing" | "labels" | "scenarios" | "versions" | "release" | "stock" | "library" | "order" | "samples" | "cost" | "quote" | "quote-pdf" | "nc" | "send" | "partner" | "machines" | { send: number[] } | { settings: SettingsPage; back?: boolean } | { cut: number } | { remnants: number[] } | { ask: string; text: string; actions: { label: string; main?: boolean; run: () => void }[] };
 
 export type SettingsPage = "general" | "company" | "project" | "materials" | "machine" | "cam" | "cost" | "about";
 /** Testere veya çubuk kesimi: kademe, x1, y1, x2, y2. */
@@ -29,7 +30,7 @@ export interface State {
   picked: [number, number][];
   /** Yerleşimde fare ne yapar? */
   tool: "move" | "box" | "measure";
-  page: "job" | "orders" | "stock" | "library" | "machines";
+  page: "job" | "orders" | "stock" | "library" | "machines" | "floor";
   tab: "parts" | "layout";
   /** Yerleşimde takım yolu ve benzetim görünür. */
   route: boolean;
@@ -321,6 +322,7 @@ export async function start() {
   if (state.view?.result || state.view?.released.length) set({ tab: "layout" });
   if (state.view?.running) void poll();
   void loadLinks();
+  watchFloor();
   if (!desktop) return;
   if (boot.settings.updates && !state.byStore) setTimeout(() => void check(true), 4000);
   const [{ getCurrentWebview }, { getCurrentWindow }] = await Promise.all([import("@tauri-apps/api/webview"), import("@tauri-apps/api/window")]);

@@ -5444,6 +5444,7 @@ dependencies = [
  "base64 0.22.1",
  "flate2",
  "rusqlite",
+ "rustls",
  "serde",
  "serde_json",
  "sha2",
@@ -5561,6 +5562,7 @@ dependencies = [
 name = "snp-link"
 version = "1.0.1"
 dependencies = [
+ "httparse",
  "keyring",
  "rand",
  "rcgen",

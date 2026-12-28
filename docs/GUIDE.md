@@ -71,6 +71,29 @@ Bundled posts: LinuxCNC / QtPlasmaC, GRBL 1.1, Hypertherm EDGE Connect, generic 
 
 **Production package for a partner:** one ZIP with DXF, production sheets and, if you like, part drawings, labels and code. Your partner opens `OPEN-THIS-FIRST.html` in a browser and installs nothing. Put the package in a folder, on a server or in an e-mail draft. Import your partner's "received" file with **Sent files → Open a reply file**. Prices never go in; customer names only if you turn them on.
 
+## Shop floor: board, phone and TV
+
+> **This screen keeps records; it does not start or stop a machine.** Press "Started" when cutting begins; loading the sheet is calculated separately.
+
+1. The **Shop floor** page (**Alt+6**) lists released sheets machine by machine. Click a job to see its picture, its parts and the machine that will cut it; change the order and the machine there.
+2. Press **Started** when cutting begins, **Stopped** with a reason when it stops, **Finished** at the end. When you finish, enter where the remnant goes; the sheet leaves stock and the remnant enters it with its own number.
+3. Enter spoiled pieces with **Scrap part**. They go back to what the order and the project still need.
+
+**Phone, tablet, TV.** On the **Devices** tab turn on the shop floor screen, press **Add device** and scan the code with the phone's camera. Approve it if the device shows the same four-digit number as the computer. A *viewer* only sees the board, an *operator* records cutting. You can remove a device at any time.
+
+- There is no app to install. The device and the computer must be on the same local network, and SmartNestPro must stay open.
+- If Windows asks about network access, choose **Private networks** and allow it. If you cancel, Windows blocks the connection; you can allow it later in the Windows Firewall settings.
+- The phone first says that the connection is not private: no authority issues certificates for local addresses, so your computer makes its own. Continue, or install the certificate to remove the warning; the steps are in the Add device window.
+- On a TV open the page and press **Wall view**. For a screen attached to the computer, the same button is on the Board.
+- If the connection drops, the screen says "unknown", not that the machine stopped.
+- The screen was tested in a browser at phone and tablet sizes; it has not been tried on a real iPhone, iPad, Android device or TV yet.
+
+**Correct the time estimate.** After at least three measured cuts of the same material and thickness on a machine, the **Report** tab suggests a correction factor. Press **Apply** and later times and quotes use it. If Started or Finished was pressed late, clear the time box in that window and the cut is not used as a measurement. When the time is far shorter than the estimate the box starts cleared, and the phone asks.
+
+The **report** shows cutting and stopped time, actual ÷ estimated, scrap and the main reason for stops. Enter shift hours to see OEE as well. Cutting records can be saved as Excel or CSV. Who made an entry is not stored; records are kept for 24 months, and you can change that.
+
+**Which machine should cut it?** **Compare machines** in the cost window shows the time and cost of the same job on each machine, side by side.
+
 ## Costs and quotes
 
 **Ctrl+Q**: material, time, remnant credit, labour, extra operations, overhead, profit and tax. Hover over an amount to see how it was calculated. The **Quotation** tab produces a numbered PDF. Times are estimates that depend on your machine speeds.
