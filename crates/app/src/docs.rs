@@ -42,7 +42,7 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
             let stocks: Vec<_> = label::stocks().into_iter().map(|(size, grid)| json!({ "size": size, "grid": grid })).collect();
             Ok(json!({
                 "title": FIELDS.map(|(id, max, needed)| json!({ "id": id, "max": max, "needed": needed })),
-                "label_fields": label::FIELDS.map(|(tr, en, code)| json!({ "tr": tr, "en": en, "code": code })),
+                "label_fields": label::FIELDS.map(|(tr, en, de, code)| json!({ "tr": tr, "en": en, "de": de, "code": code })),
                 "stocks": stocks,
                 "scales": drawing::SCALES,
                 "label": db.get::<Option<LabelSettings>>("label").unwrap_or_default(),
@@ -129,29 +129,20 @@ pub(crate) fn job(app: &App, project: &Project, a: &Value) -> Job {
         let db = lock(&app.0.db);
         (db.get("company"), db.get("settings"))
     };
-    let lang = if settings.language == "en" { Lang::En } else { Lang::Tr };
-    let machine = match (settings.machine.as_str(), lang) {
-        ("laser", Lang::Tr) => "Lazer",
-        ("laser", _) => "Laser",
-        ("plasma", Lang::Tr) => "Plazma",
-        ("plasma", _) => "Plasma",
-        ("waterjet", Lang::Tr) => "Su jeti",
-        ("waterjet", _) => "Waterjet",
-        ("router", Lang::Tr) => "CNC freze",
-        ("router", _) => "CNC router",
-        ("knife", Lang::Tr) => "Bıçak",
-        ("knife", _) => "Knife",
-        ("saw", Lang::Tr) => "Panel testeresi",
-        ("saw", _) => "Panel saw",
-        ("bandsaw", Lang::Tr) => "Şerit testere",
-        ("bandsaw", _) => "Band saw",
-        ("bridge", Lang::Tr) => "Köprü kesme",
-        ("bridge", _) => "Bridge saw",
-        ("shear", Lang::Tr) => "Giyotin makas",
-        ("shear", _) => "Shear",
-        (other, _) => other,
+    let lang = settings.lang();
+    let machine = match settings.machine.as_str() {
+        "laser" => lang.of("Lazer", "Laser", "Laser"),
+        "plasma" => lang.of("Plazma", "Plasma", "Plasma"),
+        "waterjet" => lang.of("Su jeti", "Waterjet", "Wasserstrahl"),
+        "router" => lang.of("CNC freze", "CNC router", "CNC-Fräse"),
+        "knife" => lang.of("Bıçak", "Knife", "Messer"),
+        "saw" => lang.of("Panel testeresi", "Panel saw", "Plattensäge"),
+        "bandsaw" => lang.of("Şerit testere", "Band saw", "Bandsäge"),
+        "bridge" => lang.of("Köprü kesme", "Bridge saw", "Brückensäge"),
+        "shear" => lang.of("Giyotin makas", "Shear", "Tafelschere"),
+        other => other,
     };
-    let named = |tr: &str, en: &str, v: &str| if v.is_empty() { String::new() } else { format!("{} {v}", if lang == Lang::Tr { tr } else { en }) };
+    let named = |name: &str, v: &str| if v.is_empty() { String::new() } else { format!("{name} {v}") };
     let join = |v: Vec<String>| v.into_iter().filter(|x| !x.trim().is_empty()).collect::<Vec<_>>().join(" · ");
     let tax = [company.tax_office.as_str(), company.tax_no.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ");
     let default_paper = match settings.paper.as_str() {
@@ -179,9 +170,9 @@ pub(crate) fn job(app: &App, project: &Project, a: &Value) -> Job {
         approved_by: company.approved_by,
         brand: Brand {
             legal: join(vec![
-                named("Vergi", "Tax", &tax),
-                named("MERSİS", "MERSİS", &company.mersis),
-                named("Ticaret sicil", "Trade registry", &company.registry),
+                named(lang.of("Vergi", "Tax", "Steuer-Nr."), &tax),
+                named("MERSİS", &company.mersis),
+                named(lang.of("Ticaret sicil", "Trade registry", "Handelsregister"), &company.registry),
             ]),
             contact: join(vec![company.address, company.phone, company.email]),
             company: company.name,
@@ -267,12 +258,11 @@ fn safe(name: &str) -> String {
 
 /// Sayfaları tek PDF'e veya `separate` ise sayfa grubu başına bir PDF'e yazar.
 fn pdfs(groups: Vec<(String, Vec<Page>)>, separate: bool, title: &str, lang: Lang) -> Result<Vec<Out>> {
-    let tr = lang == Lang::Tr;
     if separate && groups.len() > 1 {
-        return groups.into_iter().map(|(name, pages)| Ok((name, "pdf", pdf(&pages, title, tr)?))).collect();
+        return groups.into_iter().map(|(name, pages)| Ok((name, "pdf", pdf(&pages, title, lang)?))).collect();
     }
     let pages: Vec<Page> = groups.into_iter().flat_map(|g| g.1).collect();
-    Ok(vec![(String::new(), "pdf", pdf(&pages, title, tr)?)])
+    Ok(vec![(String::new(), "pdf", pdf(&pages, title, lang)?)])
 }
 
 /// Bir tabloyu verilen biçimde yazar: `pdf`, `xlsx` veya `csv`. Stok ve sipariş listeleri için.
@@ -282,7 +272,7 @@ pub(crate) fn table(app: &App, table: &Table, a: &Value) -> Result<Value> {
     let out = match text(a, "format").as_str() {
         "xlsx" => ("xlsx", xlsx(std::slice::from_ref(table), &job.brand.company, job.lang)?),
         "csv" => ("csv", table.csv(job.lang)),
-        _ => ("pdf", pdf(&report::table_pages(table, &job, None), &table.title, job.lang == Lang::Tr)?),
+        _ => ("pdf", pdf(&report::table_pages(table, &job, None), &table.title, job.lang)?),
     };
     finish(app, a, vec![(String::new(), out.0, out.1)])
 }
@@ -299,7 +289,7 @@ pub(crate) fn remnants(app: &App, all: &[RemnantInfo], a: &Value) -> Result<Valu
             .map(|r| {
                 let rect = vec![[0.0, 0.0], [r.width, 0.0], [r.width, r.height], [0.0, r.height]];
                 let values = [
-                    ("ad", if job.lang == Lang::Tr { "Artık plaka".to_owned() } else { "Remnant".to_owned() }),
+                    ("ad", job.lang.of("Artık plaka", "Remnant", "Reststück").to_owned()),
                     ("no", r.code.clone()),
                     ("kimlik", r.code.clone()),
                     ("plaka", r.code.clone()),
@@ -565,17 +555,17 @@ fn offer(app: &App, p: &Project, job: &Job, a: &Value) -> Result<Offer> {
     let day = if q.date.is_empty() { text(a, "date") } else { q.date.clone() };
     let day = if day.is_empty() { shop::today(db.sql())? } else { day };
     let until: Option<String> = db.sql().query_row("SELECT date(?1, ?2)", (&day, format!("+{} days", q.valid)), |r| r.get(0))?;
-    let (l, sign) = (|tr: &'static str, en: &'static str| job.lang.of(tr, en).to_owned(), crate::cost::symbol(&sum.currency));
-    // Türkçede simge sonda, İngilizcede başta.
-    let money = |m: crate::cost::Money| if job.lang == Lang::Tr { format!("{} {sign}", m.text(job.lang)) } else { format!("{sign}{}", m.text(job.lang)) };
-    let percent = |v: f64| if job.lang == Lang::Tr { format!("%{}", number(v, 2, job.lang)) } else { format!("{}%", number(v, 2, job.lang)) };
-    let mut totals = vec![(l("Ara toplam", "Subtotal"), money(sum.subtotal))];
+    let (l, sign) = (|tr: &str, en: &str, de: &str| job.lang.of(tr, en, de).to_owned(), crate::cost::symbol(&sum.currency));
+    // Türkçede ve Almancada simge sonda, İngilizcede başta.
+    let money = |m: crate::cost::Money| if job.lang == Lang::En { format!("{sign}{}", m.text(job.lang)) } else { format!("{} {sign}", m.text(job.lang)) };
+    let percent = |v: f64| job.lang.percent(&number(v, 2, job.lang));
+    let mut totals = vec![(l("Ara toplam", "Subtotal", "Zwischensumme"), money(sum.subtotal))];
     if sum.discount.0 != 0 {
-        totals.push((format!("{} ({})", l("İskonto", "Discount"), percent(q.discount)), format!("−{}", money(sum.discount))));
-        totals.push((l("Net tutar", "Net amount"), money(sum.net)));
+        totals.push((format!("{} ({})", l("İskonto", "Discount", "Rabatt"), percent(q.discount)), format!("−{}", money(sum.discount))));
+        totals.push((l("Net tutar", "Net amount", "Nettobetrag"), money(sum.net)));
     }
-    totals.push((format!("{} ({})", l("KDV", "VAT"), percent(q.vat)), money(sum.vat)));
-    totals.push((l("Genel toplam", "Grand total"), money(sum.total)));
+    totals.push((format!("{} ({})", l("KDV", "VAT", "MwSt."), percent(q.vat)), money(sum.vat)));
+    totals.push((l("Genel toplam", "Grand total", "Gesamtbetrag"), money(sum.total)));
     Ok(Offer {
         number: if q.number.is_empty() { text(a, "number") } else { q.number },
         date: day,
@@ -621,7 +611,7 @@ pub fn export(app: &App, a: &Value) -> Result<Value> {
     }
     if format == F::Quote {
         let offer = offer(app, &project, &job, a)?;
-        let title = [job.lang.of("Teklif", "Quotation"), &offer.number].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ");
+        let title = [job.lang.of("Teklif", "Quotation", "Angebot"), &offer.number].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ");
         return finish(app, a, pdfs(vec![(String::new(), quote::quote(&offer, &job))], false, &title, job.lang)?);
     }
     let labels = matches!(format, F::Labels | F::LabelsPng | F::Zpl);
@@ -734,7 +724,7 @@ fn defaults(app: &App, job: &Job) -> drawing::Sheet {
 /// Boş antet alanlarını parçadan ve firmadan tamamlar.
 fn title_of(part: &Part, own: &Title, job: &Job) -> Title {
     let first = |own: &str, other: &str| if own.trim().is_empty() { other } else { own }.trim().to_owned();
-    let (tag, tr) = (&part.tag, job.lang == Lang::Tr);
+    let tag = &part.tag;
     // Parça numarası yoksa resim, parçanın adıyla anılır; uzun ad sözcük sonunda kesilir.
     let short: String = part.name.chars().take(16).collect();
     let name = match short.rfind(' ') {
@@ -749,9 +739,9 @@ fn title_of(part: &Part, own: &Title, job: &Job) -> Title {
         title: first(&own.title, &part.name),
         approved_by: first(&own.approved_by, &job.approved_by),
         drawn_by: first(&own.drawn_by, &job.drawn_by),
-        kind: first(&own.kind, if tr { "Parça resmi" } else { "Part drawing" }),
+        kind: first(&own.kind, job.lang.of("Parça resmi", "Part drawing", "Einzelteilzeichnung")),
         revision: first(&own.revision, &tag.revision),
-        language: first(&own.language, if tr { "tr" } else { "en" }),
+        language: first(&own.language, job.lang.code()),
         ..own.clone()
     }
 }

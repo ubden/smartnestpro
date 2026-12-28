@@ -33,3 +33,21 @@ export const en: Record<keyof typeof tr, string> = {
   w_dwg_beta: "DWG support is in beta (version {0}). Check the sizes and the number of parts; if in doubt, ask for a DXF.", w_dwg_skipped: "{0} records in the DWG could not be read. Parts may be missing; ask for the drawing as DXF.",
   w_spline_guess: "{0} curves are given only by the points they pass through; their shape is approximate.", w_pdf_pages: "{0} pages were placed side by side.", w_lbrn_beta: "LightBurn support is in beta. Check the sizes and the number of parts.",
 };
+
+export const de: Record<keyof typeof tr, string> = {
+  arc: "Kurze Linien in einen Bogen umgewandelt", arcAsk: "Kurze Linien sind vermutlich ein Bogen", arcsDone: "{0} Bögen wiederhergestellt", arcApply: "In Bogen umwandeln", arcAll: "Alle in Bögen umwandeln", radius: "R",
+  unitPrint: "Kein Maßstab in der Datei; Papiermaß 1:1 angenommen", unitSet: "Maßstab von Hand festgelegt", setScale: "Maßstab festlegen",
+  measure: "Über zwei Punkte skalieren", measureStop: "Skalieren beenden", measureText: "Klicken Sie zwei Punkte an, deren wirklichen Abstand Sie kennen; der Zeiger rastet an Ecken ein.", measureFirst: "Ersten Punkt wählen", measureSecond: "Zweiten Punkt wählen", measured: "{0} in der Zeichnung", realLength: "Wirkliche Länge", apply: "Anwenden",
+  shapes: "Fertige Form hinzufügen", shapeEdit: "Maße ändern", shapeAdd: "Hinzufügen", shapeMore: "Hinzufügen und weitere zeichnen", shapeFolds: "gestrichelte Linien sind Biegungen",
+  shape_rect: "Rechteck", shape_disc: "Kreis", shape_flange: "Flansch", shape_l: "L-Teil", shape_u: "U-Teil", shape_t: "T-Teil", shape_triangle: "Rechtwinkliges Dreieck", shape_slot: "Langloch", shape_duct: "Kanalabwicklung", shape_transition: "Übergang eckig auf rund",
+  sh_radius: "Eckenradius", sh_hole: "Lochdurchmesser", sh_inset: "Lochmitte vom Rand", sh_outer: "Außendurchmesser", sh_inner: "Innendurchmesser", sh_count: "Anzahl der Löcher", sh_circle: "Lochkreisdurchmesser", sh_web: "Breite senkrechter Schenkel", sh_flange: "Breite waagerechter Schenkel",
+  sh_length: "Kanallänge", sh_seam: "Falzzugabe", sh_diameter: "Durchmesser rundes Ende", shMouthWidth: "Öffnungsbreite", shMouthHeight: "Öffnungshöhe", shLow: "Mindestens {0}", shHigh: "Höchstens {0}",
+  table: "Teileliste einlesen (Excel, CSV)", tbTitle: "Teileliste", tbText: "Prüfen Sie, was jede Spalte bedeutet. Ihre Korrektur wird für Listen mit diesem Aufbau gemerkt.", tbKnown: "Dieser Aufbau wurde erkannt; die Spalten vom letzten Mal werden verwendet.",
+  tbSheet: "Tabellenblatt", tbHeader: "Kopfzeile", tbNoHeader: "Keine Kopfzeile", tbColumn: "Spalte {0}", tbSkip: "Nicht verwenden",
+  tb_code: "Teile-Nr.", tb_thickness: "Dicke", tb_file: "Dateiname", tb_grain: "Maserung / Drehung", tb_customer: "Kunde", tb_order: "Auftrag", tb_due: "Termin", tb_note: "Notiz",
+  tbMixed: "Die Liste enthält mehr als ein Material. Ein Projekt gilt für ein Material; wählen Sie eines und legen Sie für die übrigen ein neues Projekt an.",
+  tbRows: "{0} Zeilen werden gelesen", tbCut: "Die Liste ist sehr lang; nur die ersten {0} Zeilen wurden gelesen.", tbCreate: "{0} Zeilen werden als rechteckige Teile angelegt", tbLoad: "{0} Zeilen haben eine Zeichnung neben der Liste, die eingelesen wird", tbUpdate: "{0} Zeilen aktualisieren Teile im Projekt (Stückzahl und Auftragsdaten)",
+  tbMissing: "{0} Zeilen haben keine Entsprechung und werden ausgelassen:", tbBad: "{0} Zellen konnten nicht gelesen werden:", tbCell: "Zeile {0} {1}", tbApply: "Liste einlesen ({0} Stück)", tbDone: "{0} Zeilen aus der Liste eingelesen",
+  w_dwg_beta: "Die DWG-Unterstützung ist im Betastadium (Version {0}). Prüfen Sie Maße und Teilezahl; bitten Sie im Zweifel um eine DXF.", w_dwg_skipped: "{0} Datensätze der DWG konnten nicht gelesen werden. Es können Teile fehlen; bitten Sie um die Zeichnung als DXF.",
+  w_spline_guess: "{0} Kurven sind nur durch ihre Durchgangspunkte gegeben; ihre Form ist angenähert.", w_pdf_pages: "{0} Seiten wurden nebeneinander angeordnet.", w_lbrn_beta: "Die LightBurn-Unterstützung ist im Betastadium. Prüfen Sie Maße und Teilezahl.",
+};

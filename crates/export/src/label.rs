@@ -13,33 +13,33 @@ use crate::{
     page::{GRAY, Page, Text, pen},
 };
 
-/// Yer tutucular: Türkçe ve İngilizce adı, kod içinde kullanılabilir mi. Kod yalnız kimlik
+/// Yer tutucular: Türkçe, İngilizce ve Almanca adı, kod içinde kullanılabilir mi. Kod yalnız kimlik
 /// taşır: müşteri, firma ve parça adı koda yazılamaz.
-pub const FIELDS: [(&str, &str, bool); 24] = [
-    ("ad", "name", false),
-    ("no", "code", true),
-    ("rev", "revision", true),
-    ("n", "n", true),
-    ("toplam", "total", true),
-    ("musteri", "customer", false),
-    ("siparis", "order", true),
-    ("termin", "due", false),
-    ("malzeme", "material", false),
-    ("kalinlik", "thickness", false),
-    ("plaka", "sheet", true),
-    ("en", "width", false),
-    ("boy", "height", false),
-    ("agirlik", "weight", false),
-    ("sonraki", "next", false),
-    ("firma", "company", false),
-    ("tarih", "date", false),
-    ("kimlik", "id", true),
-    ("dokum", "heat", false),
-    ("ana", "parent", false),
-    ("yer", "location", false),
-    ("kesim", "cut", false),
-    ("bant", "band", false),
-    ("yuz", "faces", false),
+pub const FIELDS: [(&str, &str, &str, bool); 24] = [
+    ("ad", "name", "name", false),
+    ("no", "code", "nummer", true),
+    ("rev", "revision", "revision", true),
+    ("n", "n", "n", true),
+    ("toplam", "total", "gesamt", true),
+    ("musteri", "customer", "kunde", false),
+    ("siparis", "order", "auftrag", true),
+    ("termin", "due", "termin", false),
+    ("malzeme", "material", "material", false),
+    ("kalinlik", "thickness", "dicke", false),
+    ("plaka", "sheet", "platte", true),
+    ("en", "width", "breite", false),
+    ("boy", "height", "hoehe", false),
+    ("agirlik", "weight", "gewicht", false),
+    ("sonraki", "next", "naechster", false),
+    ("firma", "company", "firma", false),
+    ("tarih", "date", "datum", false),
+    ("kimlik", "id", "id", true),
+    ("dokum", "heat", "schmelze", false),
+    ("ana", "parent", "herkunft", false),
+    ("yer", "location", "ort", false),
+    ("kesim", "cut", "schnitt", false),
+    ("bant", "band", "kante", false),
+    ("yuz", "faces", "seiten", false),
 ];
 
 /// Etiketi dolduran değerler; anahtar [`FIELDS`] içindeki Türkçe addır.
@@ -127,7 +127,7 @@ pub fn unknown(text: &str, code: bool) -> Option<String> {
         let tail = &rest[i + 1..];
         let Some(j) = tail.find('}') else { return Some(rest[i..].to_owned()) };
         let name = tail[..j].trim();
-        if !FIELDS.iter().any(|f| (f.0 == name || f.1 == name) && (f.2 || !code)) {
+        if !FIELDS.iter().any(|f| [f.0, f.1, f.2].contains(&name) && (f.3 || !code)) {
             return Some(format!("{{{name}}}"));
         }
         rest = &tail[j + 1..];
@@ -143,7 +143,7 @@ fn filled(text: &str, values: &BTreeMap<&'static str, String>) -> String {
     while let Some((i, j)) = rest.find('{').and_then(|i| rest[i..].find('}').map(|j| (i, i + j))) {
         out += &rest[..i];
         let name = rest[i + 1..j].trim();
-        let value = FIELDS.iter().find(|f| f.0 == name || f.1 == name).and_then(|f| values.get(f.0)).map_or("", String::as_str);
+        let value = FIELDS.iter().find(|f| [f.0, f.1, f.2].contains(&name)).and_then(|f| values.get(f.0)).map_or("", String::as_str);
         asked = true;
         given |= !value.is_empty();
         gap |= value.is_empty();

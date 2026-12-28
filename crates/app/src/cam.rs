@@ -470,25 +470,25 @@ fn path(app: &App, sheet: &str) -> Result<Value> {
 
 // ---------------------------------------------------------------- makine kodu
 
-fn reason(r: Reason, tr: bool) -> &'static str {
-    let (a, b) = match r {
-        Reason::Word => ("denetleyicinin bilmediği kod", "code unknown to the controller"),
-        Reason::TooLong => ("satır çok uzun", "line too long"),
-        Reason::NotAscii => ("ASCII olmayan harf", "non-ASCII character"),
-        Reason::Units => ("birim", "units"),
-        Reason::Radius => ("yay merkezi", "arc centre"),
-        Reason::Path => ("yol farklı", "path differs"),
-        Reason::Count => ("eksik veya fazla kesim", "missing or extra cut"),
-        Reason::Tool => ("takım yanlış durumda", "tool in the wrong state"),
-        Reason::Speed => ("hız", "feed rate"),
-        Reason::Power => ("güç", "power"),
-        Reason::Pierce => ("delme süresi", "pierce time"),
-        Reason::Kerf => ("kerf telafisi", "kerf compensation"),
-        Reason::Depth => ("derinlik", "depth"),
-        Reason::End => ("program sonu", "program end"),
-        Reason::Material => ("malzeme numarası", "material number"),
+fn reason(r: Reason, lang: Lang) -> &'static str {
+    let (tr, en, de) = match r {
+        Reason::Word => ("denetleyicinin bilmediği kod", "code unknown to the controller", "der Steuerung unbekannter Code"),
+        Reason::TooLong => ("satır çok uzun", "line too long", "Zeile zu lang"),
+        Reason::NotAscii => ("ASCII olmayan harf", "non-ASCII character", "Nicht-ASCII-Zeichen"),
+        Reason::Units => ("birim", "units", "Einheiten"),
+        Reason::Radius => ("yay merkezi", "arc centre", "Bogenmittelpunkt"),
+        Reason::Path => ("yol farklı", "path differs", "Weg weicht ab"),
+        Reason::Count => ("eksik veya fazla kesim", "missing or extra cut", "fehlender oder überzähliger Schnitt"),
+        Reason::Tool => ("takım yanlış durumda", "tool in the wrong state", "Werkzeug im falschen Zustand"),
+        Reason::Speed => ("hız", "feed rate", "Vorschub"),
+        Reason::Power => ("güç", "power", "Leistung"),
+        Reason::Pierce => ("delme süresi", "pierce time", "Einstechzeit"),
+        Reason::Kerf => ("kerf telafisi", "kerf compensation", "Schnittfugenkorrektur"),
+        Reason::Depth => ("derinlik", "depth", "Tiefe"),
+        Reason::End => ("program sonu", "program end", "Programmende"),
+        Reason::Material => ("malzeme numarası", "material number", "Materialnummer"),
     };
-    if tr { a } else { b }
+    lang.of(tr, en, de)
 }
 
 /// Dosyayı durduran sorunun iletisi.
@@ -517,7 +517,6 @@ pub(crate) fn code(
     suffix: &dyn Fn(&SheetOut) -> String,
     a: &Value,
 ) -> Result<(Vec<docs::Out<String>>, Value)> {
-    let tr = job.lang == Lang::Tr;
     let planner = Planner::new(s, p).filter(|_| sheets.iter().all(|s| s.keep.is_some())).ok_or_else(|| fail(Code::CamNone, &[]))?;
     let sources = sources(app);
     let all: Vec<(String, Meta)> = sources.iter().filter_map(|(k, text)| Some((k.clone(), describe(app, k, text).ok()?))).collect();
@@ -540,12 +539,12 @@ pub(crate) fn code(
         _ => s.cam.props.get(&key).cloned().unwrap_or_default(),
     };
     let tried = s.cam.verified.iter().find(|v| v.mark == mark);
-    let l = |tr_: &str, en: &str| if tr { tr_.to_owned() } else { en.to_owned() };
+    let l = |tr: &str, en: &str, de: &str| job.lang.of(tr, en, de).to_owned();
     let corner = match planner.rules.origin {
-        Origin::BottomLeft => l("sol alt", "lower left"),
-        Origin::BottomRight => l("sağ alt", "lower right"),
-        Origin::TopLeft => l("sol üst", "upper left"),
-        Origin::TopRight => l("sağ üst", "upper right"),
+        Origin::BottomLeft => l("sol alt", "lower left", "unten links"),
+        Origin::BottomRight => l("sağ alt", "lower right", "unten rechts"),
+        Origin::TopLeft => l("sol üst", "upper left", "oben links"),
+        Origin::TopRight => l("sağ üst", "upper right", "oben rechts"),
     };
     let n = |v: f64| snp_export::table::number(v, 3, Lang::En);
     let (mut out, mut warnings) = (vec![], vec![]);
@@ -559,36 +558,53 @@ pub(crate) fn code(
         let title = [job.project.as_str(), sheet.number.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" - ");
         let solid = matches!(t.process, Process::Router | Process::Knife);
         let width = match t.process {
-            Process::Router => format!("{} {} mm - ", l("takım çapı", "tool diameter"), n(t.kerf)),
+            Process::Router => format!("{} {} mm - ", l("takım çapı", "tool diameter", "Werkzeugdurchmesser"), n(t.kerf)),
             Process::Knife => String::new(),
             _ => format!("kerf {} mm - ", n(t.kerf)),
         };
         let mut notes = vec![
-            format!("SmartNestPro {} - {title} - {} {} ({}/{})", env!("CARGO_PKG_VERSION"), l("plaka", "sheet"), sheet.name, i + 1, sheets.len()),
+            format!("SmartNestPro {} - {title} - {} {} ({}/{})", env!("CARGO_PKG_VERSION"), l("plaka", "sheet", "Platte"), sheet.name, i + 1, sheets.len()),
             format!("{} {} mm - {width}{}", job.material(), n(t.thickness), job.date),
-            format!("{} {} x {} mm, {}: {corner}", l("Plaka", "Sheet"), n(sheet.width), n(sheet.height), l("sıfır noktası", "zero point")),
+            format!(
+                "{} {} x {} mm, {}: {corner}",
+                l("Plaka", "Sheet", "Platte"),
+                n(sheet.width),
+                n(sheet.height),
+                l("sıfır noktası", "zero point", "Nullpunkt")
+            ),
             match tried {
-                Some(v) => format!("{}: {}, {}, {}", l("Post makinede denendi", "Post tried on a machine"), v.model, v.date, v.person),
+                Some(v) => format!(
+                    "{}: {}, {}, {}",
+                    l("Post makinede denendi", "Post tried on a machine", "Postprozessor an einer Maschine erprobt"),
+                    v.model,
+                    v.date,
+                    v.person
+                ),
                 // Mil dururken derine inen takım kırılır: frezede ve bıçakta deneme havada yapılır.
                 None if solid => l(
                     "DİKKAT: Bu kod makinede denenmedi. Sıfır noktasını, takımı ve derinliği denetle. İlk denemeyi Z sıfırını malzemenin üstüne alarak havada yap.",
                     "CAUTION: This code has not been tried on a machine. Check zero point, tool and depth. Make the first run in the air, with Z zero raised above the material.",
+                    "ACHTUNG: Dieser Code wurde an keiner Maschine erprobt. Nullpunkt, Werkzeug und Tiefe prüfen. Beim ersten Lauf Z-Null über das Material legen und in der Luft abfahren.",
                 ),
                 None => l(
                     "DİKKAT: Bu kod makinede denenmedi. Sıfır noktasını, kerf ve gazı denetle. İlk denemeyi ışın, torç veya su kapalıyken yap.",
                     "CAUTION: This code has not been tried on a machine. Check zero point, kerf and gas. Make the first run with the beam, torch or water off.",
+                    "ACHTUNG: Dieser Code wurde an keiner Maschine erprobt. Nullpunkt, Schnittfuge und Gas prüfen. Den ersten Lauf mit ausgeschaltetem Strahl, Brenner oder Wasser fahren.",
                 ),
             },
         ];
         if sheet.times > 1 {
-            notes.insert(1, format!("{} {}", l("Bu programı çalıştırma sayısı:", "Run this program this many times:"), sheet.times));
+            notes.insert(
+                1,
+                format!("{} {}", l("Bu programı çalıştırma sayısı:", "Run this program this many times:", "So oft dieses Programm ausführen:"), sheet.times),
+            );
         }
         let work = Code_ { program: &written, tech: t, depth: &planner.rules.depth, units, controller, number: i as u32 + 1, notes, props: props.clone() };
         let made = write(app, &key, source, post::input(&meta, &work)?).map_err(|e| fail(Code::PostFailed, &[&meta.name, &e]))?;
         let wanted = Wanted { program: &written, tech: t, safe: planner.rules.depth.safe, plunge: planner.rules.depth.plunge, units };
         read::read(&made.code, &made.dialect)
             .and_then(|list| read::compare(&list, &made.dialect, &wanted))
-            .map_err(|Fault { line, reason: r, text }| fail(Code::CamFault, &[&meta.name, &line, &reason(r, tr), &text]))?;
+            .map_err(|Fault { line, reason: r, text }| fail(Code::CamFault, &[&meta.name, &line, &reason(r, job.lang), &text]))?;
         warnings.push(json!({ "sheet": sheet.name, "problems": program.problems, "lines": made.code.lines().count(), "seconds": planner.pace.seconds(&program.work(&planner.pace)) }));
         out.push((suffix(sheet), meta.extension.clone(), made.code.into_bytes()));
     }

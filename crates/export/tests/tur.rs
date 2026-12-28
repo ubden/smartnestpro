@@ -114,7 +114,8 @@ fn round_trip(name: &str, bytes: &[u8]) {
         let stem = FsPath::new(name).file_stem().unwrap().to_string_lossy().replace(' ', "_");
         std::fs::write(FsPath::new(&dir).join(format!("{stem}.dxf")), &out).unwrap();
         std::fs::write(FsPath::new(&dir).join(format!("{stem}.svg")), svg(&sheets[0], &o)).unwrap();
-        std::fs::write(FsPath::new(&dir).join(format!("{stem}.pdf")), page::pdf(&[report::full_size(&sheets[0])], &stem, true).unwrap()).unwrap();
+        std::fs::write(FsPath::new(&dir).join(format!("{stem}.pdf")), page::pdf(&[report::full_size(&sheets[0])], &stem, snp_export::frame::Lang::Tr).unwrap())
+            .unwrap();
     }
     compare(&format!("{name} dxf"), &lines, &read("a.dxf", &out).unwrap(), 0.0);
     let flat = dxf(&sheets, &Options { polyline: Some(0.005), ..o.clone() }).unwrap();

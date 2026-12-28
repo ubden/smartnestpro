@@ -16,7 +16,7 @@ const MORE: [keyof Company, Text][] = [["mersis", "mersis"], ["registry", "regis
 export function General({ value, onChange }: { value: Settings; onChange: (s: Settings) => void }) {
   return (
     <>
-      <Row label={t("language")}><Choice value={value.language} label={t("language")} options={[["tr", "Türkçe"], ["en", "English"]]} onChange={(language) => onChange({ ...value, language })} /></Row>
+      <Row label={t("language")}><Choice value={value.language} label={t("language")} options={[["tr", "Türkçe"], ["en", "English"], ["de", "Deutsch"]]} onChange={(language) => onChange({ ...value, language })} /></Row>
       <Row label={t("unit")}><Choice value={value.unit} label={t("unit")} options={[["mm", "mm"], ["inch", t("inch")]]} onChange={(unit) => onChange({ ...value, unit })} /></Row>
       <Row label={t("currency")}><Choice value={value.currency} label={t("currency")} options={CURRENCIES.map((c) => [c, c] as const)} onChange={(currency) => onChange({ ...value, currency })} /></Row>
     </>

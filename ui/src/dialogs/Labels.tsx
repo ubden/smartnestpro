@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { t } from "../i18n";
 import { useApp } from "../store";
+import type { Language } from "../types";
 import { Check, Choice, Icon, NumberField, Row, TextField } from "../ui";
 
 export interface Grid { paper: [number, number]; columns: number; rows: number; margin: [number, number]; gap: [number, number] }
@@ -10,15 +11,15 @@ export interface Label {
   design: { size: [number, number]; grid: Grid | null; lines: Line[]; code: CodeKind; code_text: string; picture: boolean; border: boolean };
   each: "copy" | "part"; start: number; copies: number; dpi: number;
 }
-export interface LabelField { tr: string; en: string; code: boolean }
+export interface LabelField { tr: string; en: string; de: string; code: boolean }
 export interface Stock { size: [number, number]; grid: Grid | null }
 
 const same = (a: Stock, b: Stock) => JSON.stringify([a.size, a.grid]) === JSON.stringify([b.size, b.grid]);
 
 /** Yer tutucuları arayüzün diline çevirir: `{ad}` ↔ `{name}`. */
-export function localized(l: Label, fields: LabelField[], language: "tr" | "en"): Label {
+export function localized(l: Label, fields: LabelField[], language: Language): Label {
   const word = (s: string) => s.replace(/\{\s*([^{}]*?)\s*\}/g, (all, name) => {
-    const f = fields.find((x) => x.tr === name || x.en === name);
+    const f = fields.find((x) => [x.tr, x.en, x.de].includes(name));
     return f ? `{${f[language]}}` : all;
   });
   return { ...l, design: { ...l.design, code_text: word(l.design.code_text), lines: l.design.lines.map((x) => ({ ...x, text: word(x.text) })) } };

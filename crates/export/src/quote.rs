@@ -38,7 +38,7 @@ pub struct Offer {
 const X: [f64; 2] = [18.0, 12.0];
 
 pub fn quote(o: &Offer, job: &Job) -> Vec<Page> {
-    let l = |tr, en| job.lang.of(tr, en);
+    let l = |tr, en, de| job.lang.of(tr, en, de);
     let paper = if job.paper.ansi() { Paper::AnsiA } else { Paper::A4 };
     let [h, w] = paper.size();
     let (x0, x1, bottom) = (X[0], w - X[1], h - 16.0);
@@ -61,17 +61,17 @@ pub fn quote(o: &Offer, job: &Job) -> Vec<Page> {
         for (i, line) in wrap(&job.brand.contact, 2.6, false, w * 0.6 - left).iter().take(3).enumerate() {
             p.text(Text::new(left, 23.6 + 3.4 * i as f64, 2.6, line).color(GRAY));
         }
-        p.text(Text::new(x1, 20.0, 8.0, l("TEKLİF", "QUOTATION")).bold(true).right());
+        p.text(Text::new(x1, 20.0, 8.0, l("TEKLİF", "QUOTATION", "ANGEBOT")).bold(true).right());
         p.text(Text::new(x1, 25.5, 3.4, &o.number).bold(true).right());
         if n > 0 {
-            p.text(Text::new(x1, 30.0, 2.6, format!("{} {}", l("Sayfa", "Page"), n + 1)).color(GRAY).right());
+            p.text(Text::new(x1, 30.0, 2.6, format!("{} {}", l("Sayfa", "Page", "Seite"), n + 1)).color(GRAY).right());
         }
         p.rect(x0, 34.0, x1 - x0, 1.0, Some(accent), None);
         if !first {
             return 42.0;
         }
         // Müşteri solda, tarih bilgileri sağda.
-        p.text(Text::new(x0, 42.0, 2.6, l("Müşteri", "Customer")).color(GRAY));
+        p.text(Text::new(x0, 42.0, 2.6, l("Müşteri", "Customer", "Kunde")).color(GRAY));
         p.text(Text::new(x0, 47.0, 4.0, &o.customer).bold(true).within(95.0));
         let mut at = 51.5;
         for line in o.address.iter().filter(|s| !s.is_empty()).flat_map(|s| wrap(s, 2.8, false, 95.0)).take(5) {
@@ -79,18 +79,18 @@ pub fn quote(o: &Offer, job: &Job) -> Vec<Page> {
             at += 3.8;
         }
         let facts = [
-            (l("Tarih", "Date"), date(&o.date, job.lang)),
-            (l("Geçerlilik", "Valid until"), date(&o.until, job.lang)),
-            (l("Konu", "Subject"), job.project.clone()),
+            (l("Tarih", "Date", "Datum"), date(&o.date, job.lang)),
+            (l("Geçerlilik", "Valid until", "Gültig bis"), date(&o.until, job.lang)),
+            (l("Konu", "Subject", "Betreff"), job.project.clone()),
             (
-                l("Malzeme", "Material"),
+                l("Malzeme", "Material", "Material"),
                 [job.material(), if job.thickness > 0.0 { format!("{} mm", job.n(job.thickness, 2)) } else { String::new() }]
                     .into_iter()
                     .filter(|s| !s.is_empty())
                     .collect::<Vec<_>>()
                     .join(" · "),
             ),
-            (l("İlgili", "Contact"), o.contact.clone()),
+            (l("İlgili", "Contact", "Ansprechpartner"), o.contact.clone()),
         ];
         let mut right = 42.0;
         for (name, value) in facts.iter().filter(|f| !f.1.is_empty()) {
@@ -103,14 +103,14 @@ pub fn quote(o: &Offer, job: &Job) -> Vec<Page> {
     let table_head = |p: &mut Page, y: f64| {
         p.rect(x0, y, x1 - x0, 7.0, Some([236, 239, 243]), None);
         let at = y + 4.7;
-        p.text(Text::new(x0 + 7.0, at, 2.6, l("No", "No.")).bold(true).right());
+        p.text(Text::new(x0 + 7.0, at, 2.6, l("No", "No.", "Nr.")).bold(true).right());
         if code > 0.0 {
-            p.text(Text::new(x0 + 9.0, at, 2.6, l("Parça no", "Part no.")).bold(true));
+            p.text(Text::new(x0 + 9.0, at, 2.6, l("Parça no", "Part no.", "Teile-Nr.")).bold(true));
         }
-        p.text(Text::new(x0 + 9.0 + code, at, 2.6, l("Açıklama", "Description")).bold(true));
-        p.text(Text::new(x1 - amount - price - 1.0, at, 2.6, l("Adet", "Qty")).bold(true).right());
-        p.text(Text::new(x1 - amount - 1.0, at, 2.6, l("Birim fiyat", "Unit price")).bold(true).right());
-        p.text(Text::new(x1 - 1.0, at, 2.6, l("Tutar", "Amount")).bold(true).right());
+        p.text(Text::new(x0 + 9.0 + code, at, 2.6, l("Açıklama", "Description", "Beschreibung")).bold(true));
+        p.text(Text::new(x1 - amount - price - 1.0, at, 2.6, l("Adet", "Qty", "Menge")).bold(true).right());
+        p.text(Text::new(x1 - amount - 1.0, at, 2.6, l("Birim fiyat", "Unit price", "Stückpreis")).bold(true).right());
+        p.text(Text::new(x1 - 1.0, at, 2.6, l("Tutar", "Amount", "Betrag")).bold(true).right());
         y + 7.0
     };
     let open = |pages: &mut Vec<Page>, table: bool| {
@@ -162,7 +162,11 @@ pub fn quote(o: &Offer, job: &Job) -> Vec<Page> {
         y += 5.6;
     }
     y += 9.0;
-    let blocks = [(l("Teslim", "Delivery"), &o.delivery), (l("Ödeme", "Payment"), &o.payment), (l("Koşullar", "Terms"), &o.conditions)];
+    let blocks = [
+        (l("Teslim", "Delivery", "Lieferung"), &o.delivery),
+        (l("Ödeme", "Payment", "Zahlung"), &o.payment),
+        (l("Koşullar", "Terms", "Bedingungen"), &o.conditions),
+    ];
     for (name, text) in blocks.into_iter().filter(|b| !b.1.trim().is_empty()) {
         for (i, line) in text.lines().flat_map(|t| if t.trim().is_empty() { vec![String::new()] } else { wrap(t, 2.9, false, x1 - x0 - 26.0) }).enumerate() {
             if y + 5.0 > bottom {
@@ -185,8 +189,12 @@ pub fn quote(o: &Offer, job: &Job) -> Vec<Page> {
     if let Some(p) = pages.last_mut() {
         let y = (y + 4.0).max(bottom - 24.0);
         for (x, name, who) in [
-            (x0, l("Teklifi veren", "Issued by"), job.brand.company.as_str()),
-            (x1 - 80.0, l("Sipariş onayı: ad, tarih, imza", "Order approval: name, date, signature"), o.customer.as_str()),
+            (x0, l("Teklifi veren", "Issued by", "Angebot erstellt von"), job.brand.company.as_str()),
+            (
+                x1 - 80.0,
+                l("Sipariş onayı: ad, tarih, imza", "Order approval: name, date, signature", "Auftragsbestätigung: Name, Datum, Unterschrift"),
+                o.customer.as_str(),
+            ),
         ] {
             p.rect(x, y, 80.0, 22.0, None, Some(pen(0.18)));
             p.text(Text::new(x + 1.5, y + 3.6, 2.4, name).color(GRAY));

@@ -5,25 +5,25 @@ use std::collections::BTreeMap;
 use anyhow::{Result, anyhow};
 use serde_json::Value;
 use snp_export::{
+    frame::Lang,
     report::RemnantInfo,
     table::{Cell, Column, Kind, Table},
 };
 
 use crate::{App, arg, docs, lock, plan::density, settings::Settings, shop};
 
-/// Sütun: (Türkçe, İngilizce, tür, toplanır mı).
-type Head = (&'static str, &'static str, Kind, bool);
+/// Sütun: (Türkçe, İngilizce, Almanca, tür, toplanır mı).
+type Head = (&'static str, &'static str, &'static str, Kind, bool);
 
-fn table(tr: bool, title: (&str, &str), heads: &[Head], rows: Vec<Vec<Cell>>) -> Table {
-    let of = |a: &str, b: &str| if tr { a.to_owned() } else { b.to_owned() };
+fn table(lang: Lang, title: (&str, &str, &str), heads: &[Head], rows: Vec<Vec<Cell>>) -> Table {
     let columns = heads
         .iter()
-        .map(|(a, b, kind, sum)| {
-            let c = Column::new(of(a, b), *kind);
+        .map(|(tr, en, de, kind, sum)| {
+            let c = Column::new(lang.of(tr, en, de), *kind);
             if *sum { c.sum() } else { c }
         })
         .collect();
-    Table { title: of(title.0, title.1), columns, rows }.without_empty()
+    Table { title: lang.of(title.0, title.1, title.2).to_owned(), columns, rows }.without_empty()
 }
 
 fn n(v: impl Into<f64>) -> Cell {
@@ -84,8 +84,8 @@ fn info(s: shop::Stock, settings: &Settings) -> RemnantInfo {
 }
 
 fn build(db: &rusqlite::Connection, what: &str, settings: &Settings) -> Result<Table> {
-    let tr = settings.language != "en";
-    let word = |a: &str, b: &str| Cell::from(if tr { a } else { b });
+    let lang = settings.lang();
+    let word = |tr: &str, en: &str, de: &str| Cell::from(lang.of(tr, en, de));
     Ok(match what {
         "stock" => {
             let rows = shop::stocks(db)?
@@ -94,7 +94,7 @@ fn build(db: &rusqlite::Connection, what: &str, settings: &Settings) -> Result<T
                     let area = s.area() / 1e6;
                     vec![
                         s.code.clone().into(),
-                        if s.remnant { word("Artık", "Remnant") } else { word("Plaka", "Sheet") },
+                        if s.remnant { word("Artık", "Remnant", "Rest") } else { word("Plaka", "Sheet", "Platte") },
                         s.name.clone().into(),
                         s.material.clone().into(),
                         s.grade.clone().into(),
@@ -118,29 +118,29 @@ fn build(db: &rusqlite::Connection, what: &str, settings: &Settings) -> Result<T
                 })
                 .collect();
             let heads = [
-                ("Kod", "Code", T, false),
-                ("Tür", "Kind", T, false),
-                ("Ad", "Name", T, false),
-                ("Malzeme", "Material", T, false),
-                ("Kalite", "Grade", T, false),
-                ("Kalınlık (mm)", "Thickness (mm)", Kind::Number(2), false),
-                ("En (mm)", "Width (mm)", Kind::Number(1), false),
-                ("Boy (mm)", "Height (mm)", Kind::Number(1), false),
-                ("Adet", "Count", I, true),
-                ("Ayrılmış", "Reserved", I, true),
-                ("Siparişte", "On order", I, true),
-                ("Alan (m²)", "Area (m²)", Kind::Number(3), true),
-                ("Birim maliyet", "Unit cost", Kind::Number(2), false),
-                ("Tutar", "Value", Kind::Number(2), true),
-                ("Birim", "Unit", T, false),
-                ("Konum", "Location", T, false),
-                ("Raf", "Shelf", T, false),
-                ("Döküm no", "Heat no", T, false),
-                ("Tedarikçi", "Supplier", T, false),
-                ("Ana plaka", "Parent sheet", T, false),
-                ("Not", "Note", T, false),
+                ("Kod", "Code", "Code", T, false),
+                ("Tür", "Kind", "Art", T, false),
+                ("Ad", "Name", "Name", T, false),
+                ("Malzeme", "Material", "Material", T, false),
+                ("Kalite", "Grade", "Güte", T, false),
+                ("Kalınlık (mm)", "Thickness (mm)", "Dicke (mm)", Kind::Number(2), false),
+                ("En (mm)", "Width (mm)", "Breite (mm)", Kind::Number(1), false),
+                ("Boy (mm)", "Height (mm)", "Höhe (mm)", Kind::Number(1), false),
+                ("Adet", "Count", "Anzahl", I, true),
+                ("Ayrılmış", "Reserved", "Reserviert", I, true),
+                ("Siparişte", "On order", "Bestellt", I, true),
+                ("Alan (m²)", "Area (m²)", "Fläche (m²)", Kind::Number(3), true),
+                ("Birim maliyet", "Unit cost", "Stückkosten", Kind::Number(2), false),
+                ("Tutar", "Value", "Wert", Kind::Number(2), true),
+                ("Birim", "Unit", "Einheit", T, false),
+                ("Konum", "Location", "Lagerort", T, false),
+                ("Raf", "Shelf", "Fach", T, false),
+                ("Döküm no", "Heat no", "Schmelze Nr.", T, false),
+                ("Tedarikçi", "Supplier", "Lieferant", T, false),
+                ("Ana plaka", "Parent sheet", "Ursprungsplatte", T, false),
+                ("Not", "Note", "Notiz", T, false),
             ];
-            table(tr, ("Stok", "Stock"), &heads, rows)
+            table(lang, ("Stok", "Stock", "Lager"), &heads, rows)
         }
         "orders" => {
             let names: BTreeMap<i64, String> = shop::customers(db)?.into_iter().map(|c| (c.id, c.name)).collect();
@@ -168,18 +168,18 @@ fn build(db: &rusqlite::Connection, what: &str, settings: &Settings) -> Result<T
                 })
                 .collect();
             let heads = [
-                ("Sipariş", "Order", T, false),
-                ("Müşteri", "Customer", T, false),
-                ("Termin", "Due", Kind::Date, false),
-                ("Parça kodu", "Part code", T, false),
-                ("Parça", "Part", T, false),
-                ("Adet", "Quantity", I, true),
-                ("Kesilen", "Cut", I, true),
-                ("Yayımlanan", "Released", I, true),
-                ("Kalan", "Remaining", I, true),
-                ("Not", "Note", T, false),
+                ("Sipariş", "Order", "Auftrag", T, false),
+                ("Müşteri", "Customer", "Kunde", T, false),
+                ("Termin", "Due", "Termin", Kind::Date, false),
+                ("Parça kodu", "Part code", "Teile-Nr.", T, false),
+                ("Parça", "Part", "Teil", T, false),
+                ("Adet", "Quantity", "Stückzahl", I, true),
+                ("Kesilen", "Cut", "Geschnitten", I, true),
+                ("Yayımlanan", "Released", "Freigegeben", I, true),
+                ("Kalan", "Remaining", "Offen", I, true),
+                ("Not", "Note", "Notiz", T, false),
             ];
-            table(tr, ("Siparişler", "Orders"), &heads, rows)
+            table(lang, ("Siparişler", "Orders", "Aufträge"), &heads, rows)
         }
         "summary" | "waste" => {
             let s = shop::summary(db)?;
@@ -203,17 +203,17 @@ fn build(db: &rusqlite::Connection, what: &str, settings: &Settings) -> Result<T
                     })
                     .collect();
                 let heads = [
-                    ("Malzeme", "Material", T, false),
-                    ("Kalite", "Grade", T, false),
-                    ("Kalınlık (mm)", "Thickness (mm)", Kind::Number(2), false),
-                    ("Tam plaka", "Full sheets", I, true),
-                    ("Ayrılmış", "Reserved", I, true),
-                    ("Plaka alanı (m²)", "Sheet area (m²)", Kind::Number(3), true),
-                    ("Artık", "Remnants", I, true),
-                    ("Artık alanı (m²)", "Remnant area (m²)", Kind::Number(3), true),
-                    ("Tutar", "Value", Kind::Number(2), true),
+                    ("Malzeme", "Material", "Material", T, false),
+                    ("Kalite", "Grade", "Güte", T, false),
+                    ("Kalınlık (mm)", "Thickness (mm)", "Dicke (mm)", Kind::Number(2), false),
+                    ("Tam plaka", "Full sheets", "Ganze Platten", I, true),
+                    ("Ayrılmış", "Reserved", "Reserviert", I, true),
+                    ("Plaka alanı (m²)", "Sheet area (m²)", "Plattenfläche (m²)", Kind::Number(3), true),
+                    ("Artık", "Remnants", "Reste", I, true),
+                    ("Artık alanı (m²)", "Remnant area (m²)", "Restfläche (m²)", Kind::Number(3), true),
+                    ("Tutar", "Value", "Wert", Kind::Number(2), true),
                 ];
-                table(tr, ("Malzeme özeti", "Material summary"), &heads, rows)
+                table(lang, ("Malzeme özeti", "Material summary", "Materialübersicht"), &heads, rows)
             } else {
                 let share = |r: &Value, k: &str| n(100.0 * r[k].as_f64().unwrap_or_default() / r["area"].as_f64().unwrap_or(1.0).max(1.0));
                 let rows = list("waste")
@@ -232,19 +232,19 @@ fn build(db: &rusqlite::Connection, what: &str, settings: &Settings) -> Result<T
                     })
                     .collect();
                 let heads = [
-                    ("Ay", "Month", T, false),
-                    ("Malzeme", "Material", T, false),
-                    ("Kalınlık (mm)", "Thickness (mm)", Kind::Number(2), false),
-                    ("Plaka", "Sheets", I, true),
-                    ("Kullanılan (m²)", "Used (m²)", Kind::Number(3), true),
-                    ("Parça (m²)", "Parts (m²)", Kind::Number(3), true),
-                    ("Parça (%)", "Parts (%)", Kind::Number(1), false),
-                    ("Artığa giden (m²)", "To remnants (m²)", Kind::Number(3), true),
-                    ("Fire (m²)", "Scrap (m²)", Kind::Number(3), true),
-                    ("Fire (%)", "Scrap (%)", Kind::Number(1), false),
-                    ("Fire (kg)", "Scrap (kg)", Kind::Number(1), true),
+                    ("Ay", "Month", "Monat", T, false),
+                    ("Malzeme", "Material", "Material", T, false),
+                    ("Kalınlık (mm)", "Thickness (mm)", "Dicke (mm)", Kind::Number(2), false),
+                    ("Plaka", "Sheets", "Platten", I, true),
+                    ("Kullanılan (m²)", "Used (m²)", "Verbraucht (m²)", Kind::Number(3), true),
+                    ("Parça (m²)", "Parts (m²)", "Teile (m²)", Kind::Number(3), true),
+                    ("Parça (%)", "Parts (%)", "Teile (%)", Kind::Number(1), false),
+                    ("Artığa giden (m²)", "To remnants (m²)", "Zu Resten (m²)", Kind::Number(3), true),
+                    ("Fire (m²)", "Scrap (m²)", "Schrott (m²)", Kind::Number(3), true),
+                    ("Fire (%)", "Scrap (%)", "Schrott (%)", Kind::Number(1), false),
+                    ("Fire (kg)", "Scrap (kg)", "Schrott (kg)", Kind::Number(1), true),
                 ];
-                table(tr, ("Fire özeti", "Waste summary"), &heads, rows)
+                table(lang, ("Fire özeti", "Waste summary", "Verschnittübersicht"), &heads, rows)
             }
         }
         _ => return Err(anyhow!("bilinmeyen liste: {what}")),

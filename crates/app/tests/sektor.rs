@@ -415,3 +415,42 @@ fn secili_parcalarin_islemi() {
     assert_eq!((of(&v3, 0)["seam"].clone(), of(&v3, 1)["seam"].clone()), (json!(5.0), json!(5.0)));
     assert_eq!(of(&v3, 1)["allow"], json!([3.0, 2.0]));
 }
+
+/// Bütün örnekler ve belgeler Almanca açılır; Türkçe ad veya başlık kalmaz.
+#[test]
+fn german_samples_and_documents() {
+    let s = Shop::new("almanca");
+    s.settings(|v| v["language"] = "de".into());
+    let list = s.call("sector.list", json!({}));
+    let first = s.call("boot", json!({}))["settings"].clone();
+    for (lang, copper) in [("tr", "Bakır"), ("en", "Copper"), ("de", "Kupfer")] {
+        for k in list.as_array().unwrap() {
+            let mut own = first.clone();
+            own["language"] = lang.into();
+            own["materials"].as_array_mut().unwrap().push(json!({ "name": "Özel çelik", "density": 8.1 }));
+            let got = s.call("sector.apply", json!({ "settings": own, "sector": k["id"], "machine": k["machines"][0] }));
+            let names: Vec<_> = got["materials"].as_array().unwrap().iter().map(|m| m["name"].as_str().unwrap()).collect();
+            let foreign = |n: &&&str| {
+                lang != "tr" && ["Çelik", "sac", "Paslanmaz", "Alüminyum", "Sunta", "köpük", "panel"].iter().any(|w| n.contains(w) && **n != "Composite panel")
+            };
+            assert!(names.contains(&"Özel çelik") && names.contains(&copper) && names.iter().find(foreign).is_none(), "{lang} {}: {names:?}", k["id"]);
+            assert_eq!(names.iter().collect::<std::collections::HashSet<_>>().len(), names.len(), "{lang}: {names:?}");
+        }
+    }
+    for id in list.as_array().unwrap().iter().flat_map(|k| k["samples"].as_array().unwrap().clone()) {
+        s.call("sample.open", json!({ "sample": id }));
+        let v = s.view();
+        assert!(v["name"].as_str().unwrap().starts_with("Beispiel: "), "{}", v["name"]);
+        for name in v["parts"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap()).chain([v["material"].as_str().unwrap()]) {
+            assert!(!name.contains(['ş', 'ğ', 'ı', 'İ', 'ç', 'Ş', 'Ç']), "{id}: {name}");
+        }
+    }
+    let v = s.sample("metal", 3.0);
+    assert_eq!(s.part(&v, "FL-260")["name"], "Flansch");
+    let csv = s.document("almanca-liste", json!({ "format": "list_csv" }));
+    let csv = String::from_utf8(csv[0].clone()).unwrap();
+    assert!(csv.contains("Teilenummer;Name") && !csv.contains("Parça"), "{csv}");
+    for format in ["report", "list_pdf", "drawings", "labels", "quote"] {
+        assert!(!s.document(&format!("almanca-{format}"), json!({ "format": format }))[0].is_empty());
+    }
+}

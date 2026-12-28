@@ -39,7 +39,7 @@ Değişmez kurallar / Rules that always hold:
 - Bağımsız denetimden geçmeyen yerleşim gösterilmez, dışa aktarılmaz. / A nesting that fails the independent check is never shown or exported.
 - Makine kodu geri okunup yolla karşılaştırılmadan yazılmaz. / Machine code is read back and compared with the toolpath before it is written.
 - `crates/` içinde Tauri tipi olmaz; dosyalar hiçbir yere gönderilmez, telemetri eklenmez. / No Tauri types in `crates/`, no uploads, no telemetry.
-- Yeni metin Türkçe ve İngilizce birlikte eklenir (`ui/src/texts`, `crates/app/src/messages.rs`). / New texts are added in both languages.
+- Yeni metin Türkçe, İngilizce ve Almanca birlikte eklenir (`ui/src/texts`, `crates/app/src/messages.rs`). / New texts are added in Turkish, English and German.
 
 ## Lisans / Licence
 

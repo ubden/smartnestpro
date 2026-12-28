@@ -14,7 +14,7 @@ dialog:is(.output, .technical) > div { height: 100%; max-height: none; }
 .body > :is(.choice, .link) { align-self: flex-start; }
 .body footer { flex: none; position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 4px -18px 0; padding: 11px 18px; background: var(--panel); border-top: 1px solid var(--line); }
 .body footer .away { margin-right: auto; }
-.settings .body { display: grid; grid-template-columns: 190px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+.settings .body { display: grid; grid-template-columns: 206px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
 .settings nav footer { position: static; margin-inline: 0; align-items: flex-start; border: 0; background: none; }
 :is(.cost, .output) .body { overflow: hidden; }
 .record-side > header { flex: none; }

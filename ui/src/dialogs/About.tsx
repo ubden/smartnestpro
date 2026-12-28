@@ -43,7 +43,7 @@ export function Prose({ text }: { text: string }) {
 
 type Paper = "terms" | "licenceFull" | "notices";
 const PAPERS: Record<Paper, () => Promise<{ default: string }>> = {
-  terms: () => (getLanguage() === "en" ? import("../../../docs/TERMS.md?raw") : import("../../../docs/KULLANIM-KOSULLARI.md?raw")),
+  terms: () => ({ tr: () => import("../../../docs/KULLANIM-KOSULLARI.md?raw"), en: () => import("../../../docs/TERMS.md?raw"), de: () => import("../../../docs/NUTZUNGSBEDINGUNGEN.md?raw") })[getLanguage()](),
   licenceFull: () => import("../../../LICENSE?raw"),
   notices: () => import("../../../THIRD_PARTY_NOTICES.md?raw"),
 };
@@ -132,14 +132,12 @@ export function UpdateAsk() {
   );
 }
 
+/** Tarayıcı demosunun en üst satırı: her ekranda görünür, kapatılamaz; kimse burayı tam sürüm sanmasın. */
 export function DemoBar() {
-  const [on, setOn] = useState(true);
-  if (!on) return null;
   return (
-    <div className="ask-bar" role="region" aria-label={t("demo")}>
-      <p><b>{t("demo")}</b><small>{t("demoText")}</small></p>
-      <button onClick={() => visit(LINKS.latest)}>{t("demoGet")}</button>
-      <button className="quiet" title={t("demoHide")} aria-label={t("demoHide")} onClick={() => setOn(false)}><Icon name="x" size={15} /></button>
+    <div className="demo-bar" role="region" aria-label={t("demo")}>
+      <p><b>{t("demo")}</b> {t("demoText")}</p>
+      <button className="main" onClick={() => visit(LINKS.latest)}>{t("demoGet")}</button>
     </div>
   );
 }

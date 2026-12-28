@@ -37,3 +37,15 @@
   .contacts { grid-template-columns: 1fr; }
 }
 .top .new-version { border-color: var(--accent); color: var(--accent); }
+
+/* Demo satırı sayfanın üstünde ayrı durur; uygulama kalan yüksekliği doldurur. */
+#root:has(> .demo-bar) { display: flex; flex-direction: column; }
+#root > .demo-bar { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px 16px; padding: 5px 14px; background: var(--wash); border-bottom: 1px solid var(--chosen); }
+.demo-bar p { min-width: 0; text-wrap: pretty; }
+.demo-bar button { flex: none; }
+.demo-bar ~ :is(.app, .wizard) { flex: 1; height: auto; min-height: 0; }
+.demo-bar ~ .toasts { top: 46px; }
+@media (max-width: 760px) {
+  .demo-bar ~ .app { flex: 1 0 auto; }
+  #root > .demo-bar { padding: 8px 12px; font-size: 13px; }
+}

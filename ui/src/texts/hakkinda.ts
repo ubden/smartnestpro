@@ -12,7 +12,7 @@ export const tr = {
   updateStore: "Bu sürümü Microsoft Store kurdu; yeni sürümleri de o yükler.",
   up_offline: "GitHub'a ulaşılamadı. İnternet bağlantını denetleyip yeniden dene.", up_unreadable: "GitHub'ın yanıtı anlaşılamadı. İndirme sayfasından elle güncelleyebilirsin.",
   up_damaged: "İndirilen dosya bozuk çıktı ve silindi. Yeniden dene.", up_disk: "Kurulum dosyası yazılamadı veya başlatılamadı.",
-  demo: "Tarayıcı demosu", demoText: "Dosyaların bu sayfadan çıkmaz. Masaüstü sürümü daha hızlıdır ve büyük işleri kaldırır.", demoGet: "Masaüstü sürümünü indir", demoHide: "Bu şeridi gizle",
+  demo: "Demo modundasın.", demoText: "Burası anında denemek içindir ve kısıtlı özelliklerle çalışır. Tam sürüm tamamen ücretsizdir.", demoGet: "Tam sürümü ücretsiz indir",
 };
 export const en: Record<keyof typeof tr, string> = {
   se_about: "About", versionOf: "Version {0}", aboutLead: "Open source nesting for sheet metal, panels, fabric, leather and signs. Free, and entirely on your own computer.",
@@ -27,5 +27,21 @@ export const en: Record<keyof typeof tr, string> = {
   updateStore: "Installed from the Microsoft Store, which also installs new versions.",
   up_offline: "Could not reach GitHub. Check your internet connection and try again.", up_unreadable: "GitHub's answer could not be read. You can update by hand from the download page.",
   up_damaged: "The downloaded file was damaged and has been deleted. Try again.", up_disk: "The setup file could not be written or started.",
-  demo: "Browser demo", demoText: "Your files do not leave this page. The desktop version is faster and handles large jobs.", demoGet: "Get the desktop version", demoHide: "Hide this bar",
+  demo: "You are in demo mode.", demoText: "This page is for a quick try and runs with limited features. The full version is completely free.", demoGet: "Download the full version free",
+};
+
+export const de: Record<keyof typeof tr, string> = {
+  se_about: "Über", versionOf: "Version {0}", aboutLead: "Quelloffenes Nesting für Blech, Platten, Stoff, Leder und Schilder. Kostenlos und vollständig auf Ihrem eigenen Rechner.",
+  aboutBy: "Entwickelt von Ubden®", linkSite: "Website", linkProduct: "Produktseite", linkMail: "Support", linkCode: "Quellcode", linkIssue: "Problem melden",
+  licence: "Lizenz und Bedingungen", licenceText: "Freie Software unter GPL-3.0: Sie dürfen sie nutzen, kopieren und ändern, auch gewerblich. Wenn Sie sie weitergeben, verwenden Sie dieselbe Lizenz und legen Sie den Quellcode bei. Ihre Ausgaben gehören ganz Ihnen.",
+  terms: "Nutzungsbedingungen", licenceFull: "Volltext der GPL-3.0", notices: "Hinweise zu Drittsoftware", copyright: "© 2026 Ubden®. Ohne Gewährleistung.",
+  safety: "Fahren Sie Maschinencode vor dem Schneiden immer erst im Leerlauf ab.",
+  updates: "Aktualisierungen", updateAuto: "Beim Start nach einer neuen Version suchen", updateAutoText: "Fragt nur GitHub nach der neuesten Version; es werden keine Dateien oder Firmendaten gesendet.", updateNow: "Jetzt suchen", updateBusy: "Suche läuft…",
+  updateNone: "Sie haben die neueste Version.", updateNoRelease: "Es wurde noch keine Version veröffentlicht.", updateNew: "Neue Version: {0}", updateGet: "Herunterladen und installieren", updateSize: "{0} MB", updatePage: "Download-Seite öffnen",
+  updateLoading: "Wird heruntergeladen… {0} %", updateStarting: "Die Installation startet; das Programm wird geschlossen und neu geöffnet.", updateChip: "Neue Version {0}",
+  updateAsk: "Möchten Sie erfahren, wenn eine neue Version erscheint?", updateYes: "Ja, bitte melden", updateNo: "Nein",
+  updateStore: "Aus dem Microsoft Store installiert; neue Versionen kommen ebenfalls von dort.",
+  up_offline: "GitHub ist nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.", up_unreadable: "Die Antwort von GitHub konnte nicht gelesen werden. Über die Download-Seite können Sie von Hand aktualisieren.",
+  up_damaged: "Die heruntergeladene Datei war beschädigt und wurde gelöscht. Versuchen Sie es erneut.", up_disk: "Die Installationsdatei konnte nicht geschrieben oder gestartet werden.",
+  demo: "Sie sind im Demomodus.", demoText: "Diese Seite dient zum schnellen Ausprobieren und hat eingeschränkte Funktionen. Die Vollversion ist völlig kostenlos.", demoGet: "Vollversion kostenlos laden",
 };

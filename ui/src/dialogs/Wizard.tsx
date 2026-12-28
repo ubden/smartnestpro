@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { call, failure } from "../api";
+import { call, failure, web } from "../api";
 import { setLocale, t, type Text } from "../i18n";
 import { act, actions, notify, set, useApp } from "../store";
 import type { Settings } from "../types";
 import { Icon } from "../ui";
 import { SectorArt } from "./Samples";
-import { Powered } from "./About";
+import { DemoBar, Powered } from "./About";
 import { CompanyForm, General } from "./Settings";
 
 /** Dil ve birim, sektör ve makine, firma. Başlangıç değerleri sektör paketinden gelir. */
@@ -35,7 +35,8 @@ export function Wizard() {
       notify(failure(e));
     }
   };
-  return (
+  return (<>
+    {web && <DemoBar />}
     <main className="wizard" ref={page}>
       <div>
         <ol aria-hidden>{[0, 1, 2].map((i) => <li key={i} className={i <= step ? "on" : ""} />)}</ol>
@@ -90,5 +91,5 @@ export function Wizard() {
         <Powered />
       </div>
     </main>
-  );
+  </>);
 }

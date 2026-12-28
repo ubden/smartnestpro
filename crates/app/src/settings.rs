@@ -312,27 +312,34 @@ impl Default for Process {
     }
 }
 
-fn materials() -> Vec<Material> {
+/// Sektör seçilmeden önceki malzeme listesi.
+pub fn starters(lang: snp_export::frame::Lang) -> Vec<Material> {
     let list = [
-        ("Çelik S235JR", 7.85),
-        ("Çelik S355", 7.85),
-        ("DKP sac", 7.85),
-        ("Galvaniz sac", 7.85),
-        ("Paslanmaz 304", 7.9),
-        ("Paslanmaz 316", 7.98),
-        ("Alüminyum 5754", 2.67),
-        ("Alüminyum 1050", 2.71),
-        ("Bakır", 8.94),
-        ("Pirinç", 8.5),
-        ("MDF", 0.75),
-        ("Sunta", 0.65),
-        ("Kontrplak", 0.6),
-        ("Pleksi (PMMA)", 1.19),
-        ("Dekota (PVC köpük)", 0.55),
-        ("Kompozit panel", 1.4),
-        ("Polikarbonat", 1.2),
+        (("Çelik S235JR", "Steel S235JR", "Stahl S235JR"), 7.85),
+        (("Çelik S355", "Steel S355", "Stahl S355"), 7.85),
+        (("DKP sac", "Cold rolled steel", "Stahl DC01, kaltgewalzt"), 7.85),
+        (("Galvaniz sac", "Galvanised steel", "Stahl, verzinkt"), 7.85),
+        (("Paslanmaz 304", "Stainless 304", "Edelstahl 1.4301 (304)"), 7.9),
+        (("Paslanmaz 316", "Stainless 316", "Edelstahl 1.4401 (316)"), 7.98),
+        (("Alüminyum 5754", "Aluminium 5754", "Aluminium 5754"), 2.67),
+        (("Alüminyum 1050", "Aluminium 1050", "Aluminium 1050"), 2.71),
+        (("Bakır", "Copper", "Kupfer"), 8.94),
+        (("Pirinç", "Brass", "Messing"), 8.5),
+        (("MDF", "MDF", "MDF"), 0.75),
+        (("Sunta", "Chipboard", "Spanplatte"), 0.65),
+        (("Kontrplak", "Plywood", "Sperrholz"), 0.6),
+        (("Pleksi (PMMA)", "Acrylic", "Acrylglas"), 1.19),
+        (("Dekota (PVC köpük)", "PVC foam board", "PVC-Hartschaumplatte"), 0.55),
+        (("Kompozit panel", "Composite panel", "Verbundplatte"), 1.4),
+        (("Polikarbonat", "Polycarbonate", "Polycarbonat"), 1.2),
     ];
-    list.map(|(name, density)| Material { name: name.into(), density, ..Default::default() }).to_vec()
+    list.map(|((tr, en, de), density)| Material { name: lang.of(tr, en, de).into(), density, ..Default::default() }).to_vec()
+}
+
+impl Settings {
+    pub fn lang(&self) -> snp_export::frame::Lang {
+        snp_export::frame::Lang::new(&self.language)
+    }
 }
 
 impl Default for Settings {
@@ -350,7 +357,7 @@ impl Default for Settings {
             paper: "a4".into(),
             simple: true,
             updates: None,
-            materials: materials(),
+            materials: starters(snp_export::frame::Lang::Tr),
             process: Process::default(),
             quote: Quote::default(),
             cam: Cam::default(),

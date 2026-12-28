@@ -79,11 +79,38 @@ pub enum Lang {
     #[default]
     Tr,
     En,
+    De,
 }
 
 impl Lang {
-    pub fn of(self, tr: &'static str, en: &'static str) -> &'static str {
-        if self == Self::Tr { tr } else { en }
+    /// `tr`, `en`, `de`; tanınmayan yazı Türkçedir.
+    pub fn new(code: &str) -> Self {
+        match code {
+            "en" => Self::En,
+            "de" => Self::De,
+            _ => Self::Tr,
+        }
+    }
+
+    pub fn code(self) -> &'static str {
+        self.of("tr", "en", "de")
+    }
+
+    pub fn of<'a>(self, tr: &'a str, en: &'a str, de: &'a str) -> &'a str {
+        match self {
+            Self::Tr => tr,
+            Self::En => en,
+            Self::De => de,
+        }
+    }
+
+    /// `%12,5`, `12.5%`, `12,5 %`
+    pub fn percent(self, number: &str) -> String {
+        match self {
+            Self::Tr => format!("%{number}"),
+            Self::En => format!("{number}%"),
+            Self::De => format!("{number} %"),
+        }
     }
 }
 
@@ -227,7 +254,7 @@ impl Frame {
         let (p, l) = (&mut self.page, self.lang);
         p.rect(x, y, BLOCK[0], BLOCK[1], Some(WHITE), None);
         // Firma: logo solda, ad ve iletişim sağında.
-        cell(p, [x, y, 60.0, 22.0], l.of("Firma", "Legal owner"), "", 3.0);
+        cell(p, [x, y, 60.0, 22.0], l.of("Firma", "Legal owner", "Firma"), "", 3.0);
         let mut left = x + 1.5;
         if let Some(logo) = &brand.logo {
             let size = logo.inside(if t.owner.is_empty() { 57.0 } else { 22.0 }, 16.5);
@@ -249,20 +276,32 @@ impl Frame {
         let page = if t.sheets.is_empty() { t.sheet.clone() } else { format!("{} / {}", t.sheet, t.sheets) };
         let date = crate::table::date(&t.date, l);
         let extra = brand.extra.clone().unwrap_or_default();
-        cell(p, [x + 60.0, y, 75.0, 13.0], l.of("Başlık", "Title"), &t.title, 5.0);
-        cell(p, [x + 60.0, y + 13.0, 75.0, 9.0], l.of("Ek başlık", "Supplementary title"), &t.subtitle, 3.0);
-        cell(p, [x + 135.0, y, 45.0, 13.0], if self.full { l.of("Resim no", "Drawing no.") } else { l.of("Belge no", "Document no.") }, &t.number, 5.0);
-        cell(p, [x + 135.0, y + 13.0, 13.0, 9.0], l.of("Rev.", "Rev."), &t.revision, 3.4);
-        cell(p, [x + 148.0, y + 13.0, 32.0, 9.0], l.of("Yayın tarihi", "Date of issue"), &date, 3.4);
-        cell(p, [x, y + 22.0, 30.0, 9.0], l.of("Çizen", "Creator"), &t.drawn_by, 3.0);
-        cell(p, [x + 30.0, y + 22.0, 30.0, 9.0], l.of("Onaylayan", "Approval person"), &t.approved_by, 3.0);
-        cell(p, [x + 60.0, y + 22.0, 45.0, 9.0], l.of("Belge türü", "Document type"), &t.kind, 3.0);
-        cell(p, [x + 105.0, y + 22.0, 30.0, 9.0], l.of("Durum", "Document status"), &t.status, 3.0);
-        cell(p, [x + 135.0, y + 22.0, 13.0, 9.0], l.of("Dil", "Lang."), &t.language, 3.0);
-        cell(p, [x + 148.0, y + 22.0, 32.0, 9.0], l.of("Sayfa", "Sheet"), &page, 3.4);
-        cell(p, [x, y + 31.0, 30.0, 9.0], l.of("Bölüm", "Department"), &t.department, 3.0);
-        cell(p, [x + 30.0, y + 31.0, 30.0, 9.0], l.of("Teknik sorumlu", "Technical reference"), &t.technical, 3.0);
-        cell(p, [x + 60.0, y + 31.0, 75.0, 9.0], l.of("Sınıf / anahtar sözcük", "Classification / key words"), &t.class, 3.0);
+        cell(p, [x + 60.0, y, 75.0, 13.0], l.of("Başlık", "Title", "Titel"), &t.title, 5.0);
+        cell(p, [x + 60.0, y + 13.0, 75.0, 9.0], l.of("Ek başlık", "Supplementary title", "Zusätzlicher Titel"), &t.subtitle, 3.0);
+        cell(
+            p,
+            [x + 135.0, y, 45.0, 13.0],
+            if self.full { l.of("Resim no", "Drawing no.", "Zeichnungs-Nr.") } else { l.of("Belge no", "Document no.", "Dokument-Nr.") },
+            &t.number,
+            5.0,
+        );
+        cell(p, [x + 135.0, y + 13.0, 13.0, 9.0], l.of("Rev.", "Rev.", "Rev."), &t.revision, 3.4);
+        cell(p, [x + 148.0, y + 13.0, 32.0, 9.0], l.of("Yayın tarihi", "Date of issue", "Ausgabedatum"), &date, 3.4);
+        cell(p, [x, y + 22.0, 30.0, 9.0], l.of("Çizen", "Creator", "Erstellt durch"), &t.drawn_by, 3.0);
+        cell(p, [x + 30.0, y + 22.0, 30.0, 9.0], l.of("Onaylayan", "Approval person", "Genehmigt von"), &t.approved_by, 3.0);
+        cell(p, [x + 60.0, y + 22.0, 45.0, 9.0], l.of("Belge türü", "Document type", "Dokumentenart"), &t.kind, 3.0);
+        cell(p, [x + 105.0, y + 22.0, 30.0, 9.0], l.of("Durum", "Document status", "Dokumentenstatus"), &t.status, 3.0);
+        cell(p, [x + 135.0, y + 22.0, 13.0, 9.0], l.of("Dil", "Lang.", "Spr."), &t.language, 3.0);
+        cell(p, [x + 148.0, y + 22.0, 32.0, 9.0], l.of("Sayfa", "Sheet", "Blatt"), &page, 3.4);
+        cell(p, [x, y + 31.0, 30.0, 9.0], l.of("Bölüm", "Department", "Abteilung"), &t.department, 3.0);
+        cell(p, [x + 30.0, y + 31.0, 30.0, 9.0], l.of("Teknik sorumlu", "Technical reference", "Technische Referenz"), &t.technical, 3.0);
+        cell(
+            p,
+            [x + 60.0, y + 31.0, 75.0, 9.0],
+            l.of("Sınıf / anahtar sözcük", "Classification / key words", "Klassifikation / Schlüsselwörter"),
+            &t.class,
+            3.0,
+        );
         cell(p, [x + 135.0, y + 31.0, 45.0, 9.0], &extra.0, &extra.1, 3.0);
         p.rect(x, y, BLOCK[0], BLOCK[1], None, Some(pen(0.7)));
         [x, y]
@@ -280,12 +319,12 @@ impl Frame {
         let date = crate::table::date(&t.date, l);
         let page = if t.sheets.is_empty() { t.sheet.clone() } else { format!("{} / {}", t.sheet, t.sheets) };
         // Sol: hazırlayan ve onaylayan, adları ve tarihleriyle.
-        cell(p, [x, y, 60.0, 8.0], l.of("Çizen", "Drawn"), &t.drawn_by, 3.0);
-        cell(p, [x, y + 8.0, 60.0, 8.0], l.of("Teknik sorumlu", "Checked"), &t.technical, 3.0);
-        cell(p, [x, y + 16.0, 60.0, 8.0], l.of("Onaylayan", "Approved"), &t.approved_by, 3.0);
-        cell(p, [x, y + 24.0, 30.0, 8.0], l.of("Tarih", "Date"), &date, 3.0);
-        cell(p, [x + 30.0, y + 24.0, 30.0, 8.0], l.of("Durum", "Status"), &t.status, 3.0);
-        cell(p, [x, y + 32.0, 60.0, 8.0], l.of("Belge türü", "Document type"), &t.kind, 3.0);
+        cell(p, [x, y, 60.0, 8.0], l.of("Çizen", "Drawn", "Erstellt"), &t.drawn_by, 3.0);
+        cell(p, [x, y + 8.0, 60.0, 8.0], l.of("Teknik sorumlu", "Checked", "Geprüft"), &t.technical, 3.0);
+        cell(p, [x, y + 16.0, 60.0, 8.0], l.of("Onaylayan", "Approved", "Genehmigt"), &t.approved_by, 3.0);
+        cell(p, [x, y + 24.0, 30.0, 8.0], l.of("Tarih", "Date", "Datum"), &date, 3.0);
+        cell(p, [x + 30.0, y + 24.0, 30.0, 8.0], l.of("Durum", "Status", "Status"), &t.status, 3.0);
+        cell(p, [x, y + 32.0, 60.0, 8.0], l.of("Belge türü", "Document type", "Dokumentenart"), &t.kind, 3.0);
         // Sağ üst: firma.
         p.rect(x + 60.0, y, 120.0, 13.0, None, Some(pen(0.25)));
         let mut left = x + 62.0;
@@ -297,16 +336,22 @@ impl Frame {
         p.text(Text::new(left, y + 5.6, 4.0, &t.owner).bold(true).within(x + 178.0 - left));
         p.text(Text::new(left, y + 10.4, 2.1, &brand.contact).color(GRAY).within(x + 178.0 - left));
         let title = [t.title.as_str(), t.subtitle.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(", ");
-        cell(p, [x + 60.0, y + 13.0, 120.0, 11.0], l.of("Başlık", "Title"), &title, 4.6);
-        cell(p, [x + 60.0, y + 24.0, 12.0, 8.0], l.of("Boyut", "Size"), &size, 3.8);
+        cell(p, [x + 60.0, y + 13.0, 120.0, 11.0], l.of("Başlık", "Title", "Titel"), &title, 4.6);
+        cell(p, [x + 60.0, y + 24.0, 12.0, 8.0], l.of("Boyut", "Size", "Format"), &size, 3.8);
         // CAGE kodu yalnız kullanan firmada: ek antet alanı.
         let extra = brand.extra.clone().unwrap_or_default();
         cell(p, [x + 72.0, y + 24.0, 30.0, 8.0], if extra.0.is_empty() { "CAGE" } else { &extra.0 }, &extra.1, 3.0);
-        cell(p, [x + 102.0, y + 24.0, 64.0, 8.0], if self.full { l.of("Resim no", "Dwg no.") } else { l.of("Belge no", "Document no.") }, &t.number, 4.0);
-        cell(p, [x + 166.0, y + 24.0, 14.0, 8.0], l.of("Rev.", "Rev"), &t.revision, 3.8);
-        cell(p, [x + 60.0, y + 32.0, 42.0, 8.0], l.of("Bölüm", "Department"), &t.department, 3.0);
-        cell(p, [x + 102.0, y + 32.0, 50.0, 8.0], l.of("Sınıf", "Classification"), &t.class, 3.0);
-        cell(p, [x + 152.0, y + 32.0, 28.0, 8.0], l.of("Sayfa", "Sheet"), &page, 3.4);
+        cell(
+            p,
+            [x + 102.0, y + 24.0, 64.0, 8.0],
+            if self.full { l.of("Resim no", "Dwg no.", "Zeichn.-Nr.") } else { l.of("Belge no", "Document no.", "Dokument-Nr.") },
+            &t.number,
+            4.0,
+        );
+        cell(p, [x + 166.0, y + 24.0, 14.0, 8.0], l.of("Rev.", "Rev", "Rev."), &t.revision, 3.8);
+        cell(p, [x + 60.0, y + 32.0, 42.0, 8.0], l.of("Bölüm", "Department", "Abteilung"), &t.department, 3.0);
+        cell(p, [x + 102.0, y + 32.0, 50.0, 8.0], l.of("Sınıf", "Classification", "Klassifikation"), &t.class, 3.0);
+        cell(p, [x + 152.0, y + 32.0, 28.0, 8.0], l.of("Sayfa", "Sheet", "Blatt"), &page, 3.4);
         p.rect(x, y, BLOCK[0], BLOCK[1], None, Some(pen(0.7)));
         [x, y]
     }

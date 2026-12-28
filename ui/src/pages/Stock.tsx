@@ -68,7 +68,7 @@ function Sheets() {
               <tr key={s.id} className={`${s.id === open ? "on" : ""}${s.count ? "" : " off"}`} onClick={(e) => !(e.target as HTMLElement).closest("input") && setOpen(s.id)}>
                 <td><input type="checkbox" disabled={!free(s)} checked={chosen.includes(s.id)} aria-label={t("choose1", s.code)} onChange={(e) => setChosen(e.target.checked ? [...chosen, s.id] : chosen.filter((x) => x !== s.id))} /></td>
                 <td><button className="link" onClick={() => setOpen(s.id)}>{s.code}</button></td>
-                <td className="long" title={s.name}><div className="with"><StockShape s={s} /><span>{s.name}{s.remnant && <small>{t("remnantOf", s.parent)}</small>}</span></div></td>
+                <td className="long" title={s.name}><div className="with"><StockShape s={s} /><span>{s.name}{s.remnant && <small>{s.parent ? t("remnantOf", s.parent) : t("remnant")}</small>}</span></div></td>
                 <td>{[s.material, s.grade].filter(Boolean).join(" ")}</td>
                 <td className="n">{s.thickness ? len(s.thickness) : ""}</td><td className="n">{size([s.width, s.height])}</td>
                 <td className="n">{s.count}{s.on_order > 0 && <small> +{s.on_order}</small>}</td><td className="n minor">{s.reserved || ""}</td>
@@ -125,7 +125,7 @@ export function StockForm({ stock, close }: { stock: Stock; close: () => void })
   };
   return (
     <form className="record-side" onSubmit={(e) => (e.preventDefault(), void save())} aria-label={s.code || t("newStock")}>
-      <header><h2>{s.code || t("newStock")}</h2>{s.remnant && <small>{t("remnantOf", s.parent)}</small>}<Close close={close} /></header>
+      <header><h2>{s.code || t("newStock")}</h2>{s.remnant && <small>{s.parent ? t("remnantOf", s.parent) : t("remnant")}</small>}<Close close={close} /></header>
       <div className="scroll">
         <div className="form">
           {field("name", "name", true)}

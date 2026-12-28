@@ -87,13 +87,13 @@ pub fn number(v: f64, digits: u8, lang: Lang) -> String {
     let s = format!("{v:.*}", usize::from(digits));
     let s = if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.') } else { &s };
     let s = if s == "-0" { "0" } else { s };
-    if lang == Lang::Tr { s.replace('.', ",") } else { s.to_owned() }
+    if lang == Lang::En { s.to_owned() } else { s.replace('.', ",") }
 }
 
 /// `2026-12-31` → `31.12.2026`; İngilizcede ISO biçimi kalır. Tanınmayan yazı değişmez.
 pub fn date(v: &str, lang: Lang) -> String {
     match (split_date(v), lang) {
-        (Some((y, m, d)), Lang::Tr) => format!("{d:02}.{m:02}.{y}"),
+        (Some((y, m, d)), Lang::Tr | Lang::De) => format!("{d:02}.{m:02}.{y}"),
         _ => v.to_owned(),
     }
 }
@@ -139,9 +139,9 @@ impl Table {
         self
     }
 
-    /// Başında BOM olan UTF-8. Türkçede ayraç `;`, ondalık `,`: Türkçe Excel çift tıkla doğru açar.
+    /// Başında BOM olan UTF-8. Türkçede ve Almancada ayraç `;`, ondalık `,`: o dildeki Excel çift tıkla doğru açar.
     pub fn csv(&self, lang: Lang) -> Vec<u8> {
-        let split = if lang == Lang::Tr { ';' } else { ',' };
+        let split = if lang == Lang::En { ',' } else { ';' };
         let quote = |s: &str| if s.contains([split, '"', '\n', '\r']) { format!("\"{}\"", s.replace('"', "\"\"")) } else { s.to_owned() };
         let split = split.to_string();
         let mut out = String::from("\u{feff}");
@@ -191,7 +191,7 @@ pub fn xlsx(tables: &[Table], author: &str, lang: Lang) -> Result<Vec<u8>> {
                 Kind::Integer => "#,##0".to_owned(),
                 Kind::Number(0) => "#,##0".to_owned(),
                 Kind::Number(n) => format!("#,##0.{}", "0".repeat(n.into())),
-                Kind::Date => if lang == Lang::Tr { "dd.mm.yyyy" } else { "yyyy-mm-dd" }.to_owned(),
+                Kind::Date => if lang == Lang::En { "yyyy-mm-dd" } else { "dd.mm.yyyy" }.to_owned(),
                 Kind::Text => "@".to_owned(),
             };
             let body = Format::new().set_num_format(&number);

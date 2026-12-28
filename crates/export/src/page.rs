@@ -560,11 +560,11 @@ fn trace(curve: &Contour, closed: bool, out: &mut impl FnMut(Step)) {
 }
 
 /// Sayfaları tek PDF'e yazar. Yazı tipi gömülür; yazılar seçilip aranabilir.
-pub fn pdf(pages: &[Page], title: &str, turkish: bool) -> Result<Vec<u8>> {
+pub fn pdf(pages: &[Page], title: &str, lang: crate::frame::Lang) -> Result<Vec<u8>> {
     let font = |b: &'static [u8]| Font::new(b.to_vec().into(), 0).context("yazı tipi açılamadı");
     let fonts = [font(REGULAR)?, font(BOLD)?];
     let mut doc = Document::new();
-    doc.set_metadata(Metadata::new().title(title.to_owned()).creator("SmartNestPro".into()).language(if turkish { "tr" } else { "en" }.into()));
+    doc.set_metadata(Metadata::new().title(title.to_owned()).creator("SmartNestPro".into()).language(lang.code().into()));
     let color = |c: Rgb| rgb::Color::new(c[0], c[1], c[2]);
     let mut images: Vec<(*const Image, PdfImage)> = Vec::new();
     for sheet in pages {

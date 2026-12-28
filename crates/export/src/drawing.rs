@@ -417,7 +417,7 @@ fn hole_table(p: &mut Page, x: f64, y: f64, rows: &[HoleRow], lang: Lang) {
     const AT: [f64; 5] = [0.0, 12.0, 28.0, 44.0, TABLE_COLUMN - 2.0];
     let h = ROW * (rows.len() + 1) as f64;
     p.rect(x, y, AT[4], h, Some(WHITE), Some(pen(0.35)));
-    for (i, name) in [lang.of("Delik", "Hole"), "X", "Y", lang.of("Ölçü", "Size")].into_iter().enumerate() {
+    for (i, name) in [lang.of("Delik", "Hole", "Loch"), "X", "Y", lang.of("Ölçü", "Size", "Maß")].into_iter().enumerate() {
         p.text(Text::new((x + AT[i] + x + AT[i + 1]) / 2.0, y + 3.6, 2.8, name).bold(true).center());
         if i > 0 {
             p.line([x + AT[i], y], [x + AT[i], y + h], pen(0.18));
@@ -436,29 +436,29 @@ fn hole_table(p: &mut Page, x: f64, y: f64, rows: &[HoleRow], lang: Lang) {
 
 /// Yan şerit: ölçek, projeksiyon, kütle, malzeme, kalınlık, tolerans, kesim kalitesi.
 fn strip(p: &mut Page, [x, y]: Point, side: bool, s: &Sheet, part: &Subject, scale: &str, lang: Lang) {
-    let l = |tr, en| lang.of(tr, en);
+    let l = |tr, en, de| lang.of(tr, en, de);
     let mass = part.mass().map_or_else(|| "–".into(), |m| format!("{} kg", number(m, if m < 10.0 { 3 } else { 2 }, lang)));
     let thick = if part.thickness > 0.0 { format!("{} mm", number(part.thickness, 2, lang)) } else { "–".into() };
     let or = |v: &str| if v.trim().is_empty() { "–".to_owned() } else { v.to_owned() };
     let boxes: Vec<([f64; 4], &str, String)> = if side {
         vec![
-            ([0.0, 0.0, 22.0, 13.0], l("Ölçek", "Scale"), scale.into()),
-            ([22.0, 0.0, 26.0, 13.0], l("Projeksiyon", "Projection"), String::new()),
-            ([48.0, 0.0, 22.0, 13.0], l("Kütle", "Mass"), mass),
-            ([0.0, 13.0, 48.0, 9.0], l("Malzeme", "Material"), or(&part.material())),
-            ([48.0, 13.0, 22.0, 9.0], l("Kalınlık", "Thickness"), thick),
-            ([0.0, 22.0, 70.0, 9.0], l("Genel tolerans", "General tolerance"), or(&s.tolerance)),
-            ([0.0, 31.0, 70.0, 9.0], l("Kesim kalitesi", "Cut quality"), or(&s.quality)),
+            ([0.0, 0.0, 22.0, 13.0], l("Ölçek", "Scale", "Maßstab"), scale.into()),
+            ([22.0, 0.0, 26.0, 13.0], l("Projeksiyon", "Projection", "Projektion"), String::new()),
+            ([48.0, 0.0, 22.0, 13.0], l("Kütle", "Mass", "Masse"), mass),
+            ([0.0, 13.0, 48.0, 9.0], l("Malzeme", "Material", "Material"), or(&part.material())),
+            ([48.0, 13.0, 22.0, 9.0], l("Kalınlık", "Thickness", "Dicke"), thick),
+            ([0.0, 22.0, 70.0, 9.0], l("Genel tolerans", "General tolerance", "Allgemeintoleranz"), or(&s.tolerance)),
+            ([0.0, 31.0, 70.0, 9.0], l("Kesim kalitesi", "Cut quality", "Schnittgüte"), or(&s.quality)),
         ]
     } else {
         vec![
-            ([0.0, 0.0, 25.0, 13.0], l("Ölçek", "Scale"), scale.into()),
-            ([25.0, 0.0, 27.0, 13.0], l("Projeksiyon", "Projection"), String::new()),
-            ([52.0, 0.0, 68.0, 13.0], l("Malzeme", "Material"), or(&part.material())),
-            ([120.0, 0.0, 28.0, 13.0], l("Kalınlık", "Thickness"), thick),
-            ([148.0, 0.0, 32.0, 13.0], l("Kütle", "Mass"), mass),
-            ([0.0, 13.0, 90.0, 9.0], l("Genel tolerans", "General tolerance"), or(&s.tolerance)),
-            ([90.0, 13.0, 90.0, 9.0], l("Kesim kalitesi", "Cut quality"), or(&s.quality)),
+            ([0.0, 0.0, 25.0, 13.0], l("Ölçek", "Scale", "Maßstab"), scale.into()),
+            ([25.0, 0.0, 27.0, 13.0], l("Projeksiyon", "Projection", "Projektion"), String::new()),
+            ([52.0, 0.0, 68.0, 13.0], l("Malzeme", "Material", "Material"), or(&part.material())),
+            ([120.0, 0.0, 28.0, 13.0], l("Kalınlık", "Thickness", "Dicke"), thick),
+            ([148.0, 0.0, 32.0, 13.0], l("Kütle", "Mass", "Masse"), mass),
+            ([0.0, 13.0, 90.0, 9.0], l("Genel tolerans", "General tolerance", "Allgemeintoleranz"), or(&s.tolerance)),
+            ([90.0, 13.0, 90.0, 9.0], l("Kesim kalitesi", "Cut quality", "Schnittgüte"), or(&s.quality)),
         ]
     };
     let (w, h) = if side { (70.0, 40.0) } else { (180.0, 22.0) };
@@ -494,17 +494,17 @@ fn symbol(p: &mut Page, c: Point, kind: Projection) {
 
 /// Parça listesi: başlığı antete bitişik, satırlar yukarı doğru. Kapladığı yüksekliği döndürür.
 fn parts_list(p: &mut Page, x: f64, bottom: f64, part: &Subject, lang: Lang) -> f64 {
-    let l = |tr, en| lang.of(tr, en);
+    let l = |tr, en, de| lang.of(tr, en, de);
     let n = |v: f64| number(v, 2, lang);
     let mass = part.mass().map_or_else(String::new, |m| number(m, 3, lang));
     let columns = [
-        (10.0, l("Poz.", "Item"), "1".to_owned()),
-        (12.0, l("Adet", "Qty"), part.quantity.to_string()),
-        (33.0, l("Parça no", "Part number"), part.code.to_owned()),
-        (53.0, l("Ad", "Part name"), part.name.to_owned()),
-        (30.0, l("Malzeme", "Material"), part.material()),
-        (27.0, l("Ölçü (mm)", "Size (mm)"), format!("{} × {}", n(part.shape.size[0]), n(part.shape.size[1]))),
-        (15.0, l("Kütle (kg)", "Mass (kg)"), mass),
+        (10.0, l("Poz.", "Item", "Pos."), "1".to_owned()),
+        (12.0, l("Adet", "Qty", "Menge"), part.quantity.to_string()),
+        (33.0, l("Parça no", "Part number", "Teilenummer"), part.code.to_owned()),
+        (53.0, l("Ad", "Part name", "Benennung"), part.name.to_owned()),
+        (30.0, l("Malzeme", "Material", "Material"), part.material()),
+        (27.0, l("Ölçü (mm)", "Size (mm)", "Maß (mm)"), format!("{} × {}", n(part.shape.size[0]), n(part.shape.size[1]))),
+        (15.0, l("Kütle (kg)", "Mass (kg)", "Masse (kg)"), mass),
     ];
     let (head, row) = (5.0, 6.0);
     let top = bottom - head - row;
@@ -524,13 +524,13 @@ fn parts_list(p: &mut Page, x: f64, bottom: f64, part: &Subject, lang: Lang) -> 
 
 /// Revizyon tablosu sağ üst köşede; kapladığı yüksekliği döndürür.
 fn revisions(p: &mut Page, right: f64, y: f64, all: &[Revision], lang: Lang) -> f64 {
-    let l = |tr, en| lang.of(tr, en);
+    let l = |tr, en, de| lang.of(tr, en, de);
     let columns: [RevisionColumn; 5] = [
-        (12.0, l("Bölge", "Zone"), |r| r.zone.clone()),
-        (10.0, l("Rev.", "Rev."), |r| r.revision.clone()),
-        (56.0, l("Açıklama", "Description"), |r| r.text.clone()),
-        (20.0, l("Tarih", "Date"), |r| r.date.clone()),
-        (22.0, l("Onay", "Approved"), |r| r.by.clone()),
+        (12.0, l("Bölge", "Zone", "Feld"), |r| r.zone.clone()),
+        (10.0, l("Rev.", "Rev.", "Rev."), |r| r.revision.clone()),
+        (56.0, l("Açıklama", "Description", "Beschreibung"), |r| r.text.clone()),
+        (20.0, l("Tarih", "Date", "Datum"), |r| r.date.clone()),
+        (22.0, l("Onay", "Approved", "Genehmigt"), |r| r.by.clone()),
     ];
     let w: f64 = columns.iter().map(|c| c.0).sum();
     let h = 5.0 * (all.len() + 1) as f64;
@@ -568,7 +568,7 @@ pub(crate) fn op_pen(op: Op, thick: f64, thin: f64) -> Pen {
 
 /// `title`: boş alanları doldurulmuş antet. Toplam sayfa sayısı boşsa kendiliğinden yazılır.
 pub fn draw(part: &Subject, sheet: &Sheet, title: &Title, brand: &Brand, lang: Lang) -> Drawing {
-    let l = |tr, en| lang.of(tr, en);
+    let l = |tr, en, de| lang.of(tr, en, de);
     let paper = sheet.paper;
     let portrait = paper.small() && !sheet.landscape;
     let (thick, thin) = paper.lines();
@@ -596,13 +596,21 @@ pub fn draw(part: &Subject, sheet: &Sheet, title: &Title, brand: &Brand, lang: L
     let left_room = block[0] - 70.0 - inner[0];
     let beside = !portrait && left_room >= 60.0;
     let note_width = if beside { left_room - 6.0 } else { inner[2] - inner[0] - 8.0 };
-    let mut notes = vec![(l("Ölçüler milimetredir. Resimden ölçü alınmaz.", "Dimensions in millimetres. Do not scale the drawing.").to_owned(), None)];
+    let mut notes = vec![(
+        l(
+            "Ölçüler milimetredir. Resimden ölçü alınmaz.",
+            "Dimensions in millimetres. Do not scale the drawing.",
+            "Maße in Millimetern. Keine Maße aus der Zeichnung abnehmen.",
+        )
+        .to_owned(),
+        None,
+    )];
     let used = |op: Op| shape.lines.iter().any(|p| part.ops.get(p.style) == Some(&op));
     if used(Op::Bend) {
-        notes.push((l("Büküm çizgisi", "Bend line").to_owned(), Some(Op::Bend)));
+        notes.push((l("Büküm çizgisi", "Bend line", "Biegelinie").to_owned(), Some(Op::Bend)));
     }
     if used(Op::Mark) {
-        notes.push((l("Markalama", "Marking").to_owned(), Some(Op::Mark)));
+        notes.push((l("Markalama", "Marking", "Markierung").to_owned(), Some(Op::Mark)));
     }
     if summary {
         let mut groups: Vec<(String, usize)> = Vec::new();
@@ -613,7 +621,14 @@ pub fn draw(part: &Subject, sheet: &Sheet, title: &Title, brand: &Brand, lang: L
             }
         }
         let list = groups.iter().map(|g| format!("{}× {}", g.1, g.0)).collect::<Vec<_>>().join(", ");
-        notes.push((format!("{}: {list}. {}", l("Delikler", "Holes"), l("Konumlar DXF dosyasındadır.", "Positions are in the DXF file.")), None));
+        notes.push((
+            format!(
+                "{}: {list}. {}",
+                l("Delikler", "Holes", "Löcher"),
+                l("Konumlar DXF dosyasındadır.", "Positions are in the DXF file.", "Die Positionen stehen in der DXF-Datei.")
+            ),
+            None,
+        ));
     }
     let note_size = 2.7;
     let mut lines: Vec<(String, Option<Op>)> = Vec::new();

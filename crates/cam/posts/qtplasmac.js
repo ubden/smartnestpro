@@ -18,6 +18,7 @@ post({
   notes: {
     tr: ["Kesim hızı denetleyicideki malzemeden gelir. Tabloda malzeme numarası varsa M190 yazılır; yoksa delme ve kesme yüksekliği girilmişse geçici malzeme, o da yoksa panelde seçili malzeme kullanılır.", "Markalama çiziciyle (T1, $1) yapılır; çizicin yoksa kurallardan markalamayı kapat."],
     en: ["Cut speed comes from the material in the controller. With a material number in the table M190 is written; otherwise a temporary material if pierce and cut heights are set, else the material selected on the panel.", "Marking uses the scribe (T1, $1); without one, turn marking off in the rules."],
+    de: ["Die Schnittgeschwindigkeit kommt aus dem Material der Steuerung. Steht in der Tabelle eine Materialnummer, wird M190 geschrieben; sonst ein temporäres Material, wenn Einstech- und Schnitthöhe eingetragen sind, andernfalls gilt das am Bedienfeld gewählte Material.","Markiert wird mit dem Ritzwerkzeug (T1, $1); ohne ein solches schalten Sie das Markieren in den Regeln aus."],
   },
   sources: ["https://linuxcnc.org/docs/html/plasma/qtplasmac.html"],
 

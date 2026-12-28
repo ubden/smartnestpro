@@ -1,6 +1,6 @@
 # SmartNestPro user guide
 
-[Türkçe](KILAVUZ.md) · [Installation](../README.en.md#installation) · [Terms of use](TERMS.md)
+[Türkçe](KILAVUZ.md) · [Installation](../README.md#installation) · [Terms of use](TERMS.md)
 
 ## First start
 

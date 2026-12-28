@@ -332,8 +332,8 @@ impl App {
                 return Ok(serde_json::to_value(sectors::apply(arg(a, "settings")?, &arg::<String>(a, "sector")?, &arg::<String>(a, "machine")?)?)?);
             }
             "sample.open" => {
-                let turkish = lock(&self.0.db).get::<Settings>("settings").language != "en";
-                self.replace(sectors::sample(&arg::<String>(a, "sample")?, turkish)?, None, false);
+                let lang = lock(&self.0.db).get::<Settings>("settings").lang();
+                self.replace(sectors::sample(&arg::<String>(a, "sample")?, lang)?, None, false);
                 self.forget();
             }
             "company.set" => lock(&self.0.db).set("company", &arg::<Company>(a, "company")?)?,
@@ -464,14 +464,14 @@ impl App {
             // Sağ/sol çiftin eksik tekini ekler: aynı parçanın aynalanmış hâli.
             "part.twin" => {
                 let ids: Vec<u32> = arg(a, "ids")?;
-                let name = lock(&self.0.db).get::<Settings>("settings").language;
+                let lang = lock(&self.0.db).get::<Settings>("settings").lang();
                 self.edit(true, |p| {
                     for id in &ids {
                         let Some(i) = p.parts.iter().position(|x| x.id == *id) else { continue };
                         let mut twin = p.parts[i].clone();
                         twin.id = p.id();
                         twin.finish.flip = !twin.finish.flip;
-                        twin.name = format!("{} ({})", twin.name, if name == "en" { "mirrored" } else { "ayna" });
+                        twin.name = format!("{} ({})", twin.name, lang.of("ayna", "mirrored", "gespiegelt"));
                         twin.raw = None;
                         (twin.tag.item, twin.tag.line) = (None, None);
                         p.parts.insert(i + 1, twin);
@@ -925,7 +925,7 @@ pub(crate) fn costing(p: &Project, settings: &Settings) -> Result<Option<(cost::
     if result.is_none() && p.released.is_empty() {
         return Ok(None);
     }
-    let lang = if settings.language == "en" { snp_export::frame::Lang::En } else { snp_export::frame::Lang::Tr };
+    let lang = settings.lang();
     let quote = p.quote.clone().unwrap_or_else(|| settings.quote.clone());
     let c = cost::of(p, result, true, settings, lang, quote.waste)?;
     let quoted = cost::quoted(&c, &quote, settings, lang);

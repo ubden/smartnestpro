@@ -50,7 +50,7 @@ impl Money {
     pub fn text(self, lang: Lang) -> String {
         let (whole, cents) = (self.0.unsigned_abs() / 100, self.0.unsigned_abs() % 100);
         let digits = whole.to_string();
-        let (dot, comma) = if lang == Lang::Tr { (".", ",") } else { (",", ".") };
+        let (dot, comma) = if lang == Lang::En { (",", ".") } else { (".", ",") };
         let groups: Vec<&str> = digits.as_bytes().rchunks(3).rev().map(|c| std::str::from_utf8(c).unwrap_or_default()).collect();
         format!("{}{}{comma}{cents:02}", if self.0 < 0 { "-" } else { "" }, groups.join(dot))
     }
@@ -362,8 +362,8 @@ struct Text {
 }
 
 impl Text {
-    fn l(&self, tr: &str, en: &str) -> String {
-        if self.lang == Lang::Tr { tr } else { en }.to_owned()
+    fn l(&self, tr: &str, en: &str, de: &str) -> String {
+        self.lang.of(tr, en, de).to_owned()
     }
     fn n(&self, v: f64, digits: u8) -> String {
         number(v, digits, self.lang)
@@ -376,10 +376,10 @@ impl Text {
         if (v * 100.0 - (v * 100.0).round()).abs() < 1e-6 { self.m(Money::of(v)) } else { format!("{} {}", self.n(v, 4), self.symbol) }
     }
     fn clock(&self, seconds: f64) -> String {
-        format!("{} {}", self.n(seconds, 1), self.l("sn", "s"))
+        format!("{} {}", self.n(seconds, 1), self.l("sn", "s", "s"))
     }
     fn hours(&self, seconds: f64) -> String {
-        format!("{} {}", self.n(seconds / 3600.0, 5), self.l("sa", "h"))
+        format!("{} {}", self.n(seconds / 3600.0, 5), self.l("sa", "h", "h"))
     }
 }
 
@@ -398,7 +398,7 @@ fn measure(per: Per, a: &Amount, thickness: f64, density: f64, t: &Text) -> Opti
         Per::M3 if thickness > 0.0 => (a.area * thickness / 1e9, "m³"),
         Per::Ft3 if thickness > 0.0 => (a.area * thickness / 28_316_846.592, "ft³"),
         Per::M3 | Per::Ft3 => return None,
-        Per::Piece => (1.0, if t.lang == Lang::Tr { "adet" } else { "pcs" }),
+        Per::Piece => (1.0, t.lang.of("adet", "pcs", "Stk.")),
     };
     let v = round(v);
     Some((v, format!("{} {unit}", t.n(v, 6))))
@@ -457,37 +457,53 @@ pub fn of(p: &Project, r: Option<&Outcome>, released: bool, s: &Settings, lang: 
     c.raw_seconds = Pace { factor: 1.0, ..pace }.seconds(&work);
     c.seconds = pace.seconds(&work) + load;
     (c.cut, c.mark, c.pierces) = (work.cut, work.mark, work.pierces);
-    let speed = |v: f64| format!("{} {}", t.n(v / 1000.0, 3), t.l("m/dk", "m/min"));
+    let speed = |v: f64| format!("{} {}", t.n(v / 1000.0, 3), t.l("m/dk", "m/min", "m/min"));
     let ramp = if pace.accel > 0.0 { format!(", {} mm/s²", t.n(pace.accel, 0)) } else { String::new() };
     let spans = [
         (
             "cut",
-            t.l("Kesim", "Cutting"),
+            t.l("Kesim", "Cutting", "Schneiden"),
             work.cut_time,
-            format!("{} m, {}{ramp}, {} {}", t.n(work.cut / 1000.0, 3), speed(pace.cut), work.stretches, t.l("kesintisiz bölüm", "smooth stretches")),
+            format!(
+                "{} m, {}{ramp}, {} {}",
+                t.n(work.cut / 1000.0, 3),
+                speed(pace.cut),
+                work.stretches,
+                t.l("kesintisiz bölüm", "smooth stretches", "glatte Abschnitte")
+            ),
         ),
-        ("mark", t.l("Markalama", "Marking"), work.mark_time, format!("{} m, {}{ramp}", t.n(work.mark / 1000.0, 3), speed(pace.mark))),
+        ("mark", t.l("Markalama", "Marking", "Markierung"), work.mark_time, format!("{} m, {}{ramp}", t.n(work.mark / 1000.0, 3), speed(pace.mark))),
         (
             "pierce",
-            if sawn { t.l("Kesim hazırlığı", "Per-cut handling") } else { t.l("Delme", "Piercing") },
+            if sawn { t.l("Kesim hazırlığı", "Per-cut handling", "Nebenzeit je Schnitt") } else { t.l("Delme", "Piercing", "Einstechen") },
             pace.pierce * work.pierces as f64,
             format!("{} × {}", work.pierces, t.clock(pace.pierce)),
         ),
-        ("head", t.l("Kafa kalkıp inme", "Head up and down"), pace.head * work.lifts as f64, format!("{} × {}", work.lifts, t.clock(pace.head))),
-        ("idle", t.l("Boşta hareket", "Rapid moves"), work.idle_time, format!("{} m, {}{ramp}", t.n(work.idle / 1000.0, 3), speed(pace.rapid))),
+        (
+            "head",
+            t.l("Kafa kalkıp inme", "Head up and down", "Kopf heben und senken"),
+            pace.head * work.lifts as f64,
+            format!("{} × {}", work.lifts, t.clock(pace.head)),
+        ),
+        ("idle", t.l("Boşta hareket", "Rapid moves", "Eilgang"), work.idle_time, format!("{} m, {}{ramp}", t.n(work.idle / 1000.0, 3), speed(pace.rapid))),
     ];
     let mut time: Vec<Span> = spans.into_iter().filter(|s| s.2 > 0.0).map(|(id, name, seconds, how)| Span { id, name, seconds, how }).collect();
     if (pace.factor - 1.0).abs() > 1e-9 {
         let more = c.raw_seconds * (pace.factor - 1.0);
         time.push(Span {
             id: "factor",
-            name: t.l("Ölçüm düzeltmesi", "Measured correction"),
+            name: t.l("Ölçüm düzeltmesi", "Measured correction", "Korrektur nach Messung"),
             seconds: more,
             how: format!("{} × ({} − 1)", t.clock(c.raw_seconds), t.n(pace.factor, 3)),
         });
     }
     if load > 0.0 {
-        time.push(Span { id: "load", name: t.l("Plaka yükleme", "Sheet loading"), seconds: load, how: format!("{} × {}", c.sheets, t.clock(process.load)) });
+        time.push(Span {
+            id: "load",
+            name: t.l("Plaka yükleme", "Sheet loading", "Platte laden"),
+            seconds: load,
+            how: format!("{} × {}", c.sheets, t.clock(process.load)),
+        });
     }
     c.time = time;
 
@@ -536,7 +552,12 @@ pub fn of(p: &Project, r: Option<&Outcome>, released: bool, s: &Settings, lang: 
             (Money(unit.0 * *n as i64), if plate.cost.is_some() { format!("{n} × {how}") } else { format!("{n} × ({how} = {})", t.m(unit)) })
         };
         plates = plates.map(|x| Money(x.0 + amount.0));
-        lines.push(Line { id: "plate", name: format!("{}: {name}", if roll { t.l("Top", "Roll") } else { t.l("Plaka", "Sheet") }), amount, how });
+        lines.push(Line {
+            id: "plate",
+            name: format!("{}: {name}", if roll { t.l("Top", "Roll", "Rolle") } else { t.l("Plaka", "Sheet", "Platte") }),
+            amount,
+            how,
+        });
         // Topta kalan boy zaten ödenmez; ayrıca alacak yazılmaz.
         if *kept > 0.0 && !roll {
             c.kept += kept;
@@ -544,7 +565,12 @@ pub fn of(p: &Project, r: Option<&Outcome>, released: bool, s: &Settings, lang: 
             credit = credit.map(|x| Money(x.0 + back.0));
             if back.0 > 0 {
                 let how = format!("{} × {} × {} / {} m²", t.m(unit), t.n(process.credit, 3), t.n(kept / 1e6, 4), t.n(full / 1e6, 4));
-                lines.push(Line { id: "credit", name: format!("{}: {name}", t.l("Artık alacağı", "Remnant credit")), amount: Money(-back.0), how });
+                lines.push(Line {
+                    id: "credit",
+                    name: format!("{}: {name}", t.l("Artık alacağı", "Remnant credit", "Gutschrift für Rest")),
+                    amount: Money(-back.0),
+                    how,
+                });
             }
         }
     }
@@ -557,7 +583,7 @@ pub fn of(p: &Project, r: Option<&Outcome>, released: bool, s: &Settings, lang: 
         let kilos = (kilos * 1000.0).round() / 1000.0;
         lines.push(Line {
             id: "scrap",
-            name: t.l("Hurda geliri", "Scrap income"),
+            name: t.l("Hurda geliri", "Scrap income", "Schrotterlös"),
             amount: Money(-Money::of(kilos * scrap).0),
             how: format!("{} kg × {}", t.n(kilos, 3), t.p(scrap)),
         });
@@ -574,28 +600,28 @@ pub fn of(p: &Project, r: Option<&Outcome>, released: bool, s: &Settings, lang: 
         id,
         name,
         amount: Money::of(rate * seconds / 3600.0),
-        how: format!("{} × {}/{}", t.hours(seconds), t.p(rate), t.l("sa", "h")),
+        how: format!("{} × {}/{}", t.hours(seconds), t.p(rate), t.l("sa", "h", "h")),
     };
     lines.extend([
-        hour("machine", t.l("Makine", "Machine"), process.hourly, total),
-        hour("operator", t.l("Operatör", "Operator"), process.operator, total),
-        hour("gas", t.l("Gaz", "Gas"), gas, burn),
+        hour("machine", t.l("Makine", "Machine", "Maschine"), process.hourly, total),
+        hour("operator", t.l("Operatör", "Operator", "Bediener"), process.operator, total),
+        hour("gas", t.l("Gaz", "Gas", "Gas"), gas, burn),
         Line {
             id: "energy",
-            name: t.l("Enerji", "Energy"),
+            name: t.l("Enerji", "Energy", "Energie"),
             amount: Money::of(process.power * process.energy * total / 3600.0),
             how: format!("{} × {} kW × {}/kWh", t.hours(total), t.n(process.power, 2), t.p(process.energy)),
         },
-        hour("wear", t.l("Sarf malzemesi", "Consumables"), process.wear, burn),
+        hour("wear", t.l("Sarf malzemesi", "Consumables", "Verschleißteile"), process.wear, burn),
         Line {
             id: "metre",
-            name: t.l("Kesim boyu", "Cut length"),
+            name: t.l("Kesim boyu", "Cut length", "Schnittlänge"),
             amount: Money::of(work.cut / 1000.0 * process.per_metre),
             how: format!("{} m × {}", t.n(work.cut / 1000.0, 3), t.p(process.per_metre)),
         },
         Line {
             id: "pierces",
-            name: if sawn { t.l("Kesim sayısı", "Cuts") } else { t.l("Delme sayısı", "Pierces") },
+            name: if sawn { t.l("Kesim sayısı", "Cuts", "Schnitte") } else { t.l("Delme sayısı", "Pierces", "Einstiche") },
             amount: Money::of(work.pierces as f64 * process.per_pierce),
             how: format!("{} × {}", work.pierces, t.p(process.per_pierce)),
         },
@@ -652,7 +678,7 @@ pub fn of(p: &Project, r: Option<&Outcome>, released: bool, s: &Settings, lang: 
             (x.0, x.1.0) = (x.0 + many, x.1.0 + amount.0);
         }
     }
-    let title = t.l("Kenar bandı", "Edge band");
+    let title = t.l("Kenar bandı", "Edge band", "Kantenband");
     lines.extend(bands.into_iter().map(|(name, (m, amount, rate))| Line {
         id: "band",
         name: format!("{title}: {name}"),
@@ -667,7 +693,12 @@ pub fn of(p: &Project, r: Option<&Outcome>, released: bool, s: &Settings, lang: 
     }));
     c.setup = Money::of(process.setup);
     if c.setup.0 > 0 && !parts.is_empty() {
-        lines.push(Line { id: "setup", name: t.l("Hazırlık (parti başına)", "Setup (per batch)"), amount: c.setup, how: t.p(process.setup) });
+        lines.push(Line {
+            id: "setup",
+            name: t.l("Hazırlık (parti başına)", "Setup (per batch)", "Rüsten (je Los)"),
+            amount: c.setup,
+            how: t.p(process.setup),
+        });
     } else {
         c.setup = Money(0);
     }
@@ -676,9 +707,9 @@ pub fn of(p: &Project, r: Option<&Outcome>, released: bool, s: &Settings, lang: 
     let areas: Vec<f64> = (0..parts.len()).map(|i| shapes[i].area * count(i)).collect();
     let boxes: Vec<f64> = (0..parts.len()).map(|i| shapes[i].size[0] * shapes[i].size[1] * count(i)).collect();
     let (weights, basis) = match waste {
-        Waste::Net | Waste::Job => (&areas, t.l("net alan", "net area")),
-        Waste::Weight => (&areas, t.l("ağırlık", "weight")),
-        Waste::Box => (&boxes, t.l("çevreleyen dikdörtgen", "bounding rectangle")),
+        Waste::Net | Waste::Job => (&areas, t.l("net alan", "net area", "Nettofläche")),
+        Waste::Weight => (&areas, t.l("ağırlık", "weight", "Gewicht")),
+        Waste::Box => (&boxes, t.l("çevreleyen dikdörtgen", "bounding rectangle", "umschließendes Rechteck")),
     };
     let sum: f64 = weights.iter().sum::<f64>().max(1e-9);
     let own_material = if waste == Waste::Job && c.gross > 0.0 { Money::of(plates.unwrap_or_default().value() * c.net / c.gross) } else { material };
@@ -699,15 +730,15 @@ pub fn of(p: &Project, r: Option<&Outcome>, released: bool, s: &Settings, lang: 
         })
         .collect();
     let effort_name = if bar {
-        t.l("adet", "quantity")
+        t.l("adet", "quantity", "Stückzahl")
     } else if sawn {
-        t.l("kenar boyu", "side length")
+        t.l("kenar boyu", "side length", "Kantenlänge")
     } else {
-        t.l("kesim süresi", "cutting time")
+        t.l("kesim süresi", "cutting time", "Schnittzeit")
     };
     let efforts: f64 = effort.iter().sum::<f64>().max(1e-9);
     let cuts = share(cutting, &effort);
-    let percent = |v: f64| if lang == Lang::Tr { format!("%{}", t.n(v * 100.0, 3)) } else { format!("{}%", t.n(v * 100.0, 3)) };
+    let percent = |v: f64| lang.percent(&t.n(v * 100.0, 3));
     c.parts = (0..parts.len())
         .map(|i| {
             let (u, n) = parts[i];
@@ -738,7 +769,7 @@ pub fn of(p: &Project, r: Option<&Outcome>, released: bool, s: &Settings, lang: 
 pub fn quoted(c: &Cost, q: &Quote, s: &Settings, lang: Lang) -> Quoted {
     let currency = if q.currency.is_empty() { &s.currency } else { &q.currency };
     let t = Text { lang, symbol: symbol(currency).to_owned() };
-    let percent = |v: f64| if lang == Lang::Tr { format!("%{}", t.n(v, 3)) } else { format!("{}%", t.n(v, 3)) };
+    let percent = |v: f64| lang.percent(&t.n(v, 3));
     let rate = (1.0 + q.overhead / 100.0) * (1.0 + q.profit / 100.0);
     let grown = |m: Money, n: f64| {
         let unit = Money::of(m.value() / n * rate);
@@ -757,7 +788,7 @@ pub fn quoted(c: &Cost, q: &Quote, s: &Settings, lang: Lang) -> Quoted {
             QuoteRow { part: Some(p.id), name: p.name.clone(), code: p.code.clone(), count: n, price: unit, amount, how: how(p.total, n, unit) }
         })
         .collect();
-    for (m, name) in [(c.waste_line, t.l("Malzeme firesi", "Material waste")), (c.setup, t.l("Hazırlık", "Setup"))] {
+    for (m, name) in [(c.waste_line, t.l("Malzeme firesi", "Material waste", "Materialverschnitt")), (c.setup, t.l("Hazırlık", "Setup", "Rüsten"))] {
         if m.0 != 0 {
             let (unit, amount) = grown(m, 1.0);
             rows.push(QuoteRow { part: None, name, code: String::new(), count: 1.0, price: unit, amount, how: how(m, 1.0, unit) });
@@ -787,18 +818,22 @@ pub fn quoted(c: &Cost, q: &Quote, s: &Settings, lang: Lang) -> Quoted {
     let step = |id, name: String, amount: Money, how: String| Line { id, name, amount, how };
     let extra = Money(subtotal.0 - sold.0);
     let mut steps = vec![
-        step("cost", t.l("Maliyet", "Cost"), c.total, String::new()),
-        step("overhead", t.l("Genel gider", "Overhead"), overhead, format!("{} × {}", t.m(c.total), percent(q.overhead))),
-        step("profit", t.l("Kâr", "Profit"), profit, format!("{} × {}", t.m(base), percent(q.profit))),
+        step("cost", t.l("Maliyet", "Cost", "Kosten"), c.total, String::new()),
+        step("overhead", t.l("Genel gider", "Overhead", "Gemeinkosten"), overhead, format!("{} × {}", t.m(c.total), percent(q.overhead))),
+        step("profit", t.l("Kâr", "Profit", "Gewinn"), profit, format!("{} × {}", t.m(base), percent(q.profit))),
         step(
             "rounding",
-            t.l("Birim fiyat yuvarlaması", "Unit price rounding"),
+            t.l("Birim fiyat yuvarlaması", "Unit price rounding", "Rundung der Stückpreise"),
             Money(sold.0 - base.0 - profit.0),
-            t.l("satırların toplamı − (maliyet + genel gider + kâr)", "sum of rows − (cost + overhead + profit)"),
+            t.l(
+                "satırların toplamı − (maliyet + genel gider + kâr)",
+                "sum of rows − (cost + overhead + profit)",
+                "Summe der Zeilen − (Kosten + Gemeinkosten + Gewinn)",
+            ),
         ),
-        step("items", t.l("Ek kalemler", "Extra items"), extra, String::new()),
-        step("discount", t.l("İskonto", "Discount"), Money(-discount.0), format!("{} × {}", t.m(subtotal), percent(q.discount))),
-        step("vat", t.l("KDV", "VAT"), vat, format!("{} × {}", t.m(net), percent(q.vat))),
+        step("items", t.l("Ek kalemler", "Extra items", "Weitere Posten"), extra, String::new()),
+        step("discount", t.l("İskonto", "Discount", "Rabatt"), Money(-discount.0), format!("{} × {}", t.m(subtotal), percent(q.discount))),
+        step("vat", t.l("KDV", "VAT", "MwSt."), vat, format!("{} × {}", t.m(net), percent(q.vat))),
     ];
     steps.retain(|s| s.amount.0 != 0 || s.id == "cost" || s.id == "vat");
     Quoted { rows, steps, subtotal, discount, net, vat, total: Money(net.0 + vat.0), currency: currency.clone() }

@@ -3,8 +3,9 @@ import { loadPath, onSim, simOf } from "../cam";
 import { len, t, unitName } from "../i18n";
 import { actions, get, set, shapes, useApp } from "../store";
 import { layoutScene, partsScene, sheetsOf } from "./build";
+import { Flat } from "./flat";
 import { drawPath } from "./path";
-import { type Board, type Camera, outlineOf, pick, Renderer, type Scene, snapTo, toWorld } from "./scene";
+import { type Board, type Camera, type Drawer, outlineOf, pick, Renderer, type Scene, snapTo, toWorld } from "./scene";
 
 type Point = [number, number];
 /** Kanvasın üstüne çizilen geçici şeyler: seçim kutusu ve ölçü. */
@@ -13,10 +14,11 @@ interface Overlay { box: [Point, Point] | null; rule: [Point, Point] | null; mar
 export function Canvas() {
   const { view, tab, selection, picked, tool, sheet, shapes: loaded, cuts, boot, route } = useApp();
   const gl = useRef<HTMLCanvasElement>(null), over = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null);
-  const renderer = useRef<Renderer>(null);
+  const renderer = useRef<Drawer>(null);
   const cam = useRef<Camera>({ x: 0, y: 0, k: 1 });
   const pending = useRef(0);
-  const [error, setError] = useState(false);
+  // Ekran kartı yoksa veya bağlantısı koparsa çizim 2B tuvale geçer.
+  const [flat, setFlat] = useState(false);
   const [ratio, setRatio] = useState(1.6);
   const [hover, setHover] = useState<{ x: number; y: number; name: string | null; grab: boolean } | null>(null);
   const layout = tab === "layout" && !!view && (!!view.result || view.released.length > 0);
@@ -82,11 +84,13 @@ export function Canvas() {
   }), [redraw]);
 
   useLayoutEffect(() => {
+    const cv = gl.current!, lost = () => setFlat(true);
     try {
-      renderer.current = new Renderer(gl.current!, shapes);
+      renderer.current = flat ? new Flat(cv, shapes) : new Renderer(cv, shapes);
     } catch {
-      setError(true);
+      return lost();
     }
+    cv.addEventListener("webglcontextlost", lost);
     const size = new ResizeObserver(() => {
       const el = box.current!;
       setRatio(Math.round((el.clientWidth / Math.max(el.clientHeight, 1)) * 5) / 5);
@@ -101,13 +105,13 @@ export function Canvas() {
       redraw();
     });
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
-    return () => (size.disconnect(), theme.disconnect());
-  }, [redraw]);
+    return () => (cv.removeEventListener("webglcontextlost", lost), size.disconnect(), theme.disconnect());
+  }, [redraw, flat]);
 
   useEffect(() => {
     renderer.current?.load(scene, chosen, layout && !!view?.stale);
     redraw();
-  }, [scene, chosen, layout, view?.stale, redraw]);
+  }, [scene, chosen, layout, view?.stale, redraw, flat]);
 
   // Görünüm yalnız sahnenin düzeni değişince yeniden sığdırılır; iyileşen sonuç kamerayı oynatmaz.
   const frame = scene.boards.map((b) => `${b.x},${b.y},${b.w},${b.h}`).join(";");
@@ -278,9 +282,8 @@ export function Canvas() {
         redraw();
       }}
     >
-      <canvas ref={gl} />
+      <canvas key={flat ? "2d" : "gl"} ref={gl} />
       <canvas ref={over} />
-      {error && <p className="center">WebGL2</p>}
       {(hover || measured) && (
         <output className="cursor">
           {tool === "measure" && measured ? <Length a={measured[0]} b={measured[1]} /> : tool === "measure" ? t("measureHint") : <>{hover?.name && <b>{hover.name}</b>} x {len(hover?.x ?? 0)} · y {len(hover?.y ?? 0)} {unitName()}</>}

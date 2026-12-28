@@ -71,7 +71,7 @@ impl Row<'_> {
 
     /// `PVC 22: sol, üst`
     pub fn band_text(&self, lang: Lang) -> String {
-        let side = [lang.of("sol", "left"), lang.of("alt", "bottom"), lang.of("sağ", "right"), lang.of("üst", "top")];
+        let side = [lang.of("sol", "left", "links"), lang.of("alt", "bottom", "unten"), lang.of("sağ", "right", "rechts"), lang.of("üst", "top", "oben")];
         let mut names: Vec<&str> = self.bands.iter().copied().filter(|b| !b.is_empty()).collect();
         names.sort_unstable();
         names.dedup();
@@ -108,17 +108,17 @@ impl Job {
     /// `12 dk 30 sn`, `2 sa 05 dk`
     fn clock(&self, seconds: f64) -> String {
         let s = seconds.round().max(1.0) as u64;
-        let l = |tr, en| self.lang.of(tr, en);
+        let l = |tr, en, de| self.lang.of(tr, en, de);
         match s {
-            0..60 => format!("{s} {}", l("sn", "s")),
-            60..3600 => format!("{} {} {:02} {}", s / 60, l("dk", "min"), s % 60, l("sn", "s")),
-            _ => format!("{} {} {:02} {}", s / 3600, l("sa", "h"), s % 3600 / 60, l("dk", "min")),
+            0..60 => format!("{s} {}", l("sn", "s", "s")),
+            60..3600 => format!("{} {} {:02} {}", s / 60, l("dk", "min", "min"), s % 60, l("sn", "s", "s")),
+            _ => format!("{} {} {:02} {}", s / 3600, l("sa", "h", "h"), s % 3600 / 60, l("dk", "min", "min")),
         }
     }
     /// Kesim hızı, sürenin yanında okunacak biçimde: `3 m/dk`.
     fn rate(&self, p: &Pace) -> String {
         let v = p.cut / 1000.0;
-        format!("{} {}", self.n(v, if v.fract() < 0.05 { 0 } else { 1 }), self.lang.of("m/dk", "m/min"))
+        format!("{} {}", self.n(v, if v.fract() < 0.05 { 0 } else { 1 }), self.lang.of("m/dk", "m/min", "m/min"))
     }
     pub fn material(&self) -> String {
         [&self.material, &self.grade].into_iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" ")
@@ -130,8 +130,7 @@ impl Job {
         number(v, digits, self.lang)
     }
     fn percent(&self, v: f64) -> String {
-        let s = self.n(v * 100.0, 1);
-        if self.lang == Lang::Tr { format!("%{s}") } else { format!("{s}%") }
+        self.lang.percent(&self.n(v * 100.0, 1))
     }
     fn meters(&self, mm: f64) -> String {
         format!("{} m", self.n(mm / 1000.0, 2))
@@ -147,7 +146,7 @@ impl Job {
             approved_by: self.approved_by.clone(),
             drawn_by: self.drawn_by.clone(),
             kind: kind.into(),
-            language: self.lang.of("tr", "en").into(),
+            language: self.lang.code().into(),
             ..Default::default()
         }
     }
@@ -334,7 +333,7 @@ fn facts(p: &mut Page, [x, y]: Point, w: f64, all: &[(&str, String)]) -> f64 {
 
 /// Plakadaki parçalar: numara, ad, adet. Sığmayanların sayısı son satırda yazar.
 fn counts(p: &mut Page, [x, y, x1, y1]: [f64; 4], sheet: &SheetOut, rows: &[Row], lang: Lang) {
-    let l = |tr, en| lang.of(tr, en);
+    let l = |tr, en, de| lang.of(tr, en, de);
     let mut all: Vec<(usize, usize)> = Vec::new();
     for i in &sheet.items {
         match all.iter_mut().find(|c| c.0 == i.row) {
@@ -343,9 +342,9 @@ fn counts(p: &mut Page, [x, y, x1, y1]: [f64; 4], sheet: &SheetOut, rows: &[Row]
         }
     }
     all.sort_unstable();
-    p.text(Text::new(x + 5.0, y + 3.3, 2.4, l("No", "No.")).color(GRAY).right());
-    p.text(Text::new(x + 7.0, y + 3.3, 2.4, l("Parça", "Part")).color(GRAY));
-    p.text(Text::new(x1, y + 3.3, 2.4, l("Adet", "Qty")).color(GRAY).right());
+    p.text(Text::new(x + 5.0, y + 3.3, 2.4, l("No", "No.", "Nr.")).color(GRAY).right());
+    p.text(Text::new(x + 7.0, y + 3.3, 2.4, l("Parça", "Part", "Teil")).color(GRAY));
+    p.text(Text::new(x1, y + 3.3, 2.4, l("Adet", "Qty", "Menge")).color(GRAY).right());
     p.line([x, y + 4.6], [x1, y + 4.6], pen(0.25));
     let room = ((y1 - y - 5.0) / 4.4).max(0.0) as usize;
     let shown = if all.len() > room { room.saturating_sub(1) } else { all.len() };
@@ -358,7 +357,7 @@ fn counts(p: &mut Page, [x, y, x1, y1]: [f64; 4], sheet: &SheetOut, rows: &[Row]
         p.text(Text::new(x1, at, 2.7, n.to_string()).bold(true).right());
     }
     if all.len() > shown {
-        let more = format!("+{} {}", all.len() - shown, l("çeşit daha, bkz. kesim listesi", "more, see cut list"));
+        let more = format!("+{} {}", all.len() - shown, l("çeşit daha, bkz. kesim listesi", "more, see cut list", "weitere, siehe Schnittliste"));
         p.text(Text::new(x + 7.0, y + 8.4 + shown as f64 * 4.4, 2.4, more).color(GRAY).within(x1 - x - 7.0));
     }
 }
@@ -400,7 +399,7 @@ pub fn program(sheet: &SheetOut) -> Vec<[i64; 5]> {
 
 /// Her plakaya bir föy.
 pub fn nest(sheets: &[SheetOut], rows: &[Row], job: &Job) -> Vec<Page> {
-    let l = |tr, en| job.lang.of(tr, en);
+    let l = |tr, en, de| job.lang.of(tr, en, de);
     let programs: Vec<_> = sheets.iter().map(program).collect();
     let portrait = job.portrait && job.paper.small();
     let mut out = Vec::new();
@@ -422,10 +421,10 @@ pub fn nest(sheets: &[SheetOut], rows: &[Row], job: &Job) -> Vec<Page> {
         let kg = |a: f64| job.mass(a).map_or_else(String::new, |m| format!("{} kg", job.n(m, 2)));
         let same = programs.iter().filter(|x| **x == programs[i]).count().max(sheet.times);
         let plates: usize = sheets.iter().map(|s| s.times.max(1)).sum();
-        let work = [(cut, l("kesme", "cutting")), (mark, l("markalama", "marking"))];
+        let work = [(cut, l("kesme", "cutting", "Schneiden")), (mark, l("markalama", "marking", "Markieren"))];
         let work = work.iter().filter(|w| w.0 > 0.0).map(|w| w.1).collect::<Vec<_>>().join(", ");
         let time = job.pace.map(|p| (p, p.seconds(&done)));
-        let time_name = time.map_or_else(String::new, |(p, _)| format!("{}, {}", l("Tahmini süre", "Estimated time"), job.rate(&p)));
+        let time_name = time.map_or_else(String::new, |(p, _)| format!("{}, {}", l("Tahmini süre", "Estimated time", "Geschätzte Zeit"), job.rate(&p)));
         let id = plate_id(job, sheet, i);
 
         // Bilgi bölmesi: yatayda sağda, dikeyde antetin üstünde.
@@ -440,32 +439,32 @@ pub fn nest(sheets: &[SheetOut], rows: &[Row], job: &Job) -> Vec<Page> {
         let view = View { scale: k, origin: at, size: [sheet.width, sheet.height] };
         let to = view.affine();
         let facts_list = [
-            (l("Program no", "Program no."), if sheet.number.is_empty() { job.number.clone() } else { sheet.number.clone() }),
+            (l("Program no", "Program no.", "Programm-Nr."), if sheet.number.is_empty() { job.number.clone() } else { sheet.number.clone() }),
             (
-                l("Plaka", "Sheet"),
+                l("Plaka", "Sheet", "Platte"),
                 if sheet.times > 1 {
                     format!("{} / {plates}", sheet.name)
                 } else {
                     format!("{} / {plates}", if plates > sheets.len() { sheet.name.clone() } else { (i + 1).to_string() })
                 },
             ),
-            (l("Plaka ölçüsü", "Sheet size"), format!("{} × {}", job.n(whole_sheet.width, 1), job.n(sheet.height, 1))),
-            (l("Kullanılan boy", "Length used"), if marker.is_some() { job.meters(sheet.width) } else { String::new() }),
-            (l("Malzeme", "Material"), job.material()),
-            (l("Kalınlık", "Thickness"), if job.thickness > 0.0 { format!("{} mm", job.n(job.thickness, 2)) } else { String::new() }),
-            (if sheet.remnant { l("Artık kimliği", "Remnant ID") } else { l("Plaka kimliği", "Sheet ID") }, sheet.code.clone()),
-            (l("Döküm no", "Heat no."), sheet.heat.clone()),
-            (l("Makine", "Machine"), [job.machine.as_str(), &work].iter().filter(|s| !s.is_empty()).copied().collect::<Vec<_>>().join(" · ")),
-            (l("Parça", "Parts"), sheet.items.len().to_string()),
-            (l("Verim", "Utilisation"), job.percent(net / whole.max(1.0))),
-            (l("Verim, dolu dikdörtgende", "Utilisation, used rectangle"), job.percent(net / used_box(sheet).max(1.0))),
-            (l("Kesim boyu", "Cut length"), job.meters(cut)),
-            (if sheet.cuts.is_empty() { l("Delme", "Pierces") } else { l("Kesim sayısı", "Cuts") }, pierces.to_string()),
+            (l("Plaka ölçüsü", "Sheet size", "Plattenmaß"), format!("{} × {}", job.n(whole_sheet.width, 1), job.n(sheet.height, 1))),
+            (l("Kullanılan boy", "Length used", "Verbrauchte Länge"), if marker.is_some() { job.meters(sheet.width) } else { String::new() }),
+            (l("Malzeme", "Material", "Material"), job.material()),
+            (l("Kalınlık", "Thickness", "Dicke"), if job.thickness > 0.0 { format!("{} mm", job.n(job.thickness, 2)) } else { String::new() }),
+            (if sheet.remnant { l("Artık kimliği", "Remnant ID", "Rest-Nr.") } else { l("Plaka kimliği", "Sheet ID", "Platten-Nr.") }, sheet.code.clone()),
+            (l("Döküm no", "Heat no.", "Schmelze Nr."), sheet.heat.clone()),
+            (l("Makine", "Machine", "Maschine"), [job.machine.as_str(), &work].iter().filter(|s| !s.is_empty()).copied().collect::<Vec<_>>().join(" · ")),
+            (l("Parça", "Parts", "Teile"), sheet.items.len().to_string()),
+            (l("Verim", "Utilisation", "Ausnutzung"), job.percent(net / whole.max(1.0))),
+            (l("Verim, dolu dikdörtgende", "Utilisation, used rectangle", "Ausnutzung, belegtes Rechteck"), job.percent(net / used_box(sheet).max(1.0))),
+            (l("Kesim boyu", "Cut length", "Schnittlänge"), job.meters(cut)),
+            (if sheet.cuts.is_empty() { l("Delme", "Pierces", "Einstiche") } else { l("Kesim sayısı", "Cuts", "Schnitte") }, pierces.to_string()),
             (&time_name, time.map_or_else(String::new, |(_, s)| job.clock(s))),
-            (l("Tekrar", "Repeats"), if same > 1 { format!("{same}×") } else { String::new() }),
-            (l("Parça ağırlığı", "Parts weight"), kg(net)),
-            (l("Plaka ağırlığı", "Sheet weight"), kg(whole)),
-            (l("Ölçek", "Scale"), ratio(k)),
+            (l("Tekrar", "Repeats", "Wiederholungen"), if same > 1 { format!("{same}×") } else { String::new() }),
+            (l("Parça ağırlığı", "Parts weight", "Teilegewicht"), kg(net)),
+            (l("Plaka ağırlığı", "Sheet weight", "Plattengewicht"), kg(whole)),
+            (l("Ölçek", "Scale", "Maßstab"), ratio(k)),
         ];
 
         let p = &mut frame.page;
@@ -499,13 +498,17 @@ pub fn nest(sheets: &[SheetOut], rows: &[Row], job: &Job) -> Vec<Page> {
             let x = inner[0] + 34.0;
             let w = inner[2] - BLOCK[0] - x;
             if w > 30.0 {
-                for (j, name) in [l("Operatör", "Operator"), l("Başlama", "Start"), l("Bitiş", "End"), l("Kontrol", "Inspection")].into_iter().enumerate() {
+                for (j, name) in
+                    [l("Operatör", "Operator", "Bediener"), l("Başlama", "Start", "Beginn"), l("Bitiş", "End", "Ende"), l("Kontrol", "Inspection", "Prüfung")]
+                        .into_iter()
+                        .enumerate()
+                {
                     cell(p, [x, block + 10.0 * j as f64, w, 10.0], name, "", 3.0);
                 }
             }
             p.line([inner[0], block], [inner[2] - BLOCK[0], block], pen(0.35));
         }
-        let title = job.title(l("Yerleşim föyü", "Nesting sheet"), &id, i + 1, sheets.len());
+        let title = job.title(l("Yerleşim föyü", "Nesting sheet", "Nestingblatt"), &id, i + 1, sheets.len());
         frame.title(&title, &job.brand);
         out.push(frame.page);
     }
@@ -514,15 +517,15 @@ pub fn nest(sheets: &[SheetOut], rows: &[Row], job: &Job) -> Vec<Page> {
 
 /// Testere kesimleri, kesim sırasıyla: hangi kademe, hangi yönde, nerede, ne boyda.
 pub fn slice_table(sheets: &[SheetOut], job: &Job) -> Table {
-    let l = |tr: &'static str, en: &'static str| job.lang.of(tr, en);
-    let c = |tr, en, kind| Column::new(l(tr, en), kind);
+    let l = |tr: &'static str, en: &'static str, de: &'static str| job.lang.of(tr, en, de);
+    let c = |tr, en, de, kind| Column::new(l(tr, en, de), kind);
     let columns = vec![
-        c("Plaka", "Sheet", Kind::Text),
-        c("Sıra", "Order", Kind::Integer),
-        c("Kademe", "Stage", Kind::Text),
-        c("Yön", "Direction", Kind::Text),
-        c("Konum (mm)", "Position (mm)", Kind::Number(2)),
-        c("Kesim boyu (mm)", "Cut length (mm)", Kind::Number(1)),
+        c("Plaka", "Sheet", "Platte", Kind::Text),
+        c("Sıra", "Order", "Folge", Kind::Integer),
+        c("Kademe", "Stage", "Stufe", Kind::Text),
+        c("Yön", "Direction", "Richtung", Kind::Text),
+        c("Konum (mm)", "Position (mm)", "Position (mm)", Kind::Number(2)),
+        c("Kesim boyu (mm)", "Cut length (mm)", "Schnittlänge (mm)", Kind::Number(1)),
     ];
     let mut rows = vec![];
     for s in sheets {
@@ -533,14 +536,14 @@ pub fn slice_table(sheets: &[SheetOut], job: &Job) -> Table {
             rows.push(vec![
                 name.as_str().into(),
                 (i + 1).into(),
-                if k.stage == 0 { l("tıraş", "trim").into() } else { k.stage.to_string().into() },
-                if across { l("enine", "crosswise") } else { l("boyuna", "lengthwise") }.into(),
+                if k.stage == 0 { l("tıraş", "trim", "Besäumen").into() } else { k.stage.to_string().into() },
+                if across { l("enine", "crosswise", "quer") } else { l("boyuna", "lengthwise", "längs") }.into(),
                 ((if across { k.a[0] } else { k.a[1] } * 100.0).round() / 100.0).into(),
                 ((k.length() * 10.0).round() / 10.0).into(),
             ]);
         }
     }
-    Table { title: l("Kesim sırası", "Cutting order").into(), columns, rows }
+    Table { title: l("Kesim sırası", "Cutting order", "Schnittfolge").into(), columns, rows }
 }
 
 /// Yerleşimin x yönünde vardığı yer.
@@ -555,7 +558,7 @@ fn rest(s: &SheetOut) -> f64 {
 
 /// Çubuk planı: her satır aynı kesilen çubuklar, parça boyları ve kalan uç.
 pub fn bars(sheets: &[SheetOut], rows: &[Row], job: &Job) -> Vec<Page> {
-    let l = |tr, en| job.lang.of(tr, en);
+    let l = |tr, en, de| job.lang.of(tr, en, de);
     let longest = sheets.iter().map(|s| s.width).fold(1.0, f64::max);
     let total: usize = sheets.iter().map(|s| s.times.max(1)).sum();
     const ROW: f64 = 17.0;
@@ -574,7 +577,7 @@ pub fn bars(sheets: &[SheetOut], rows: &[Row], job: &Job) -> Vec<Page> {
             let name = if s.number.is_empty() { s.name.clone() } else { s.number.clone() };
             let head = if s.times > 1 { format!("{}×", s.times) } else { "1×".into() };
             p.text(Text::new(inner[0] + 3.0, y + 5.2, 4.4, head).bold(true));
-            p.text(Text::new(inner[0] + 15.0, y + 2.6, 2.4, l("Çubuk", "Bar")).color(GRAY));
+            p.text(Text::new(inner[0] + 15.0, y + 2.6, 2.4, l("Çubuk", "Bar", "Stange")).color(GRAY));
             p.text(Text::new(inner[0] + 15.0, y + 6.0, 2.9, name).bold(true).within(23.0));
             p.text(
                 Text::new(
@@ -599,7 +602,7 @@ pub fn bars(sheets: &[SheetOut], rows: &[Row], job: &Job) -> Vec<Page> {
             let rest = rest(s);
             if rest * k > 9.0 {
                 p.text(
-                    Text::new(x0 + (s.width - rest / 2.0) * k, y + 4.4, 2.3, format!("{} {}", l("kalan", "left"), job.n(rest, 1)))
+                    Text::new(x0 + (s.width - rest / 2.0) * k, y + 4.4, 2.3, format!("{} {}", l("kalan", "left", "Rest"), job.n(rest, 1)))
                         .center()
                         .color(GRAY)
                         .within(rest * k - 1.0),
@@ -623,16 +626,24 @@ pub fn bars(sheets: &[SheetOut], rows: &[Row], job: &Job) -> Vec<Page> {
         let spare = sheets.iter().map(rest).fold(0.0, f64::max);
         let block = inner[3] - BLOCK[1];
         let all = [
-            (l("Çubuk", "Bars"), total.to_string()),
-            (l("Toplam boy", "Total length"), job.meters(whole)),
-            (l("Parça boyu", "Parts length"), job.meters(net)),
-            (l("Verim", "Utilisation"), job.percent(net / whole.max(1.0))),
-            (l("Verim, en uzun kalan hariç", "Utilisation, longest leftover excluded"), job.percent(net / (whole - spare).max(1.0))),
-            (l("Malzeme", "Material"), job.material()),
+            (l("Çubuk", "Bars", "Stangen"), total.to_string()),
+            (l("Toplam boy", "Total length", "Gesamtlänge"), job.meters(whole)),
+            (l("Parça boyu", "Parts length", "Teilelänge"), job.meters(net)),
+            (l("Verim", "Utilisation", "Ausnutzung"), job.percent(net / whole.max(1.0))),
+            (
+                l("Verim, en uzun kalan hariç", "Utilisation, longest leftover excluded", "Ausnutzung ohne längsten Rest"),
+                job.percent(net / (whole - spare).max(1.0)),
+            ),
+            (l("Malzeme", "Material", "Material"), job.material()),
         ];
         facts(p, [inner[0] + 3.0, block + 6.0], (inner[2] - BLOCK[0] - inner[0] - 8.0).min(90.0), &all);
         p.line([inner[0], block], [inner[2] - BLOCK[0], block], pen(0.35));
-        let title = job.title(l("Çubuk kesim planı", "Bar cutting plan"), if job.number.is_empty() { &job.project } else { &job.number }, n + 1, pages);
+        let title = job.title(
+            l("Çubuk kesim planı", "Bar cutting plan", "Schnittplan für Stangen"),
+            if job.number.is_empty() { &job.project } else { &job.number },
+            n + 1,
+            pages,
+        );
         frame.title(&title, &job.brand);
         out.push(frame.page);
     }
@@ -651,32 +662,32 @@ fn stamp(p: &mut Page, code: Option<&Matrix>, text: &str, [x, y, side]: [f64; 3]
 
 /// Kesim listesinin tablosu; `thumbs` çizilirken ilk sütun küçük resme ayrılır.
 pub fn cut_table(rows: &[Row], job: &Job) -> Table {
-    let l = |tr: &'static str, en: &'static str| job.lang.of(tr, en);
-    let c = |tr, en, kind| Column::new(l(tr, en), kind);
+    let l = |tr: &'static str, en: &'static str, de: &'static str| job.lang.of(tr, en, de);
+    let c = |tr, en, de, kind| Column::new(l(tr, en, de), kind);
     // Satırlarda bir parçanın, toplamda istenen adedin değeri.
-    let wanted = l("İstenen", "Wanted");
+    let wanted = l("İstenen", "Wanted", "Soll");
     let columns = vec![
-        c("No", "No.", Kind::Integer),
-        c("Parça no", "Part number", Kind::Text),
-        c("Rev.", "Rev.", Kind::Text),
-        c("Ad", "Name", Kind::Text),
-        c("Müşteri", "Customer", Kind::Text),
-        c("İş emri", "Work order", Kind::Text),
-        c("Termin", "Due", Kind::Date),
-        c("İstenen", "Wanted", Kind::Integer).sum(),
-        c("Yerleşen", "Nested", Kind::Integer).sum(),
-        c("Kalan", "Left", Kind::Integer).sum(),
-        c("En (mm)", "Width (mm)", Kind::Number(2)),
-        c("Boy (mm)", "Height (mm)", Kind::Number(2)),
-        c("Net en (mm)", "Finished width (mm)", Kind::Number(2)),
-        c("Net boy (mm)", "Finished height (mm)", Kind::Number(2)),
-        c("Kenar bandı", "Edge band", Kind::Text),
-        c("Yüz", "Faces", Kind::Text),
-        c("Ağırlık (kg)", "Weight (kg)", Kind::Number(3)).sum_by(wanted),
-        c("Kesim (m)", "Cut (m)", Kind::Number(3)).sum_by(wanted),
-        c("Delme", "Pierces", Kind::Integer).sum_by(wanted),
-        c("Tahmini süre (dk)", "Est. time (min)", Kind::Number(2)).sum_by(wanted),
-        c("Sonraki işlem", "Next operation", Kind::Text),
+        c("No", "No.", "Nr.", Kind::Integer),
+        c("Parça no", "Part number", "Teilenummer", Kind::Text),
+        c("Rev.", "Rev.", "Rev.", Kind::Text),
+        c("Ad", "Name", "Name", Kind::Text),
+        c("Müşteri", "Customer", "Kunde", Kind::Text),
+        c("İş emri", "Work order", "Arbeitsauftrag", Kind::Text),
+        c("Termin", "Due", "Termin", Kind::Date),
+        c("İstenen", "Wanted", "Soll", Kind::Integer).sum(),
+        c("Yerleşen", "Nested", "Gelegt", Kind::Integer).sum(),
+        c("Kalan", "Left", "Offen", Kind::Integer).sum(),
+        c("En (mm)", "Width (mm)", "Breite (mm)", Kind::Number(2)),
+        c("Boy (mm)", "Height (mm)", "Höhe (mm)", Kind::Number(2)),
+        c("Net en (mm)", "Finished width (mm)", "Fertigbreite (mm)", Kind::Number(2)),
+        c("Net boy (mm)", "Finished height (mm)", "Fertighöhe (mm)", Kind::Number(2)),
+        c("Kenar bandı", "Edge band", "Kantenband", Kind::Text),
+        c("Yüz", "Faces", "Seiten", Kind::Text),
+        c("Ağırlık (kg)", "Weight (kg)", "Gewicht (kg)", Kind::Number(3)).sum_by(wanted),
+        c("Kesim (m)", "Cut (m)", "Schnitt (m)", Kind::Number(3)).sum_by(wanted),
+        c("Delme", "Pierces", "Einstiche", Kind::Integer).sum_by(wanted),
+        c("Tahmini süre (dk)", "Est. time (min)", "Gesch. Zeit (min)", Kind::Number(2)).sum_by(wanted),
+        c("Sonraki işlem", "Next operation", "Nächster Arbeitsgang", Kind::Text),
     ];
     let round = |v: f64| (v * 1e6).round() / 1e6;
     let rows = rows
@@ -709,7 +720,7 @@ pub fn cut_table(rows: &[Row], job: &Job) -> Table {
             ]
         })
         .collect();
-    Table { title: l("Kesim listesi", "Cut list").into(), columns, rows }.without_empty()
+    Table { title: l("Kesim listesi", "Cut list", "Schnittliste").into(), columns, rows }.without_empty()
 }
 
 pub fn cut_list(rows: &[Row], job: &Job) -> Vec<Page> {
@@ -732,7 +743,7 @@ const SMALL: f64 = 2.5;
 /// Her tablo için ortak liste sayfası: firma başlığı, iş bilgisi, sayfalara bölünen tablo.
 /// `picture`: ilk sütundan sonra çizilecek küçük resmin satır yüksekliği ve çizimi.
 pub fn table_pages(table: &Table, job: &Job, picture: Option<Picture>) -> Vec<Page> {
-    let l = |tr, en| job.lang.of(tr, en);
+    let l = |tr, en, de| job.lang.of(tr, en, de);
     let [long, short] = job.paper.size();
     let [pw, ph] = if job.portrait { [short, long] } else { [long, short] };
     let (x0, x1, top, bottom) = (15.0, pw - 10.0, 10.0, ph - 12.0);
@@ -813,13 +824,13 @@ pub fn table_pages(table: &Table, job: &Job, picture: Option<Picture>) -> Vec<Pa
         p.text(Text::new(left, top + 5.5, 4.4, &job.brand.company).bold(true).within_from(pw * 0.5 - left, SMALL));
         p.text(Text::new(left, top + 10.0, SMALL, &job.brand.contact).color(GRAY).within_from(pw * 0.6 - left, SMALL));
         p.text(Text::new(x1, top + 5.5, 5.2, &table.title).bold(true).right().within_from(pw * 0.42, SMALL));
-        p.text(Text::new(x1, top + 10.0, 2.6, format!("{} {} / {count}", l("Sayfa", "Page"), n + 1)).color(GRAY).right());
+        p.text(Text::new(x1, top + 10.0, 2.6, format!("{} {} / {count}", l("Sayfa", "Page", "Seite"), n + 1)).color(GRAY).right());
         p.rect(x0, top + 14.5, x1 - x0, 0.8, Some(accent), None);
         let facts = [
-            (l("Proje", "Project"), job.project.clone()),
-            (l("Belge no", "Document no."), job.number.clone()),
+            (l("Proje", "Project", "Projekt"), job.project.clone()),
+            (l("Belge no", "Document no.", "Dokument-Nr."), job.number.clone()),
             (
-                l("Malzeme", "Material"),
+                l("Malzeme", "Material", "Material"),
                 [job.material(), if job.thickness > 0.0 { format!("{} mm", job.n(job.thickness, 2)) } else { String::new() }]
                     .into_iter()
                     .filter(|s| !s.is_empty())
@@ -827,19 +838,19 @@ pub fn table_pages(table: &Table, job: &Job, picture: Option<Picture>) -> Vec<Pa
                     .join(" · "),
             ),
             (
-                l("Süre tahmini", "Time estimate"),
+                l("Süre tahmini", "Time estimate", "Zeitschätzung"),
                 job.pace.map_or_else(String::new, |p| {
                     format!(
                         "{}, {} {} {}",
                         job.rate(&p),
-                        if job.sawn { l("kesim başına", "per cut") } else { l("delme", "pierce") },
+                        if job.sawn { l("kesim başına", "per cut", "je Schnitt") } else { l("delme", "pierce", "Einstechen") },
                         job.n(p.pierce, 1),
-                        l("sn", "s")
+                        l("sn", "s", "s")
                     )
                 }),
             ),
-            (l("Tarih", "Date"), date(&job.date, job.lang)),
-            (l("Hazırlayan", "Prepared by"), job.drawn_by.clone()),
+            (l("Tarih", "Date", "Datum"), date(&job.date, job.lang)),
+            (l("Hazırlayan", "Prepared by", "Erstellt von"), job.drawn_by.clone()),
         ];
         let shown: Vec<_> = facts.into_iter().filter(|f| !f.1.is_empty()).collect();
         for (i, (name, value)) in shown.iter().enumerate() {
@@ -905,7 +916,13 @@ pub fn table_pages(table: &Table, job: &Job, picture: Option<Picture>) -> Vec<Pa
                     // Satırlar parça başına, toplam istenen adedin tamamıdır; ayrım yazıda görünür.
                     let weighted = table.columns.iter().any(|c| c.by.is_some());
                     p.text(
-                        Text::new(x + pad, y + 4.4, body, if weighted { l("Toplam (× adet)", "Total (× quantity)") } else { l("Toplam", "Total") }).bold(true),
+                        Text::new(
+                            x + pad,
+                            y + 4.4,
+                            body,
+                            if weighted { l("Toplam (× adet)", "Total (× quantity)", "Gesamt (× Stückzahl)") } else { l("Toplam", "Total", "Gesamt") },
+                        )
+                        .bold(true),
                     );
                 }
                 x += w + if c == 0 { thumb } else { 0.0 };
@@ -945,7 +962,7 @@ pub struct RemnantInfo {
 }
 
 pub fn remnant(r: &RemnantInfo, job: &Job) -> Page {
-    let l = |tr, en| job.lang.of(tr, en);
+    let l = |tr, en, de| job.lang.of(tr, en, de);
     let portrait = job.portrait && job.paper.small();
     let mut frame = Frame::new(job.paper, portrait, false, job.lang);
     let inner = frame.inner;
@@ -964,25 +981,25 @@ pub fn remnant(r: &RemnantInfo, job: &Job) -> Page {
     if let Some([x, y]) = usable_at(&ring, r.usable) {
         let a = view.at([x, y + r.usable[1]]);
         p.rect(a[0], a[1], r.usable[0] * k, r.usable[1] * k, None, Some(pen(0.25).dash(&[3.0, 1.2])));
-        let text = format!("{} {} × {}", l("Kullanılabilir", "Usable"), job.n(r.usable[0], 1), job.n(r.usable[1], 1));
+        let text = format!("{} {} × {}", l("Kullanılabilir", "Usable", "Nutzbar"), job.n(r.usable[0], 1), job.n(r.usable[1], 1));
         p.text(Text::new(a[0] + r.usable[0] * k / 2.0, a[1] + r.usable[1] * k / 2.0 + 1.2, 3.2, text).center().within(r.usable[0] * k - 3.0));
     }
     simple(p, &view, DimKind::Top, 7.0, 3.4, job.lang);
     simple(p, &view, DimKind::Left, 7.0, 3.4, job.lang);
     let material = [r.material.as_str(), r.grade.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ");
     let all = [
-        (l("Artık kimliği", "Remnant ID"), r.code.clone()),
-        (l("Ana plaka", "Parent sheet"), r.parent.clone()),
-        (l("Malzeme", "Material"), material),
-        (l("Kalınlık", "Thickness"), if r.thickness > 0.0 { format!("{} mm", job.n(r.thickness, 2)) } else { String::new() }),
-        (l("Döküm no", "Heat no."), r.heat.clone()),
-        (l("Dış ölçü", "Overall size"), format!("{} × {}", job.n(r.width, 1), job.n(r.height, 1))),
-        (l("Alan", "Area"), format!("{} m²", job.n(r.area / 1e6, 3))),
-        (l("Ağırlık", "Weight"), r.weight.map_or_else(String::new, |v| format!("{} kg", job.n(v, 2)))),
-        (l("Değer", "Value"), r.value.clone()),
-        (l("Yeri", "Location"), r.location.clone()),
-        (l("Tarih", "Date"), date(&r.date, job.lang)),
-        (l("Ölçek", "Scale"), ratio(k)),
+        (l("Artık kimliği", "Remnant ID", "Rest-Nr."), r.code.clone()),
+        (l("Ana plaka", "Parent sheet", "Ursprungsplatte"), r.parent.clone()),
+        (l("Malzeme", "Material", "Material"), material),
+        (l("Kalınlık", "Thickness", "Dicke"), if r.thickness > 0.0 { format!("{} mm", job.n(r.thickness, 2)) } else { String::new() }),
+        (l("Döküm no", "Heat no.", "Schmelze Nr."), r.heat.clone()),
+        (l("Dış ölçü", "Overall size", "Außenmaß"), format!("{} × {}", job.n(r.width, 1), job.n(r.height, 1))),
+        (l("Alan", "Area", "Fläche"), format!("{} m²", job.n(r.area / 1e6, 3))),
+        (l("Ağırlık", "Weight", "Gewicht"), r.weight.map_or_else(String::new, |v| format!("{} kg", job.n(v, 2)))),
+        (l("Değer", "Value", "Wert"), r.value.clone()),
+        (l("Yeri", "Location", "Lagerort"), r.location.clone()),
+        (l("Tarih", "Date", "Datum"), date(&r.date, job.lang)),
+        (l("Ölçek", "Scale", "Maßstab"), ratio(k)),
     ];
     let code = qr(&r.code).ok();
     if portrait {
@@ -996,9 +1013,9 @@ pub fn remnant(r: &RemnantInfo, job: &Job) -> Page {
         stamp(p, code.as_ref(), &r.code, [(panel[0] + panel[2] - side) / 2.0, y + 5.0, side]);
     }
     let title = Title {
-        title: l("Artık plaka", "Remnant").into(),
+        title: l("Artık plaka", "Remnant", "Reststück").into(),
         date: if job.date.is_empty() { r.date.clone() } else { job.date.clone() },
-        ..job.title(l("Artık föyü", "Remnant sheet"), &r.code, 1, 1)
+        ..job.title(l("Artık föyü", "Remnant sheet", "Restblatt"), &r.code, 1, 1)
     };
     frame.title(&title, &job.brand);
     frame.page

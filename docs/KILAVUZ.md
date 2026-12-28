@@ -1,6 +1,6 @@
 # SmartNestPro kullanım kılavuzu
 
-[English](GUIDE.md) · [Kurulum](../README.md#kurulum) · [Kullanım koşulları](KULLANIM-KOSULLARI.md)
+[English](GUIDE.md) · [Kurulum](../README.tr.md#kurulum) · [Kullanım koşulları](KULLANIM-KOSULLARI.md)
 
 ## İlk açılış
 

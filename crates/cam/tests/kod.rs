@@ -294,6 +294,18 @@ fn dar_yarik_denetleyici_telafisine_verilmez() {
 }
 
 /// Post betiği dosyaya, ağa ve saate erişemez; sonsuz döngüsü ve bellek taşkını durdurulur.
+/// Hazır post'ların her ayarı ve notu üç dilde yazılıdır.
+#[test]
+fn postlar_uc_dilli() {
+    for id in ["qtplasmac", "grbl", "edge", "iso"] {
+        let m = post(id).meta;
+        for t in m.properties.iter().flat_map(|p| p.options.iter().map(|o| &o.label).chain([&p.label])) {
+            assert!(t.de.as_deref().is_some_and(|d| !d.is_empty()), "{id}: {}", t.en);
+        }
+        assert_eq!(m.notes.de.unwrap().len(), m.notes.en.len(), "{id}");
+    }
+}
+
 #[test]
 fn betik_korumali_alanda() {
     for name in ["std", "os", "require", "fetch", "process", "Deno", "XMLHttpRequest", "WebSocket", "setTimeout", "print", "console"] {

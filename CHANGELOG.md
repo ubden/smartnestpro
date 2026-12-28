@@ -2,15 +2,23 @@
 
 ## 1.0.1
 
-Windows paketinde iki küçük düzeltme; yerleşim ve çıktılar aynı. / Two small fixes in the Windows package; nesting and output are unchanged.
+Almanca, ekran kartı olmadan çizim ve Windows paketinde iki küçük düzeltme. / German, drawing without a graphics card, and two small fixes in the Windows package.
 
 **Türkçe**
 
+- Program Almanca da konuşur: arayüz, iletiler, teknik resim, föy, etiket, teklif, liste ve örnek işler. Almanca başlıklı Excel ve CSV listeleri de tanınır.
+- Ekran kartı veya WebGL2 kullanılamıyorsa yerleşim yine çizilir; eskiden yalnız "WebGL2" yazıyordu.
+- Tarayıcı demosunun üstünde, demo olduğunu ve ücretsiz tam sürümü gösteren kalıcı bir satır var.
+- README artık İngilizce açılır; Türkçesi `README.tr.md`, Almancası `README.de.md`.
 - `winget uninstall` programı pencere açmadan, sessizce kaldırır. Projelerin ve ayarların yerinde kalır.
 - `snp.exe` ve `snp-saw.exe` dosyalarının özelliklerinde ürün adı ve sürüm yazar.
 
 **English**
 
+- The app now speaks German too: interface, messages, technical drawings, reports, labels, quotes, lists and sample jobs. Excel and CSV lists with German headings are recognised.
+- The nesting is drawn even when no graphics card or WebGL2 is available; before, only the word "WebGL2" appeared.
+- The browser demo has a permanent line at the top saying that it is a demo and where to get the free full version.
+- The README opens in English; Turkish is in `README.tr.md`, German in `README.de.md`.
 - `winget uninstall` removes the program silently, without opening a window. Your projects and settings stay.
 - The file properties of `snp.exe` and `snp-saw.exe` show the product name and version.
 

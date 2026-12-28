@@ -1,3 +1,4 @@
+export type Language = "tr" | "en" | "de";
 export type Op = "cut" | "mark" | "bend" | "ignore";
 export type Rotation =
   | { kind: "free" }
@@ -83,7 +84,7 @@ export interface Search {
   advice: { idle: number; gain: number | null } | null; scenario: number | null; waiting: number[];
 }
 export interface Settings {
-  ready: boolean; language: "tr" | "en"; unit: "mm" | "inch"; machine: string; sector: string; currency: string;
+  ready: boolean; language: Language; unit: "mm" | "inch"; machine: string; sector: string; currency: string;
   theme: "system" | "light" | "dark"; nest: Nest; plates: Plate[]; paper: "a4" | "a3" | "ansi_a" | "ansi_b";
   simple: boolean; updates: boolean | null; materials: Material[]; process: Process; quote: Quote; cam: Cam;
 }
@@ -108,11 +109,12 @@ export interface Verified { mark: string; post: string; model: string; date: str
 export interface Cam {
   rules: Rules | null; post: string; props: Record<string, Record<string, string | number | boolean>>; kerf: number | null; mark_power: number; approved: string[]; verified: Verified[];
 }
-export interface Local { tr: string; en: string }
+/** Kullanıcının kendi post'unda Almanca olmayabilir; o zaman İngilizcesi görünür. */
+export interface Local { tr: string; en: string; de?: string }
 export interface PostProperty { id: string; kind: "number" | "switch" | "text" | "choice"; default: string | number | boolean; label: Local; options: { id: string; label: Local }[]; min?: number; for: Machining[] }
 export interface Post {
   key: string; own: boolean; status: "community" | "simulated" | "verified"; verified: Verified | null; mark: string; approved: boolean;
-  meta: { id: string; name: string; version: string; processes: Machining[]; extension: string; units: ("mm" | "inch")[]; kerf: string[]; properties: PostProperty[]; notes: { tr: string[]; en: string[] }; sources: string[] };
+  meta: { id: string; name: string; version: string; processes: Machining[]; extension: string; units: ("mm" | "inch")[]; kerf: string[]; properties: PostProperty[]; notes: { tr: string[]; en: string[]; de?: string[] }; sources: string[] };
 }
 export interface Tech {
   process: Machining; material: string; thickness: number; kerf: number; lead: number; speed: number; mark: number; pierce: number; number: number;

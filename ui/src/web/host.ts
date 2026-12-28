@@ -28,8 +28,7 @@ function search(id: number, module: WebAssembly.Module, request: string) {
 
 /** Çekirdek çöktüyse sayfa yenilenir; son iş kurtarma dosyasından geri gelir. */
 function broken(detail: string) {
-  const tr = document.documentElement.lang !== "en";
-  const e: Failure = { message: tr ? "Demo durdu. Sayfayı yenile; işin tarayıcında saklı, geri açılır." : "The demo stopped. Reload the page; your work is kept in the browser and will reopen.", detail };
+  const e: Failure = { message: { tr: "Demo durdu. Sayfayı yenile; işin tarayıcında saklı, geri açılır.", de: "Die Demo wurde angehalten. Laden Sie die Seite neu; Ihre Arbeit ist im Browser gespeichert und öffnet sich wieder." }[document.documentElement.lang] ?? "The demo stopped. Reload the page; your work is kept in the browser and will reopen.", detail };
   waiting.forEach((w) => w.fail(e));
   waiting.clear();
 }

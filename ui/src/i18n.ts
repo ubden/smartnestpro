@@ -4,7 +4,7 @@ import * as cam from "./texts/cam";
 import * as giris from "./texts/giris";
 import * as hakkinda from "./texts/hakkinda";
 import * as sektor from "./texts/sektor";
-import type { Settings } from "./types";
+import type { Language, Settings } from "./types";
 
 const tr = {
   ...atolye.tr, ...belge.tr, ...cam.tr, ...giris.tr, ...hakkinda.tr, ...sektor.tr,
@@ -90,7 +90,51 @@ const en: Record<Text, string> = {
   w_loose_marks: "{0} marking lines are not inside any part and will not be nested.", w_self_crossing: "{0} outlines cross themselves and will not be nested.", w_skipped: "Not converted to geometry: {0}",
 };
 
-let language: Settings["language"] = "tr";
+const de: Record<Text, string> = {
+  ...atolye.de, ...belge.de, ...cam.de, ...giris.de, ...hakkinda.de, ...sektor.de,
+  parts: "Teile", sheets: "Platten", sheet: "Platte", layout: "Nesting", addFiles: "Dateien hinzufügen", nest: "Verschachteln", nestMore: "Weitersuchen",
+  stop: "Anhalten", export: "Ausgeben", save: "Speichern", saveAs: "Speichern unter", open: "Projekt öffnen", newProject: "Neues Projekt", undo: "Rückgängig", redo: "Wiederholen",
+  settings: "Einstellungen", company: "Firmendaten", commands: "Befehle", search: "Befehl suchen", noCommand: "Kein passender Befehl", untitled: "Unbenanntes Projekt",
+  dropTitle: "Zeichnungen hier ablegen", dropText: "DXF, DWG, SVG, PDF, AI, LightBurn oder eine Excel-Liste: eine Datei, mehrere Dateien oder ein Ordner.", choose: "Dateien wählen", trySample: "Beispielauftrag ausprobieren",
+  recent: "Letzte Projekte", dropNow: "Zum Hinzufügen loslassen", reading: "Dateien werden gelesen…", unread: "Nicht lesbare Dateien",
+  checkSizes: "Stimmen die Maße?", checkSizesText: "Eine falsche Einheit kostet Material. Prüfen Sie das wirkliche Maß jeder Zeichnung.",
+  sizesOk: "Maße stimmen, verschachteln", sizesOkOnly: "Nur bestätigen", unitFile: "Einheit steht in der Datei", unitHint: "Einheit aus einem Hinweis abgeleitet", unitAssumed: "Einheit unbekannt, mm angenommen",
+  scale: "Maßstab", layers: "Layer", object: "Objekte", repairs: "Reparaturen", noRepairs: "Keine Reparatur nötig.", warnings: "Warnungen", back: "Zurück",
+  cut: "Schneiden", mark: "Markieren", bend: "Biegen", ignore: "Ignorieren", before: "Wie in der Datei", after: "Repariert", details: "Ansehen", remove: "Entfernen",
+  duplicate: "Übereinanderliegende Kopie entfernt", gap: "Lücke geschlossen", bridge: "Haltesteg, bleibt in der Ausgabe offen", ask: "Hier ist eine Lücke. Schließen?", openLine: "Offen gebliebene Linie",
+  undoFix: "Rückgängig", redoFix: "Erneut anwenden", closeGap: "Schließen",
+  piece: "Teile", copies: "Stück", quantity: "Stückzahl", name: "Name", size: "Maß", hole: "Loch", holes: "Löcher", bridges: "Stege", selected: "ausgewählt",
+  noParts: "In dieser Zeichnung wurde keine geschlossene Schnittlinie gefunden.", exception: "Nur für dieses Teil", useDefault: "Zurück zur Vorgabe", blockedTag: "passt nicht",
+  rotation: "Drehung", free: "Frei", quarter: "90°", grain: "Maserung (0/180°)", fixed: "Fest", list: "Winkelliste", mirror: "Spiegeln erlaubt",
+  gapLabel: "Teileabstand", edgeLabel: "Randabstand", secondsLabel: "Zeit", secondsUnit: "s", partDefault: "Vorgabe für Teile",
+  repeatable: "Jedes Mal dasselbe Ergebnis",
+  width: "Breite", height: "Höhe", stock: "Lager", addPlate: "Platte hinzufügen", turnPlate: "Platte drehen",
+  utilization: "Ausnutzung", used: "Verbraucht", placed: "Gelegt",
+  searching: "Suche läuft", searchTitle: "Suche", full: "belegt", restOf: "Rest", drawing: "Zeichnungsdetails", drawingText: "Layer, Maß und Reparaturen können Sie hier ändern.", ready: "Fertig",
+  blockedOne: "{0} passt auf keine Platte: nötig sind mindestens {1} × {2}.", blockedTurn: "Mit gedrehter Platte passt es.", blockedMany: "{0} Teile passen nicht", unplaced: "Nicht gelegt",
+  stale: "Dieses Nesting ist veraltet. Ein Teil, eine Platte oder eine Einstellung wurde danach geändert.", staleShort: "veraltet", staleTitle: "Dieses Nesting ist veraltet", unconfirmed: "Maß nicht bestätigt",
+  fit: "Einpassen", zoomIn: "Vergrößern", zoomOut: "Verkleinern", all: "Alle",
+  format: "Format",
+  polyline: "Kurven in Polylinien umwandeln", polylineText: "Für Maschinen, die keine Splines lesen; Abweichung 0,01 mm.", outline: "Plattenrand mit ausgeben",
+  preview: "Vorschau", number: "Dokument-Nr.", material: "Material", exported: "Gespeichert: {0}", staleExport: "Dieses Nesting entstand mit älteren Einstellungen. Trotzdem ausgeben?", exportAnyway: "Trotzdem ausgeben",
+  paper: "Papier", cancel: "Abbrechen", close: "Schließen", saved: "Gespeichert", dontSave: "Nicht speichern", unsavedTitle: "Änderungen speichern?", unsavedText: "Ohne Speichern gehen die letzten Änderungen an diesem Projekt verloren.",
+  recoverTitle: "Nicht gespeicherte Arbeit gefunden", recoverText: "Das Programm wurde beim letzten Mal unerwartet beendet. Sie können dort weitermachen, wo Sie aufgehört haben.", recover: "Arbeit wiederherstellen", discard: "Löschen",
+  language: "Sprache", unit: "Einheit", inch: "Zoll", currency: "Währung", theme: "Design", system: "System", light: "Hell", dark: "Dunkel",
+  welcome: "Willkommen", welcomeText: "Drei kurze Schritte; alles lässt sich später ändern.", sectorTitle: "Was schneiden Sie?", machineTitle: "Mit welcher Maschine?", presetNote: "Abstände und Plattenmaße sind Startwerte; passen Sie sie an Ihre Maschine an.",
+  next: "Weiter", finish: "Starten",
+  companyTitle: "Angaben auf Ausdrucken", companyText: "Wird in Schriftfeldern verwendet und verlässt Ihren Rechner nie. Sie können es leer lassen.",
+  companyName: "Firmenname", address: "Anschrift", phone: "Telefon", email: "E-Mail", taxOffice: "Finanzamt", taxNo: "Steuer-Nr.", drawnBy: "Erstellt von", approvedBy: "Genehmigt von",
+  defaultsText: "Neue Projekte beginnen mit diesen Werten.", saveDefaults: "Aktuelle Platten und Abstände als Vorgabe speichern", general: "Allgemein", engines: "Rechenverfahren",
+  badNumber: "Ungültige Zahl", selectAll: "Alles auswählen", deletePart: "Teil löschen", showParts: "Teile zeigen", showLayout: "Nesting zeigen", project: "Projekt",
+  w_recovered: "Die Datei war beschädigt; der lesbare Teil wurde geladen: {0}", w_model_space_guessed: "Der Modellbereich war nicht gekennzeichnet und musste geschätzt werden.", w_count_mismatch: "Einige Objekte der Datei konnten nicht gelesen werden: {0}", w_zero_length: "{0} Objekte ohne Länge wurden übersprungen.",
+  w_bad_numbers: "{0} Objekte mit ungültigen Koordinaten wurden übersprungen.", w_svg_clip: "Die Schnittmaske wurde nicht angewendet; die ganze Zeichnung wurde geladen.", w_open_cuts: "{0} offene Schnittlinien liegen in keinem Teil und werden nicht verschachtelt.", w_inner_cuts: "{0} offene Schnittlinien liegen in einem Teil und bewegen sich mit ihm.",
+  w_loose_marks: "{0} Markierlinien liegen in keinem Teil und werden nicht verschachtelt.", w_self_crossing: "{0} Konturen kreuzen sich selbst und werden nicht verschachtelt.", w_skipped: "Nicht in Geometrie umgewandelt: {0}",
+};
+
+const TEXTS: Record<Language, Record<Text, string>> = { tr, en, de };
+/** Dilin sayı ve tarih yazımı. */
+const LOCALE: Record<Language, string> = { tr: "tr-TR", en: "en-GB", de: "de-DE" };
+let language: Language = "tr";
 let unit: Settings["unit"] = "mm";
 
 export function setLocale(s: Pick<Settings, "language" | "unit">) {
@@ -105,12 +149,18 @@ export const count = (n: number, noun: Text) => single(`${n} ${t(noun)}`);
 
 const ONE = /(?<![\d.,])1 (label|remnant|warning|stage|sheet|program|row|revision|record|project|pc|pass(?=es)|part|piece|page|outline|order|object|line|file|cut|curve|cell|arc|hour|bridge|hole)(?:e?s)\b(?: (are|were|have|do)\b)?/g;
 
+const EIN: Record<string, string> = {Teile: "Teil", Platten: "Platte", Löcher: "Loch", Stege: "Steg", Seiten: "Seite", Dateien: "Datei", Zeilen: "Zeile", Zellen: "Zelle", Warnungen: "Warnung", Objekte: "Objekt", Programme: "Programm", Aufträge: "Auftrag", Projekten: "Projekt", Revisionen: "Revision", Stufen: "Stufe", Etiketten: "Etikett", Schnitte: "Schnitt", Durchgänge: "Durchgang", Bögen: "Bogen", Kurven: "Kurve", Schnittlinien: "Schnittlinie", Markierlinien: "Markierlinie", Konturen: "Kontur", Datensätze: "Datensatz", Reste: "Rest", Tage: "Tag", Pflichtfelder: "Pflichtfeld"};
+const TUT: Record<string, string> = {werden: "wird", wurden: "wurde", sind: "ist", haben: "hat", passen: "passt", liegen: "liegt", kreuzen: "kreuzt", aktualisieren: "aktualisiert", kommen: "kommt", konnten: "konnte"};
+/** "1 Teile werden" → "1 Teil wird", "1 offene Schnittlinien liegen" → "1 offene Schnittlinie liegt". */
+const EINS = new RegExp(`(?<![\\d.,])1 (offene )?(${Object.keys(EIN).join("|")})(?![\\p{L}])(?: (${Object.keys(TUT).join("|")})(?![\\p{L}]))?`, "gu");
+
 const single = (s: string) =>
+  language === "de" ? s.replace(EINS, (_, open: string | undefined, noun: string, verb?: string) => `1 ${open ?? ""}${EIN[noun]}${verb ? ` ${TUT[verb]}` : ""}`) :
   language === "en" ? s.replace(ONE, (_, noun: string, verb?: string) => `1 ${noun}${verb ? { are: " is", were: " was", have: " has", do: " does" }[verb] : ""}`) : s;
 
 export function t(key: Text, ...args: (string | number)[]): string {
-  const s = args.reduce<string>((s, a, i) => s.replace(`{${i}}`, String(a)), (language === "en" ? en : tr)[key]);
-  // İngilizcede "1 parts" olmaz; Türkçede ad zaten tekildir.
+  const s = args.reduce<string>((s, a, i) => s.replace(`{${i}}`, String(a)), TEXTS[language][key]);
+  // İngilizcede "1 parts", Almancada "1 Teile" olmaz; Türkçede ad zaten tekildir.
   return single(s);
 }
 
@@ -124,19 +174,19 @@ export const unitName = () => (unit === "mm" ? "mm" : "in");
 const INCH = 25.4;
 
 export function num(v: number, digits = 1): string {
-  return v.toLocaleString(language === "en" ? "en-GB" : "tr-TR", { maximumFractionDigits: digits, useGrouping: Math.abs(v) >= 10_000 });
+  return v.toLocaleString(LOCALE[language], { maximumFractionDigits: digits, useGrouping: Math.abs(v) >= 10_000 });
 }
 
 /** Milimetreyi seçili birimde yazar; birim adı eklenmez. */
 export const len = (mm: number, digits?: number) => (unit === "mm" ? num(mm, digits ?? 1) : num(mm / INCH, digits ?? 3));
 export const size = (s: readonly number[]) => `${len(s[0]!)} × ${len(s[1]!)}`;
 export const area = (mm2: number) => (unit === "mm" ? `${num(mm2 / 1e6, 3)} m²` : `${num(mm2 / (INCH * 12) ** 2, 2)} ft²`);
-export const percent = (v: number) => (language === "en" ? `${num(v * 100)}%` : `%${num(v * 100)}`);
-export const money = (v: number, currency: string) => new Intl.NumberFormat(language === "en" ? "en-GB" : "tr-TR", { style: "currency", currency, maximumFractionDigits: 2 }).format(v);
+export const percent = (v: number) => ({ tr: `%${num(v * 100)}`, en: `${num(v * 100)}%`, de: `${num(v * 100)} %` })[language];
+export const money = (v: number, currency: string) => new Intl.NumberFormat(LOCALE[language], { style: "currency", currency, maximumFractionDigits: 2 }).format(v);
 /** `2026-12-31` veya `2026-12-31 14:05` → yerel yazım. */
 export const date = (s: string) => {
   const d = new Date(s.length > 10 ? s.replace(" ", "T") : `${s}T00:00`);
-  return Number.isNaN(+d) ? s : new Intl.DateTimeFormat(language === "en" ? "en-GB" : "tr-TR", { dateStyle: "medium", ...(s.length > 10 && { timeStyle: "short" }) }).format(d);
+  return Number.isNaN(+d) ? s : new Intl.DateTimeFormat(LOCALE[language], { dateStyle: "medium", ...(s.length > 10 && { timeStyle: "short" }) }).format(d);
 };
 /** `a3` → `A3`, `ansi_b` → `ANSI B` */
 export const paperOf = (p: string) => p.toUpperCase().replace("_", " ");
@@ -147,7 +197,7 @@ export const plain = (mm: number) => (unit === "mm" ? +mm.toFixed(4) : +(mm / IN
  * Anlaşılmayan girişte `null`.
  */
 export function parse(text: string, length = true): number | null {
-  const m = /^\s*([-+]?[\d.,\s]*\d(?:\s*\/\s*\d+)?|[-+]?[.,]\d+)\s*(mm|cm|m|in|inch|inç|"|”|ft|')?\s*$/i.exec(text);
+  const m = /^\s*([-+]?[\d.,\s]*\d(?:\s*\/\s*\d+)?|[-+]?[.,]\d+)\s*(mm|cm|m|in|inch|inç|zoll|"|”|ft|')?\s*$/i.exec(text);
   if (!m) return null;
   let body = m[1]!.trim();
   let value: number;

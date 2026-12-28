@@ -169,7 +169,7 @@ fn olculer_ust_uste_binmez() {
             let d = draw(&subject(&part, name), &sheet, &title(), &brand(), Lang::Tr);
             no_overlap(&format!("{name} {paper:?}"), &d);
             if paper.compact() {
-                save(&format!("resim-{name}-{paper:?}.pdf"), &pdf(&d.pages, name, true).unwrap());
+                save(&format!("resim-{name}-{paper:?}.pdf"), &pdf(&d.pages, name, Lang::Tr).unwrap());
             }
         }
     }
@@ -184,7 +184,7 @@ fn ornek_dosyalarin_resmi() {
         for (i, p) in parts.iter().enumerate().take(6) {
             let d = draw(&subject(p, "örnek"), &Sheet { paper: Paper::A3, ..Default::default() }, &title(), &brand(), Lang::Tr);
             no_overlap(&format!("örnek {f}/{i}"), &d);
-            save(&format!("ornek-{f}-{i}.pdf"), &pdf(&d.pages, "örnek", true).unwrap());
+            save(&format!("ornek-{f}-{i}.pdf"), &pdf(&d.pages, "örnek", Lang::Tr).unwrap());
         }
     }
 }
@@ -310,7 +310,7 @@ fn cerceve_ve_antet_olculeri() {
     let part = &shapes()[0].1;
     for paper in Paper::ALL {
         let d = draw(&subject(part, "braket"), &Sheet { paper, ..Default::default() }, &title(), &brand(), Lang::Tr);
-        let lines = pdf_lines(&pdf(&d.pages, "ölçü", true).unwrap());
+        let lines = pdf_lines(&pdf(&d.pages, "ölçü", Lang::Tr).unwrap());
         let [long, short] = paper.size();
         let (w, h) = if paper.small() { (short, long) } else { (long, short) };
         assert_eq!((d.pages[0].width, d.pages[0].height), (w, h));
@@ -436,11 +436,11 @@ fn foyler_ve_listeler() {
         let j = job(paper, portrait);
         let pages = report::nest(&sheets, &rows, &j);
         assert_eq!(pages.len(), 2);
-        save(&format!("foy-{name}.pdf"), &pdf(&pages, "Föy", true).unwrap());
+        save(&format!("foy-{name}.pdf"), &pdf(&pages, "Föy", Lang::Tr).unwrap());
         let list = report::cut_list(&rows, &j);
         assert_eq!(list.len(), 1);
         assert!(smallest(&list[0]) >= 7.0 * 25.4 / 72.0, "{name}: {}", smallest(&list[0]));
-        save(&format!("liste-{name}.pdf"), &pdf(&list, "Liste", true).unwrap());
+        save(&format!("liste-{name}.pdf"), &pdf(&list, "Liste", Lang::Tr).unwrap());
         let remnant = report::remnant(
             &RemnantInfo {
                 code: "A-0007".into(),
@@ -461,14 +461,14 @@ fn foyler_ve_listeler() {
             },
             &j,
         );
-        save(&format!("artik-{name}.pdf"), &pdf(&[remnant], "Artık", true).unwrap());
+        save(&format!("artik-{name}.pdf"), &pdf(&[remnant], "Artık", Lang::Tr).unwrap());
     }
     // 200 satır: sayfalara bölünür, her satır bir kez yazılır.
     let long: Vec<Row> = (0..200).map(|i| rows[i % rows.len()].clone()).collect();
     let pages = report::cut_list(&long, &job(Paper::A4, false));
     let numbers: usize = (1..=200).filter(|n| pages.iter().flat_map(Page::texts).any(|t| t.text == n.to_string())).count();
     assert!(pages.len() > 10 && numbers == 200);
-    save("liste-uzun.pdf", &pdf(&pages, "Liste", true).unwrap());
+    save("liste-uzun.pdf", &pdf(&pages, "Liste", Lang::Tr).unwrap());
     save("plaka.png", &report::image(&sheets[1]).png(8.0).unwrap());
     save("kesim.xlsx", &xlsx(&[report::cut_table(&rows, &job(Paper::A4, false))], "Çağdaş Şase", Lang::Tr).unwrap());
     save("kesim.csv", &report::cut_table(&rows, &job(Paper::A4, false)).csv(Lang::Tr));
@@ -612,7 +612,7 @@ fn etiketler() {
                     assert!(boxes[i + 1..].iter().all(|b| !overlap(a, b, -0.35)), "{size:?} {name}");
                 }
             }
-            save(&format!("etiket-{i}-{name}.pdf"), &pdf(&pages, "Etiket", true).unwrap());
+            save(&format!("etiket-{i}-{name}.pdf"), &pdf(&pages, "Etiket", Lang::Tr).unwrap());
             if grid.is_none() {
                 save(&format!("etiket-{i}-{name}.png"), &pages[0].png(12.0).unwrap());
                 for dots in [8, 12] {
@@ -708,7 +708,7 @@ fn liste_sayfaya_yayilir_ve_toplam_adetle_carpilir() {
     let page = &report::cut_list(&rows, &job)[0];
     assert!(smallest(page) >= 7.0 * 25.4 / 72.0, "7 puntodan küçük yazı: {}", smallest(page));
     // Tablonun çizgileri 15 mm'den 287 mm'ye uzanır: kullanılabilir genişliğin tamamı.
-    let lines = pdf_lines(&pdf(std::slice::from_ref(page), "Liste", true).unwrap());
+    let lines = pdf_lines(&pdf(std::slice::from_ref(page), "Liste", Lang::Tr).unwrap());
     assert!(lines.iter().filter(|l| (l[1].min(l[3]) - 15.0).abs() < 0.05 && (l[1].max(l[3]) - 287.0).abs() < 0.05).count() >= 4, "{lines:?}");
 }
 
@@ -734,5 +734,21 @@ fn kodlar() {
         m.draw(&mut p, 10.0, 5.0, [m.columns as f64 * 0.3, 20.0]);
         save(&format!("kod-{i}.png"), &p.png(20.0).unwrap());
         save(&format!("kod-{i}.txt"), t.as_bytes());
+    }
+}
+
+/// Almanca: ondalık virgül, gün önce tarih, `;` ayraç ve sonda yüzde.
+#[test]
+fn german_numbers_dates_and_label_fields() {
+    use snp_export::table::{date, number};
+    assert_eq!((Lang::new("de"), Lang::De.code()), (Lang::De, "de"));
+    assert_eq!((number(1234.5, 2, Lang::De), date("2026-12-31", Lang::De)), ("1234,5".into(), "31.12.2026".into()));
+    assert_eq!([Lang::Tr, Lang::En, Lang::De].map(|l| l.percent("65")), ["%65", "65%", "65 %"]);
+    let names = |of: fn(&(&'static str, &'static str, &'static str, bool)) -> &'static str| snp_export::label::FIELDS.iter().map(of).collect::<Vec<_>>();
+    // Bir ad iki alanı birden gösterirse etiket yanlış dolar.
+    let (tr, en, de) = (names(|f| f.0), names(|f| f.1), names(|f| f.2));
+    for (i, n) in de.iter().enumerate() {
+        assert!(n.is_ascii() && de.iter().filter(|x| x == &n).count() == 1, "{n}");
+        assert!(tr.iter().chain(&en).enumerate().all(|(k, x)| x != n || k % tr.len() == i), "{n}");
     }
 }

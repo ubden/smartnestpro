@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { call, failure, web } from "../api";
 import { camMeta } from "../cam";
-import { len, type Text, t, unitName } from "../i18n";
+import { getLanguage, len, type Text, t, unitName } from "../i18n";
 import { actions, notify, useApp } from "../store";
 import type { Cam, CamMeta, From, Local, Post, PostProperty, Rules, Verified } from "../types";
 import { Check, Choice, Icon, NumberField, Row, TextField } from "../ui";
 import { today } from "./Export";
 
-export const local = (x: Local) => (document.documentElement.lang === "en" ? x.en : x.tr);
+export const local = (x: Local) => x[getLanguage()] ?? x.en;
 const FROM: Record<From, Text> = { table: "fromTable", setting: "fromSetting", suggested: "fromSuggested" };
 
 /** Post'un nereye kadar denendiği. */
@@ -59,7 +59,7 @@ export function CamPage() {
       {post && (
         <>
           <p className="facts"><Status post={post} />.{post.meta.extension} · {post.meta.version}</p>
-          {(document.documentElement.lang === "en" ? post.meta.notes.en : post.meta.notes.tr).map((n) => <p className="note" key={n}>{n}</p>)}
+          {(post.meta.notes[getLanguage()] ?? post.meta.notes.en).map((n) => <p className="note" key={n}>{n}</p>)}
           {post.meta.properties.filter((p) => !p.for?.length || p.for.includes(m.process)).map((p) => <Property key={`${m.post}.${p.id}`} p={p} value={props[p.id] ?? p.default} onChange={(v) => save({ props: { ...c.props, [m.post]: { ...props, [p.id]: v } } })} />)}
           <Tried post={post} onChange={(v) => save({ verified: [...c.verified.filter((x) => x.mark !== post.mark), ...(v ? [v] : [])] })} />
           {!web && <p className="links">

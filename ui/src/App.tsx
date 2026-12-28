@@ -130,10 +130,11 @@ export function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  if (!s.boot || !s.view) return s.notice ? <p className="center">{s.notice.message}</p> : web ? <p className="center">{navigator.language.startsWith("tr") ? "SmartNestPro yükleniyor…" : "Loading SmartNestPro…"}</p> : null;
+  if (!s.boot || !s.view) return s.notice ? <p className="center">{s.notice.message}</p> : web ? <p className="center">{{ tr: "SmartNestPro yükleniyor…", de: "SmartNestPro wird geladen…" }[navigator.language.slice(0, 2)] ?? "Loading SmartNestPro…"}</p> : null;
   if (!s.boot.settings.ready) return <><Wizard /><Toasts /></>;
   const job = s.page === "job", some = job && (s.view.files.length > 0 || s.view.released.length > 0);
-  return (
+  return (<>
+    {web && <DemoBar />}
     <div className={`app${some ? "" : " bare"}`}>
       <Top />
       {some && <PartsPanel />}
@@ -152,7 +153,6 @@ export function App() {
       {some && <Inspector />}
       {some && !s.review.length && <Strip />}
       {desktop && !s.byStore && s.boot.settings.updates === null && <UpdateAsk />}
-      {web && !some && <DemoBar />}
       {(over || s.dropping) && <div className="dropping">{t("dropNow")}</div>}
       {s.dialog === "palette" && <Palette />}
       {s.dialog === "export" && <ExportDialog />}
@@ -190,5 +190,5 @@ export function App() {
         </Modal>
       )}
     </div>
-  );
+  </>);
 }

@@ -45,7 +45,16 @@ interface Batch { shape: string; board: number; items: number[]; offset: number;
 
 export const INK: Record<Op, string> = { cut: "--cut", mark: "--mark", bend: "--bend", ignore: "--faint" };
 
-export class Renderer {
+/** Sahneyi çizen: ekran kartıyla `Renderer`, WebGL2 yoksa `Flat`. */
+export interface Drawer {
+  theme(): void;
+  load(scene: Scene, selected: (it: Item) => boolean, faded: boolean): void;
+  lift(on: Set<number>, by: [number, number] | null): void;
+  draw(cam: Camera): void;
+  pace(ms: number): void;
+}
+
+export class Renderer implements Drawer {
   private gl: WebGL2RenderingContext;
   private fill: WebGLProgram;
   private line: WebGLProgram;

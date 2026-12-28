@@ -115,3 +115,62 @@ export const en: Record<keyof typeof tr, string> = {
   fromLibrary: "Add from library", findPart: "Search name, code or customer", noItems: "The library is empty", noItemsText: "Parts appear here when you turn them into an order or choose \"Add to library\" in the part panel.", oldUses: "old revision in {0} projects", revisionCount: "{0} revisions", usedIn: "Used in projects", oldRevision: "Rev. {0}, current is {1}", addToJob: "Add to job", otherMaterial: "Not added, the material does not match this job: {0}",
   materialsTitle: "Materials", addMaterial: "Add material", processText: "Time, cost and scenario comparison use these values.", speed: "Cutting speed", markSpeed: "Marking speed", rapid: "Rapid speed", pierceTime: "Pierce time", hourly: "Machine hourly rate", credit: "Remnant value ratio", leastRemnant: "Smallest remnant", minuteShort: "min",
 };
+
+export const de: Record<keyof typeof tr, string> = {
+  pages: "Seiten", pageJob: "Nesting", pageOrders: "Aufträge", pageStock: "Lager", pageLibrary: "Bibliothek",
+  tools: "Werkzeuge", toolMove: "Auswählen und verschieben", toolBox: "Rahmenauswahl", toolMeasure: "Messen", measureHint: "Zwei Punkte anklicken", turn90: "Um 90° drehen", turnBack: "Um 90° zurückdrehen", prevSheet: "Vorherige Platte", nextSheet: "Nächste Platte", clearPick: "Auswahl aufheben",
+  explain: "Erklärung: {0}", none: "keine", mixed: "gemischt", showExpert: "Alle Einstellungen zeigen", showSimple: "Nur Grundeinstellungen zeigen",
+
+  defectLabel: "Abstand zu Fehlern", targetLabel: "Zielausnutzung", groupLabel: "Gleiche Platte", groupNone: "Beliebig", groupOrder: "Gleicher Auftrag", groupCustomer: "Gleicher Kunde", remnantsFirst: "Reste zuerst",
+  mostLabel: "So viele wie möglich", asMany: "so viele wie möglich", fillerLabel: "Füllteil", priorityLabel: "Priorität", urgent: "Eilig", high: "Hoch", normal: "Normal", low: "Niedrig",
+  hintGap: "Mindestens so viel Material bleibt zwischen zwei Teilen. Die Schnittfuge ist darin enthalten.",
+  hintEdge: "Teile kommen dem Plattenrand nie näher als dieser Wert.",
+  hintDefect: "Abstand rund um eine Fehlstelle. Ohne Angabe gilt der Teileabstand.",
+  hintMargins: "Der Streifen, den eine Spannpratze hält. Dort wird kein Teil gelegt.",
+  hintRotation: "Die Winkel, in die ein Teil gedreht werden darf. Bei Material mit Maserung nur 0° und 180°.",
+  hintMirror: "Das Teil darf gewendet werden. Lassen Sie es aus, wenn sich die beiden Seiten unterscheiden.",
+  hintSeconds: "Wie lange nach dem besten Ergebnis gesucht wird. Das erste Nesting erscheint sofort und wird laufend besser.",
+  hintRepeatable: "Begrenzt den Rechenaufwand statt der Zeit; derselbe Auftrag ergibt immer dasselbe Ergebnis, große Aufträge können aber länger dauern.",
+  hintTarget: "Die Suche endet von selbst, sobald alle Teile liegen und diese Ausnutzung erreicht ist.",
+  hintRemnants: "Reste aus dem Lager werden gefüllt, bevor eine neue Platte angebrochen wird.",
+  hintGroup: "Teile eines Auftrags oder Kunden werden auf einer Platte nicht mit anderen gemischt.",
+  hintPriority: "Teile mit hoher Priorität kommen auf die Platten, die zuerst geschnitten werden.",
+  hintFiller: "Kommt nur in übrigen Platz; dafür wird nie eine neue Platte angebrochen.",
+  hintMost: "Füllt die Platte mit diesem Teil, statt eine feste Stückzahl zu legen.",
+  hintCount: "Wie viele Platten verwendet werden dürfen. Leer bedeutet ohne Grenze.",
+  hintPlate: "Maß der Platte vor dem Schneiden.",
+  hintDue: "Teile mit nahem Termin kommen auf die Platten, die zuerst geschnitten werden.",
+
+  outdated: "In der Bibliothek gibt es eine neuere Revision: {0}.", newRevision: "neu: {0}", refreshPart: "Aktualisieren", releasedOf: "{0} freigegeben; sie bleiben an ihrem Platz.", partInfo: "Angaben zum Teil",
+  code: "Code", customer: "Kunde", order: "Auftrag", nextOp: "Nächster Arbeitsgang", note: "Notiz", due: "Termin", toLibrary: "In die Bibliothek", keptItems: "{0} Teile sind in der Bibliothek.",
+  pickedTitle: "Auf der Platte ausgewählt: {0}", pickedText: "Zum Verschieben ziehen oder die Pfeiltasten benutzen; Alt gedrückt halten, um nicht einzurasten.", pin: "Fixieren", unpin: "Lösen", offSheet: "Von der Platte nehmen", turn: "Drehen", turnLeft: "Um {0}° nach links drehen", turnRight: "Um {0}° nach rechts drehen",
+  jobTitle: "Material", thickness: "Dicke", thicknessShort: "Dicke", densityLabel: "Dichte", noPlates: "Fügen Sie eine Platte hinzu oder wählen Sie eine aus dem Lager.", fromStock: "Aus dem Lager", remnant: "Rest", remnants: "Reste", plateMore: "Kosten, Pratzen, Fehler", costEach: "Stückkosten",
+  clamps: "Rand für Pratzen", left: "Links", bottom: "Unten", right: "Rechts", top: "Oben", defects: "Fehlstellen", addDefect: "Fehlstelle hinzufügen",
+  addMissing: "Nur fehlende ergänzen", addMissingText: "Kein gelegtes Teil wird bewegt; nur die fehlenden kommen in freien Platz und auf neue Platten.", canStop: "Sie können jetzt anhalten: seit {0} s keine Verbesserung, letzter Gewinn {1}.", canStopFirst: "Sie können jetzt anhalten: seit {0} s nichts Besseres gefunden.", allReleased: "Alle Teile sind freigegeben.",
+
+  whySize: "passt auf keine Platte", whySizeNeed: "zu groß, braucht mindestens {0} × {1}", whyAngle: "passt in den erlaubten Winkeln nicht", whyStock: "keine Platte mehr übrig", whyTime: "Zeit reichte nicht", whySpace: "kein Platz mehr", whyManual: "von Hand entfernt",
+  fixAngle: "Frei drehen", fixCount: "Plattengrenze aufheben", fixTime: "Zeit verdoppeln", fixManual: "Wieder legen",
+
+  release: "Freigeben", releaseTitle: "Zum Schneiden freigeben", releaseText: "Eine freigegebene Platte ist gesperrt, bekommt eine Nummer und wird im Lager reserviert. Spätere Nestings ändern sie nicht.", releaseNoStock: "Platten, die nicht aus dem Lager gewählt wurden, werden nicht abgebucht.", releaseUnsaved: "Das Projekt ist nicht gespeichert. Speichern Sie es nach der Freigabe, damit die Platten nicht verloren gehen.", releaseCount: "{0} Platten freigeben", releasedNow: "Freigegeben: {0}",
+  stateReleased: "Freigegeben", stateCut: "Geschnitten", releasedSince: "Freigegeben: {0}", cutSince: "Geschnitten. Freigegeben: {0}", markCut: "Als geschnitten markieren", undoCut: "Schnitt zurücknehmen", unrelease: "Freigabe zurücknehmen",
+  cutText: "Die Platte wird vom Lager abgebucht. Angekreuzte Reste kommen mit einer Nummer ins Lager.", cutDone: "{0} ist geschnitten.", remnantShape: "Form des Rests", rectangle: "Rechteck", trueShape: "Wirkliche Form", leastSide: "Kürzeste Seite", noRemnant: "Kein Rest, der größer ist.", value: "Wert", remnantLabel: "Restetikett", remnantSheet: "Datenblatt", label: "Etikett",
+
+  compare: "Vergleichen", compareTitle: "Varianten vergleichen", compareText: "Probieren Sie dieselben Teile mit anderen Einstellungen oder Platten und sehen Sie die Ergebnisse nebeneinander.", currentSettings: "Aktuelle Einstellungen", turnedSheet: "Gedrehte Platte", otherSheet: "Andere Platte aus dem Lager…", noScenarios: "Fügen Sie mindestens zwei Varianten hinzu.", inQueue: "wartet", notRun: "nicht probiert", best: "beste",
+  gapShort: "Abstand", cutTime: "Schnittzeit", pierces: "Einstiche", cutLength: "Schnittlänge", remnantArea: "Rest", remnantValue: "Restwert", cost: "Kosten", secondsEach: "Je Variante", runScenarios: "Probieren", runAgain: "Erneut probieren", compareNote: "Zeit und Kosten sind Schätzungen aus den Geschwindigkeiten und Sätzen in den Einstellungen.",
+  versions: "Versionen", versionsText: "Den jetzigen Stand des Projekts unter einem Namen festhalten. Auch die Rückkehr zu einer Version lässt sich rückgängig machen.", versionName: "Name der Version", noVersions: "Noch keine Version festgehalten.", openStock: "Lager öffnen", saveVersion: "Festhalten", restore: "Zurückkehren", restored: "Wiederhergestellt: {0}",
+
+  makeOrder: "In Auftrag umwandeln", makeOrderText: "{0} Teile mit zusammen {1} Stück kommen in die Bibliothek und in einen neuen Auftrag.", onlySelected: "Nur ausgewählte Teile", alreadyOrdered: "Diese Teile gehören schon zu Auftrag {0}", orderMade: "{0} wurde angelegt.",
+  noCustomer: "Nicht gewählt", newCustomer: "Neuer Kunde…", editCustomer: "Kunde bearbeiten", customerName: "Name des Kunden", contact: "Ansprechpartner", layerHabit: "Gewohnte Layer", layerHabitText: "Die Bearbeitungen, die Sie in den Dateien dieses Kunden gewählt haben. Bei neuen Dateien werden sie von selbst vorgeschlagen.", habitTag: "Layer des Kunden übernommen",
+  findOrder: "Nummer, Kunde oder Teil suchen", showDone: "Erledigte zeigen", nestChosen: "{0} Aufträge verschachteln", newOrder: "Neuer Auftrag", noOrders: "Noch keine Aufträge", noOrdersText: "Wandeln Sie Zeichnungen unter der Teileliste in einen Auftrag um oder legen Sie hier einen leeren Auftrag an.", toJob: "Zum Nesting",
+  numberLabel: "Nummer", progress: "Geschnitten", state: "Stand", choose1: "{0} wählen", stLate: "Überfällig", stOpen: "Offen", stReleased: "Freigegeben", stDone: "Erledigt", stClosed: "Geschlossen", progressOf: "{0} geschnitten, {1} freigegeben, {2} insgesamt",
+  revisionOf: "Rev. {0}", noDrawing: "keine Zeichnung", lineState: "{0} geschnitten · {1} freigegeben · {2} offen", addLine2: "Teil aus der Bibliothek hinzufügen…", reopen: "Wieder öffnen", closeOrder: "Auftrag schließen", nestOrder: "Rest verschachteln",
+  orderAdded: "{0} Teile zum Projekt hinzugefügt.", orderNothing: "Nichts mehr hinzuzufügen.", orderMissing: "Ohne Zeichnung: {0}", orderOther: "Material passt nicht zu diesem Projekt: {0}. Legen Sie dafür ein neues Projekt an.",
+
+  programs: "Programme", summary: "Übersicht", findStock: "Code, Material, Fach, Schmelze", kind: "Art", fullSheets: "Ganze Platten", showEmpty: "Verbrauchte zeigen", newStock: "Neue Platte", noStock: "Keine Platten im Lager", noStockText: "Tragen Sie Ihre Platten ein; wählen Sie sie beim Nesting aus, nach dem Schneiden werden sie abgebucht.",
+  useInJob: "{0} Platten in diesem Projekt verwenden", count: "Anzahl", reserved: "Reserviert", place: "Platz", heat: "Schmelze Nr.", grade: "Güte", location: "Lagerort", shelf: "Fach", supplier: "Lieferant", onOrder: "Bestellt", stockUnit: "Einheit", created: "Angelegt: {0}", remnantOf: "Rest von {0}",
+  noPrograms: "Keine freigegebenen Platten", noProgramsText: "Jede aus einem Nesting freigegebene Platte steht hier mit ihrer Nummer.", releasedOn: "Freigegeben", cutOn: "Geschnitten", cancelProgram: "Freigabe zurücknehmen",
+  materialSummary: "Materialübersicht", sheetArea: "Plattenfläche", noMaterial: "Kein Material angegeben", wasteTitle: "Verschnittübersicht", noWaste: "Sobald Platten geschnitten sind, erscheint hier der Verschnitt je Monat.", wasteTotal: "Vom geschnittenen Material wurden {0} zu Teilen, {1} zu Resten und {2} zu Schrott.", month: "Monat", inParts: "Teile", toRemnant: "Reste", scrap: "Schrott",
+  otherMaterials: "Auch andere Materialien zeigen", freeCount: "{0} frei", noMatch: "Keine passende Platte.", useChosen: "Auswahl verwenden",
+  fromLibrary: "Aus der Bibliothek", findPart: "Name, Code oder Kunde suchen", noItems: "Die Bibliothek ist leer", noItemsText: "Teile erscheinen hier, wenn Sie sie in einen Auftrag umwandeln oder im Teilebereich „In die Bibliothek“ wählen.", oldUses: "alte Revision in {0} Projekten", revisionCount: "{0} Revisionen", usedIn: "Verwendet in Projekten", oldRevision: "Rev. {0}, aktuell ist {1}", addToJob: "Zum Projekt hinzufügen", otherMaterial: "Nicht hinzugefügt, das Material passt nicht zu diesem Projekt: {0}",
+  materialsTitle: "Materialien", addMaterial: "Material hinzufügen", processText: "Zeit, Kosten und Variantenvergleich verwenden diese Werte.", speed: "Schnittgeschwindigkeit", markSpeed: "Markiergeschwindigkeit", rapid: "Eilganggeschwindigkeit", pierceTime: "Einstechzeit", hourly: "Maschinenstundensatz", credit: "Wertanteil von Resten", leastRemnant: "Kleinster Rest", minuteShort: "min",
+};

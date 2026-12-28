@@ -1,0 +1,100 @@
+# Microsoft Store gönderim dosyası
+
+Metinler ve görseller hazır; Partner Center hesabı doğrulanınca buradan kopyalanır.
+
+| Dosya | İçerik |
+|---|---|
+| [tr.md](tr.md) | Türkçe mağaza metinleri |
+| [en.md](en.md) | İngilizce mağaza metinleri |
+| [de.md](de.md) | Almanca mağaza metinleri |
+| `gorsel/tr/`, `gorsel/en/`, `gorsel/de/` | Sekizer ekran görüntüsü, 2880 × 1620 PNG |
+| `gorsel/simge-300.png` | 1:1 App tile icon |
+| `gorsel/afis-1920.png` | 16:9 Super hero art (yazısız) |
+
+Paketin kendisi: [YAYIN.md, 7. bölüm](../YAYIN.md#7-microsoft-store).
+
+## Sıra
+
+1. SmartNestPro adını ayır. "Product identity" sayfasındaki üç değeri `apps/desktop/msix/kimlik.json` dosyasına yaz.
+2. Paketi yeniden derle. Eski paket yeni tasarımı içermez.
+3. Aşağıdaki değerleri gir, metinleri ve görselleri dil dil ekle.
+4. Yaş sorularını ve sözleşmeyi hesap sahibi yanıtlar.
+
+## Properties
+
+| Alan | Değer |
+|---|---|
+| Category | Business |
+| Secondary category | Productivity |
+| Personal information | Yes (müşteri ve firma bilgisi bilgisayarda saklanır) |
+| Privacy policy | Aşağıdaki metni yapıştır |
+| Website | https://www.ubden.com/services/software-development/products/smartnestpro |
+| Support contact | support@ubden.com |
+
+Fiyat: Free. Ek satın alma yok.
+
+## Privacy policy
+
+Bu metni bir hukukçu okumadı.
+
+```
+SmartNestPro privacy policy
+Last updated: 28 December 2026
+
+SmartNestPro is a desktop application for cutting layout nesting, published by Ubden®.
+
+What the app stores
+The app stores what you type or open in it: drawings, projects, settings, your company details, and the customers, orders, quotes and stock records you create. These records can contain personal information, such as the name, telephone number, e-mail address or postal address of a customer contact.
+
+Where it is stored
+Everything is stored only on your own computer. We do not receive it, cannot see it and do not share it with anyone. The app has no account, no usage tracking and no advertising.
+
+Internet use
+The version from the Microsoft Store does not contact us or any other server on its own. Microsoft delivers its updates. If you click a link in the app, such as our website or the source code page, your browser opens it and that website's own privacy policy applies. The app draws its window with Microsoft Edge WebView2, a Microsoft component of Windows that is covered by Microsoft's own privacy statement.
+
+Your control
+You can change or delete the records in the app at any time. If you uninstall the app, Windows deletes its settings, orders and stock records. Project files and documents that you saved in your own folders stay until you delete them.
+
+Contact
+support@ubden.com
+
+---
+
+SmartNestPro gizlilik politikası
+Son güncelleme: 28 Aralık 2026
+
+SmartNestPro, Ubden® tarafından yayımlanan bir kesim yerleşimi programıdır.
+
+Program neyi saklar
+Yazdıklarını ve açtıklarını saklar: çizimler, projeler, ayarlar, firma bilgilerin ve oluşturduğun müşteri, sipariş, teklif ve stok kayıtları. Bu kayıtlarda bir müşteri yetkilisinin adı, telefonu, e-postası veya adresi gibi kişisel bilgiler bulunabilir.
+
+Nerede saklar
+Hepsi yalnız senin bilgisayarında durur. Bize ulaşmaz, biz göremeyiz ve kimseyle paylaşmayız. Programda hesap, kullanım izleme ve reklam yoktur.
+
+İnternet kullanımı
+Microsoft Store sürümü kendiliğinden bize veya başka bir sunucuya bağlanmaz. Güncellemeleri Microsoft dağıtır. Programdaki bir bağlantıya tıklarsan sayfayı tarayıcın açar ve o sitenin kendi gizlilik politikası geçerli olur. Program penceresini Microsoft'un Windows bileşeni olan Microsoft Edge WebView2 ile çizer; bu bileşen için Microsoft'un gizlilik bildirimi geçerlidir.
+
+Senin denetimin
+Kayıtları programda istediğin zaman değiştirebilir veya silebilirsin. Programı kaldırırsan Windows ayarlarını, siparişlerini ve stok kayıtlarını siler. Kendi klasörlerine kaydettiğin proje ve belgeler, sen silene kadar kalır.
+
+İletişim
+support@ubden.com
+```
+
+## runFullTrust gerekçesi
+
+```
+SmartNestPro is a classic Win32 desktop application (Rust and WebView2) packaged as MSIX. It needs runFullTrust to open and save drawings and documents in folders the user chooses, and to run its bundled nesting solvers as separate processes. It does not need administrator rights and installs no drivers or services.
+```
+
+## Notes for certification
+
+```
+No account, sign-in or internet connection is needed.
+
+1. Start the app and choose a language and unit. Choose "Sheet metal" and a machine. Company details can be left empty.
+2. Choose "Try a sample job". The app opens a ready-made job and nests it.
+3. Press Ctrl+E to see the export window (DXF, PDF, labels, machine code).
+
+While it nests, the app starts copies of its own executable and the bundled snp-saw.exe as solver processes. They end when the search ends.
+```

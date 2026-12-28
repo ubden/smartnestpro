@@ -77,19 +77,129 @@ pub struct Row {
 const WORDS: &[(Field, &[&str])] = &[
     (
         Field::Quantity,
-        &["adet", "adedi", "miktar", "siparis adedi", "siparis miktari", "toplam adet", "parca adedi", "qty", "quantity", "count", "pcs", "pieces", "sayi"],
+        &[
+            "adet",
+            "adedi",
+            "miktar",
+            "siparis adedi",
+            "siparis miktari",
+            "toplam adet",
+            "parca adedi",
+            "qty",
+            "quantity",
+            "count",
+            "pcs",
+            "pieces",
+            "sayi",
+            "stuckzahl",
+            "menge",
+            "anzahl",
+            "anz",
+            "stk",
+            "stuck",
+            "gesamtmenge",
+        ],
     ),
-    (Field::Width, &["en", "eni", "genislik", "width", "w", "x"]),
-    (Field::Height, &["boy", "boyu", "uzunluk", "yukseklik", "length", "height", "l", "h", "y"]),
+    (Field::Width, &["en", "eni", "genislik", "width", "w", "x", "breite"]),
+    (Field::Height, &["boy", "boyu", "uzunluk", "yukseklik", "length", "height", "l", "h", "y", "lange", "hohe"]),
     (
         Field::Thickness,
-        &["kalinlik", "kalinligi", "sac kalinligi", "malzeme kalinligi", "material thickness", "et", "et kalinligi", "kal", "thickness", "thk", "t"],
+        &[
+            "kalinlik",
+            "kalinligi",
+            "sac kalinligi",
+            "malzeme kalinligi",
+            "material thickness",
+            "et",
+            "et kalinligi",
+            "kal",
+            "thickness",
+            "thk",
+            "t",
+            "dicke",
+            "materialdicke",
+            "material dicke",
+            "blechdicke",
+            "starke",
+            "materialstarke",
+        ],
     ),
-    (Field::Material, &["malzeme", "malzeme adi", "malzeme cinsi", "malzeme kalitesi", "material", "cins", "cinsi", "sac cinsi", "kalite", "grade"]),
-    (Field::File, &["dosya", "dosya adi", "dosya ismi", "cizim dosyasi", "file", "filename", "file name", "dxf", "dwg", "drawing file"]),
-    (Field::Grain, &["damar", "damar yonu", "donus", "yon", "hadde yonu", "desen", "grain", "rotation", "rotate"]),
-    (Field::Due, &["termin", "termin tarihi", "teslim", "teslim tarihi", "due", "due date", "delivery", "delivery date", "tarih"]),
-    (Field::Customer, &["musteri", "musteri adi", "firma", "firma adi", "cari", "cari adi", "customer", "customer name", "client", "company"]),
+    (
+        Field::Material,
+        &[
+            "malzeme",
+            "malzeme adi",
+            "malzeme cinsi",
+            "malzeme kalitesi",
+            "material",
+            "cins",
+            "cinsi",
+            "sac cinsi",
+            "kalite",
+            "grade",
+            "werkstoff",
+            "materialname",
+            "gute",
+            "werkstoffgute",
+        ],
+    ),
+    (
+        Field::File,
+        &[
+            "dosya",
+            "dosya adi",
+            "dosya ismi",
+            "cizim dosyasi",
+            "file",
+            "filename",
+            "file name",
+            "dxf",
+            "dwg",
+            "drawing file",
+            "datei",
+            "dateiname",
+            "zeichnungsdatei",
+        ],
+    ),
+    (
+        Field::Grain,
+        &["damar", "damar yonu", "donus", "yon", "hadde yonu", "desen", "grain", "rotation", "rotate", "maserung", "faserrichtung", "drehung", "walzrichtung"],
+    ),
+    (
+        Field::Due,
+        &[
+            "termin",
+            "termin tarihi",
+            "teslim",
+            "teslim tarihi",
+            "due",
+            "due date",
+            "delivery",
+            "delivery date",
+            "tarih",
+            "liefertermin",
+            "lieferdatum",
+            "datum",
+        ],
+    ),
+    (
+        Field::Customer,
+        &[
+            "musteri",
+            "musteri adi",
+            "firma",
+            "firma adi",
+            "cari",
+            "cari adi",
+            "customer",
+            "customer name",
+            "client",
+            "company",
+            "kunde",
+            "kundenname",
+            "auftraggeber",
+        ],
+    ),
     (
         Field::Order,
         &[
@@ -108,6 +218,17 @@ const WORDS: &[(Field, &[&str])] = &[
             "po",
             "proje",
             "proje no",
+            "auftrag",
+            "auftragsnummer",
+            "auftragsnr",
+            "auftrags nr",
+            "auftrag nr",
+            "bestellung",
+            "bestellnummer",
+            "bestellnr",
+            "bestell nr",
+            "projekt",
+            "projekt nr",
         ],
     ),
     (
@@ -132,16 +253,68 @@ const WORDS: &[(Field, &[&str])] = &[
             "item code",
             "drawing no",
             "pos",
+            "teilenummer",
+            "teilenr",
+            "teile nr",
+            "artikelnummer",
+            "artikelnr",
+            "artikel nr",
+            "zeichnungsnummer",
+            "zeichnungsnr",
+            "zeichnungs nr",
+            "sachnummer",
         ],
     ),
     (
         Field::Name,
-        &["ad", "adi", "isim", "parca", "parca adi", "parca ismi", "stok adi", "urun", "urun adi", "tanim", "name", "part", "part name", "item", "title"],
+        &[
+            "ad",
+            "adi",
+            "isim",
+            "parca",
+            "parca adi",
+            "parca ismi",
+            "stok adi",
+            "urun",
+            "urun adi",
+            "tanim",
+            "name",
+            "part",
+            "part name",
+            "item",
+            "title",
+            "bezeichnung",
+            "benennung",
+            "teil",
+            "teilename",
+            "artikel",
+        ],
     ),
-    (Field::Note, &["not", "notlar", "aciklama", "note", "notes", "remark", "remarks", "comment", "comments", "description"]),
+    (
+        Field::Note,
+        &[
+            "not",
+            "notlar",
+            "aciklama",
+            "note",
+            "notes",
+            "remark",
+            "remarks",
+            "comment",
+            "comments",
+            "description",
+            "notiz",
+            "bemerkung",
+            "bemerkungen",
+            "anmerkung",
+            "anmerkungen",
+            "kommentar",
+            "beschreibung",
+        ],
+    ),
 ];
 
-/// Karşılaştırma için sade metin: küçük harf, Türkçe harfler Latin karşılığı, tek boşluk.
+/// Karşılaştırma için sade metin: küçük harf, Türkçe ve Almanca harfler Latin karşılığı, tek boşluk.
 pub fn fold(s: &str) -> String {
     let plain: String = s
         .chars()
@@ -155,7 +328,7 @@ pub fn fold(s: &str) -> String {
             'ü' | 'û' => 'u',
             'ö' => 'o',
             'ç' => 'c',
-            'â' => 'a',
+            'â' | 'ä' => 'a',
             'î' => 'i',
             c if c.is_alphanumeric() => c,
             _ => ' ',
@@ -164,7 +337,7 @@ pub fn fold(s: &str) -> String {
     plain.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-const UNITS: &[(&str, f64)] = &[("mm", 1.0), ("cm", 10.0), ("inch", 25.4), ("inc", 25.4), ("in", 25.4), ("m", 1000.0), ("\"", 25.4)];
+const UNITS: &[(&str, f64)] = &[("mm", 1.0), ("cm", 10.0), ("inch", 25.4), ("inc", 25.4), ("zoll", 25.4), ("in", 25.4), ("m", 1000.0), ("\"", 25.4)];
 
 /// Başlıktaki birim sözcüğü (`En (cm)`) ve birimsiz başlık.
 fn heading(s: &str) -> (String, f64) {
@@ -285,13 +458,15 @@ fn date(s: &str) -> Option<String> {
 fn turn(s: &str) -> Option<Turn> {
     let f = fold(s);
     let has = |words: &[&str]| f.split(' ').any(|w| words.contains(&w));
-    if has(&["serbest", "free", "any"]) {
+    if has(&["serbest", "free", "any", "frei"]) {
         Some(Turn::Free)
-    } else if has(&["sabit", "fixed", "donmez", "none"]) {
+    } else if has(&["sabit", "fixed", "donmez", "none", "fest", "keine"]) {
         Some(Turn::Fixed)
     } else if has(&["90"]) {
         Some(Turn::Quarter)
-    } else if has(&["180", "damar", "damarli", "var", "evet", "yes", "x", "1", "boyuna", "enine", "dikey", "yatay", "grain", "true"]) {
+    } else if has(&[
+        "180", "damar", "damarli", "var", "evet", "yes", "x", "1", "boyuna", "enine", "dikey", "yatay", "grain", "true", "ja", "langs", "quer", "maserung",
+    ]) {
         Some(Turn::Grain)
     } else {
         None
@@ -545,6 +720,19 @@ mod tests {
             assert_eq!((r[0].code.as_str(), r[0].quantity, r[0].file.as_str(), r[0].turn), ("A-1", Some(3), "a 1.dxf", Some(Turn::Grain)));
             assert!((r[0].width.unwrap() - 1200.5 * 25.4).abs() < 1e-6 && r[1].turn == Some(Turn::Free));
         }
+    }
+
+    #[test]
+    fn almanca_excel_csv() {
+        let text = "Teile-Nr.;Benennung;Stückzahl;Länge (mm);Breite (mm);Werkstoff;Blechdicke;Kunde;Auftrags-Nr.;Liefertermin;Bemerkung\r\nP-1;Träger;12;1.250,5;300;S235JR;3;Müller;A-7;31.12.2026;entgraten\r\n";
+        let (bytes, _, _) = encoding_rs::WINDOWS_1252.encode(text);
+        let t = read("liste.csv", &bytes, None).unwrap();
+        use Field::*;
+        let want = [Code, Name, Quantity, Height, Width, Material, Thickness, Customer, Order, Due, Note];
+        assert_eq!(t.map, want.map(Some));
+        let r = &t.read_rows(t.header, &t.map)[0];
+        assert_eq!((r.name.as_str(), r.quantity, r.height, r.width, r.thickness), ("Träger", Some(12), Some(1250.5), Some(300.0), Some(3.0)));
+        assert_eq!((r.customer.as_str(), r.order.as_str(), r.due.as_str()), ("Müller", "A-7", "2026-12-31"));
     }
 
     #[test]

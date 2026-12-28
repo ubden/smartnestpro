@@ -28,12 +28,17 @@ const TIME: Duration = Duration::from_secs(20);
 pub struct Text {
     pub tr: String,
     pub en: String,
+    /// Sonradan eklendi; kullanıcının eski post'unda bulunmayabilir.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub de: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Texts {
     pub tr: Vec<String>,
     pub en: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub de: Option<Vec<String>>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
