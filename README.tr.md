@@ -34,10 +34,11 @@
 | **İşi yerine ulaştırır** | Dosyayı ağ klasörüne (NAS), FTP / SFTP sunucusuna veya FluidNC, grblHAL, Duet, MASSO denetleyicisine koyar; ortağa programsız açılan tek ZIP verir, etiketi ağdaki Zebra uyumlu yazıcıya basar. Makineyi başlatmaz. |
 | **Atölyeyi gösterir** | Telefon, tablet ve duvar televizyonu yerel ağdan bağlanır, uygulama kurulmaz. Sıradaki iş, duruş nedeni, bozulan parça, rafa giren artık ve termini riske giren siparişi gösteren canlı pano. |
 | **Makineleri kıyaslar** | Aynı işin her makinedeki süresi ve maliyeti yan yana. Gerçek ÷ tahmini süre, duruş ve bozulma raporu; ölçülen kesimlerden süre düzeltmesi önerir, sen onaylarsın. |
+| **ERP'ye bağlanır** | Sipariş, çizim ve plaka stoğu ERP'den gelir; kesilen, bozulan, kullanılan ve artan geri döner. Odoo 19, ERPNext ve Fulcrum hazır gelir; öbürleri için [dosya klasörü veya yerel API](docs/ALISVERIS.md) yeter. ERP'de adet değişirse uyarır, yerleşimini kendiliğinden değiştirmez. |
 
-> Son üç satır indirilebilen 1.0.1 sürümünde yok, sıradaki sürümle gelecek.
+> Son dört satır indirilebilen 1.0.1 sürümünde yok, sıradaki sürümle gelecek.
 
-Sen bir makine, ortak veya yazıcı ekleyip Gönder'e basmadıkça dosyaların bilgisayarından çıkmaz. Atölye ekranını açarsan işleri yalnız onayladığın cihazlar, yalnız yerel ağda görür. Hesap, abonelik ve reklam yoktur. Türkçe, İngilizce ve Almanca, milimetre ve inç.
+Sen bir makine, ortak veya yazıcı ekleyip Gönder'e basmadıkça dosyaların bilgisayarından çıkmaz. Atölye ekranını açarsan işleri yalnız onayladığın cihazlar, yalnız yerel ağda görür. ERP bağlantısını da sen eklersin; yalnız yazdığın adresle konuşur. Hesap, abonelik ve reklam yoktur. Türkçe, İngilizce ve Almanca, milimetre ve inç.
 
 <table>
   <tr>
@@ -56,11 +57,15 @@ Sen bir makine, ortak veya yazıcı ekleyip Gönder'e basmadıkça dosyaların b
     <td><img src="docs/gorsel/makineler.png" alt="Makineler sayfası"><br><b>Makineler.</b> Her makinenin bağlantısı, ayarı ve dosya adı kuralı ayrıdır.</td>
     <td><img src="docs/gorsel/makine-kiyasi.png" alt="Makine kıyası"><br><b>Makine kıyası.</b> Aynı iş hangi makinede daha hızlı, hangisinde daha ucuz.</td>
   </tr>
+  <tr>
+    <td><img src="docs/gorsel/erp.png" alt="ERP sayfası"><br><b>ERP.</b> Bağlantılar, ERP'de değişen siparişler ve bekleyen sonuçlar.</td>
+    <td><img src="docs/gorsel/erp-giden.png" alt="ERP'ye giden sonuçlar"><br><b>Önce deneme.</b> ERP'ye ne yazılacağını, yazılmadan görürsün.</td>
+  </tr>
 </table>
 
 ## Kurulum
 
-Kurmadan önce [tarayıcıda deneyebilirsin](https://ubden.github.io/smartnestpro/). Demo kısıtlı özelliklerle çalışır, dosyaların sayfadan çıkmaz; makine bağlantısı ve atölye ekranı demoda yoktur. Paketler [son sürüm sayfasında](https://github.com/ubden/smartnestpro/releases/latest).
+Kurmadan önce [tarayıcıda deneyebilirsin](https://ubden.github.io/smartnestpro/). Demo kısıtlı özelliklerle çalışır, dosyaların sayfadan çıkmaz; makine bağlantısı, atölye ekranı ve ERP demoda yoktur. Paketler [son sürüm sayfasında](https://github.com/ubden/smartnestpro/releases/latest).
 
 | Sistem | Dosya | Nasıl |
 |---|---|---|
@@ -93,6 +98,7 @@ Ayrıntılar [kullanım kılavuzunda](docs/KILAVUZ.md).
 - **Hazır post'lar gerçek bir makinede denenmedi.** Yazılan kod yazılımla geri okunup yolla karşılaştırılır, ama ilk kesimden önce kuru çalıştırma yap.
 - **Makine bağlantıları ve atölye ekranı gerçek cihazda denenmedi.** Bağlantılar sahte sunucularla, atölye ekranı tarayıcıda telefon, tablet ve televizyon boyutlarında sınandı.
 - DWG ve LightBurn okuma beta aşamasında.
+- Odoo bağlantısı Odoo 19'un gerçek bir kurulumuyla denendi. ERPNext ve Fulcrum bağlantıları yalnız benzetimle sınandı.
 - Teknik resimler ISO 5457, ISO 7200 ve ASME düzeninde hazırlanır; uygunluk belgesi yoktur.
 - **Hız yalnız Deepnest ile ölçüldü.** [20 işlik ölçümde](bench/sonuc-deepnest.md) SmartNestPro, Deepnest'in 10 dakikada bulduğu sonuca her işte 30 saniye dolmadan ulaştı; 17 işte bu, Deepnest'ten en az 5 kat önceydi, 3 işte Deepnest daha çabuktu. İki dakikanın sonunda plakadan ortanca %10 daha az yer kullandı. Ticari programlarla karşılaştırma yapmadık.
 
@@ -105,7 +111,7 @@ Ayrıntılar [kullanım kılavuzunda](docs/KILAVUZ.md).
 | `crates/geom`, `crates/import` | Geometri, onarım ve dosya okuma |
 | `crates/engine` | Motorlar arası yarış ve bağımsız denetim |
 | `crates/cam`, `crates/export` | Kesim yolu, post'lar, belgeler ve etiketler |
-| `crates/link` | Makine bağlantıları, üretim paketi ve atölye ekranının yerel sunucusu |
+| `crates/link` | Makine ve ERP bağlantıları, üretim paketi ve atölye ekranının yerel sunucusu |
 | `crates/app`, `crates/cli`, `crates/web` | Uygulama çekirdeği, komut satırı, tarayıcı |
 | `ui`, `apps/desktop` | Arayüz ve masaüstü kabuğu |
 

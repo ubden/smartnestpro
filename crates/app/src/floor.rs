@@ -15,7 +15,7 @@ use snp_host::{SystemTime, UNIX_EPOCH};
 use crate::{
     App, arg,
     board::{self, Board},
-    cost, files, kept, lock,
+    cost, erp, files, kept, lock,
     machines::{self, Machine},
     messages::{Code, fail},
     project::Project,
@@ -193,7 +193,7 @@ fn end(db: &Connection, r: &Run, counted: bool, t: i64) -> Result<()> {
 
 /// Plakanın bu makinede kesim süresi: ham ve düzeltilmiş (sn). Yayımlarken hesaplanamadıysa yok.
 /// Plaka yüklemek içinde değildir: operatör "başladı"yı kesim başlayınca der.
-fn expected(m: &Machine, doc: &ProgramDoc) -> Option<(f64, f64)> {
+pub(crate) fn expected(m: &Machine, doc: &ProgramDoc) -> Option<(f64, f64)> {
     let raw = doc.times.iter().find(|x| x.machine == m.id).map(|x| x.raw).filter(|v| *v > 0.0)?;
     Some((raw, raw * m.process.pace(&doc.material, doc.thickness).factor))
 }
@@ -260,6 +260,7 @@ pub fn act(db: &Db, name: &str, a: &Value, t: i64) -> Result<Value> {
             } else {
                 sql.execute("INSERT OR REPLACE INTO scrap VALUES (?1, ?2, ?3, ?4, ?5)", params![id, part, p.line, quantity, reason(&SCRAPS)?])?;
             }
+            erp::scrapped(sql, id)?;
         }
         "done" => {
             // İlk isteğin yanıtı yolda kaybolmuş olabilir.

@@ -36,6 +36,8 @@ pub struct Request {
     /// Yalnız yol; soru işaretinden sonrası kullanılmaz.
     pub path: String,
     pub peer: IpAddr,
+    /// TLS ile mi geldi? Şifresiz istek yalnız bu bilgisayardan ve izin verildiyse kabul edilir.
+    pub secure: bool,
     /// Çağrıldığı ad ve kapı; izinli olduğu denetlenmiştir.
     pub host: String,
     headers: HashMap<String, String>,
@@ -76,6 +78,8 @@ struct Shared {
     config: Arc<ServerConfig>,
     /// İzin verilen `Host` değerleri, küçük harfle.
     hosts: Vec<String>,
+    rules: Rules,
+    gate: Box<dyn Fn(&Request) -> bool + Send + Sync>,
     handler: Box<Handler>,
     open: Mutex<HashMap<IpAddr, usize>>,
     stop: AtomicBool,
@@ -90,6 +94,37 @@ pub struct Server {
 
 /// `names`: bu bilgisayarın adları ve adresleri, tercih edilen başta. `port` 0 ise boş bir kapı bulunur.
 pub fn serve(port: u16, names: &[String], pair: Pair, handler: impl Fn(&Request) -> Reply + Send + Sync + 'static) -> Result<Server> {
+    open(port, names, pair, &Rules::default(), |_| false, handler)
+}
+
+/// Sunucunun sınırları.
+#[derive(Clone, Copy, Debug)]
+pub struct Rules {
+    /// Ağdan bağlanılamaz, yalnız bu bilgisayardaki programlar ulaşır.
+    pub own: bool,
+    /// Bu bilgisayardan gelen istek şifresiz de olabilir.
+    pub plain: bool,
+    /// En büyük istek (bayt) ve bir isteğin en uzun süresi.
+    pub body: usize,
+    pub whole: Duration,
+}
+
+impl Default for Rules {
+    fn default() -> Self {
+        Self { own: false, plain: false, body: BODY, whole: WHOLE }
+    }
+}
+
+/// `gate`: 64 KB'tan büyük isteğin gövdesi okunmadan önce başlıklarına bakılır; anahtarı olmayan
+/// bilgisayarın belleğini dolduramaz.
+pub fn open(
+    port: u16,
+    names: &[String],
+    pair: Pair,
+    rules: &Rules,
+    gate: impl Fn(&Request) -> bool + Send + Sync + 'static,
+    handler: impl Fn(&Request) -> Reply + Send + Sync + 'static,
+) -> Result<Server> {
     let bad = |e: rustls::Error| Error::new(Fault::Refused, e);
     #[allow(deprecated)]
     let provider = Arc::new(ring::default_provider());
@@ -100,11 +135,19 @@ pub fn serve(port: u16, names: &[String], pair: Pair, handler: impl Fn(&Request)
     let mut config = config.map_err(bad)?;
     config.alpn_protocols = vec![b"http/1.1".to_vec()];
     // Testler ve geliştirme sunucusu ağa açılmaz.
-    let own = std::env::var_os("SNP_EKRAN").is_some_and(|v| v == "yerel");
+    let own = rules.own || std::env::var_os("SNP_EKRAN").is_some_and(|v| v == "yerel");
     let listener = TcpListener::bind((if own { Ipv4Addr::LOCALHOST } else { Ipv4Addr::UNSPECIFIED }, port)).map_err(|e| Error::new(Fault::Refused, e))?;
     let port = listener.local_addr().map_err(|e| Error::new(Fault::Refused, e))?.port();
     let hosts = names.iter().map(|n| if port == 443 { n.to_lowercase() } else { format!("{}:{port}", n.to_lowercase()) }).collect();
-    let shared = Arc::new(Shared { config: Arc::new(config), hosts, handler: Box::new(handler), open: Mutex::default(), stop: AtomicBool::new(false) });
+    let shared = Arc::new(Shared {
+        config: Arc::new(config),
+        hosts,
+        rules: *rules,
+        gate: Box::new(gate),
+        handler: Box::new(handler),
+        open: Mutex::default(),
+        stop: AtomicBool::new(false),
+    });
     let own = shared.clone();
     let thread = std::thread::spawn(move || accept(&listener, &own));
     Ok(Server { port, shared, thread: Some(thread) })
@@ -218,22 +261,49 @@ impl Write for Timed {
 
 fn talk(stream: TcpStream, peer: IpAddr, shared: &Shared) -> io::Result<()> {
     stream.set_nodelay(true)?;
-    stream.set_write_timeout(Some(WHOLE))?;
+    let whole = shared.rules.whole;
+    stream.set_write_timeout(Some(whole))?;
     stream.set_read_timeout(Some(WHOLE))?;
     let mut first = [0];
     if stream.peek(&mut first)? == 0 {
         return Ok(());
     }
+    let mut timed = Timed { stream, end: Instant::now() + whole };
     if first[0] != 0x16 {
-        return plain(stream, shared);
+        return if shared.rules.plain && peer.is_loopback() {
+            answer(&mut timed, (peer, false), shared, |s| s, |_| Ok(()))
+        } else {
+            plain(timed.stream, shared)
+        };
     }
     let connection = ServerConnection::new(shared.config.clone()).map_err(io::Error::other)?;
-    let mut s = StreamOwned::new(connection, Timed { stream, end: Instant::now() + WHOLE });
+    let mut s = StreamOwned::new(connection, timed);
+    answer(
+        &mut s,
+        (peer, true),
+        shared,
+        |s| &mut s.sock,
+        |s| {
+            s.conn.send_close_notify();
+            s.flush()
+        },
+    )
+}
+
+/// Bağlantı açık kaldıkça istekleri sırayla yanıtlar.
+fn answer<S: Read + Write>(
+    s: &mut S,
+    peer: (IpAddr, bool),
+    shared: &Shared,
+    sock: impl Fn(&mut S) -> &mut Timed,
+    bye: impl Fn(&mut S) -> io::Result<()>,
+) -> io::Result<()> {
+    let whole = shared.rules.whole;
     let mut buffer = vec![];
     loop {
         // Önce ilk bayt beklenir; süre istek başlayınca işler.
         if buffer.is_empty() {
-            s.sock.end = Instant::now() + IDLE;
+            sock(s).end = Instant::now() + IDLE;
             let mut chunk = [0; 4096];
             let n = s.read(&mut chunk)?;
             if n == 0 {
@@ -241,8 +311,8 @@ fn talk(stream: TcpStream, peer: IpAddr, shared: &Shared) -> io::Result<()> {
             }
             buffer.extend_from_slice(&chunk[..n]);
         }
-        s.sock.end = Instant::now() + WHOLE;
-        let (reply, keep) = match read(&mut s, &mut buffer, peer, shared) {
+        sock(s).end = Instant::now() + whole;
+        let (reply, keep) = match read(s, &mut buffer, peer, shared) {
             Ok(Some((request, keep))) => {
                 if shared.stop.load(Ordering::Acquire) {
                     return Ok(());
@@ -253,15 +323,15 @@ fn talk(stream: TcpStream, peer: IpAddr, shared: &Shared) -> io::Result<()> {
             Ok(None) => return Ok(()),
             Err(status) => (Reply::new(status, "text/plain; charset=utf-8", b"".as_slice()), false),
         };
-        write(&mut s, &reply, keep)?;
+        write(s, &reply, keep)?;
         if !keep {
-            s.conn.send_close_notify();
-            s.flush()?;
+            bye(s)?;
+            let s = sock(s);
             // Okunmamış veri kaldıysa kapatmak yanıtı da düşürür; karşı tarafın kapatması kısaca beklenir.
-            s.sock.stream.shutdown(Shutdown::Write).ok();
-            s.sock.end = Instant::now() + Duration::from_secs(1);
+            s.stream.shutdown(Shutdown::Write).ok();
+            s.end = Instant::now() + Duration::from_secs(1);
             let mut rest = [0; 4096];
-            while s.sock.read(&mut rest).is_ok_and(|n| n > 0) {}
+            while s.read(&mut rest).is_ok_and(|n| n > 0) {}
             return Ok(());
         }
     }
@@ -279,7 +349,7 @@ fn plain(mut stream: TcpStream, shared: &Shared) -> io::Result<()> {
 }
 
 /// Bir isteği okur; `Err` dönülecek durum kodudur. `buffer`da sonraki isteğin başı kalabilir.
-fn read(s: &mut impl Read, buffer: &mut Vec<u8>, peer: IpAddr, shared: &Shared) -> std::result::Result<Option<(Request, bool)>, u16> {
+fn read(s: &mut impl Read, buffer: &mut Vec<u8>, (peer, secure): (IpAddr, bool), shared: &Shared) -> std::result::Result<Option<(Request, bool)>, u16> {
     let more = |s: &mut dyn Read, buffer: &mut Vec<u8>| -> Option<()> {
         let mut chunk = [0; 4096];
         let n = s.read(&mut chunk).ok().filter(|n| *n > 0)?;
@@ -290,7 +360,7 @@ fn read(s: &mut impl Read, buffer: &mut Vec<u8>, peer: IpAddr, shared: &Shared) 
         let mut headers = [httparse::EMPTY_HEADER; 48];
         let mut r = httparse::Request::new(&mut headers);
         match r.parse(buffer) {
-            Ok(httparse::Status::Complete(used)) => break head(&r, peer, shared).map(|(q, length, keep)| (q, length, keep, used))?,
+            Ok(httparse::Status::Complete(used)) => break head(&r, (peer, secure), shared).map(|(q, length, keep)| (q, length, keep, used))?,
             Ok(httparse::Status::Partial) if buffer.len() >= HEAD => return Err(431),
             Ok(httparse::Status::Partial) => {
                 if more(s, buffer).is_none() {
@@ -311,12 +381,14 @@ fn read(s: &mut impl Read, buffer: &mut Vec<u8>, peer: IpAddr, shared: &Shared) 
     Ok(Some((request, keep)))
 }
 
-fn head(r: &httparse::Request, peer: IpAddr, shared: &Shared) -> std::result::Result<(Request, usize, bool), u16> {
+fn head(r: &httparse::Request, (peer, secure): (IpAddr, bool), shared: &Shared) -> std::result::Result<(Request, usize, bool), u16> {
     let mut headers: HashMap<String, String> = HashMap::new();
     for h in r.headers.iter() {
         let (name, value) = (h.name.to_ascii_lowercase(), std::str::from_utf8(h.value).map_err(|_| 400u16)?);
         // İki kez yazılan başlık iki ayrı okunabilir; bağlantının sınırı bulanıklaşmasın.
-        if headers.insert(name.clone(), value.trim().to_owned()).is_some() && matches!(name.as_str(), "host" | "content-length" | "origin" | "cookie") {
+        if headers.insert(name.clone(), value.trim().to_owned()).is_some()
+            && matches!(name.as_str(), "host" | "content-length" | "origin" | "cookie" | "authorization")
+        {
             return Err(400);
         }
     }
@@ -328,7 +400,7 @@ fn head(r: &httparse::Request, peer: IpAddr, shared: &Shared) -> std::result::Re
         Some(v) if v.bytes().all(|b| b.is_ascii_digit()) => v.parse::<usize>().map_err(|_| 413u16)?,
         Some(_) => return Err(400),
     };
-    if length > BODY {
+    if length > shared.rules.body {
         return Err(413);
     }
     // Başka bir sitenin adı bu bilgisayara yönlendirilmiş olabilir (DNS rebinding).
@@ -340,7 +412,11 @@ fn head(r: &httparse::Request, peer: IpAddr, shared: &Shared) -> std::result::Re
         _ => !old,
     };
     let path = r.path.unwrap_or_default().split('?').next().unwrap_or_default().to_owned();
-    Ok((Request { method: r.method.unwrap_or_default().to_owned(), path, peer, host, headers, body: vec![] }, length, keep))
+    let request = Request { method: r.method.unwrap_or_default().to_owned(), path, peer, secure, host, headers, body: vec![] };
+    if length > BODY && !(shared.gate)(&request) {
+        return Err(401);
+    }
+    Ok((request, length, keep))
 }
 
 fn write(s: &mut impl Write, r: &Reply, keep: bool) -> io::Result<()> {
@@ -353,6 +429,8 @@ fn write(s: &mut impl Write, r: &Reply, keep: bool) -> io::Result<()> {
         404 => "Not Found",
         405 => "Method Not Allowed",
         409 => "Conflict",
+        413 => "Content Too Large",
+        422 => "Unprocessable Content",
         421 => "Misdirected Request",
         429 => "Too Many Requests",
         _ => "Error",
@@ -481,6 +559,36 @@ mod tests {
         assert_eq!(rule(&line("Block", "FALSE", exe), exe), None);
         // Klasör adındaki harfler başka kodlamayla gelir.
         assert_eq!(rule(&line("Block", "TRUE", "C:\\\u{fffd}retim\\a.exe"), "C:\\Üretim\\a.exe"), Some(true));
+    }
+
+    /// Şifresiz bir istek gönderir, durum satırındaki sayıyı döndürür.
+    fn ask(port: u16, head: &str, body: usize) -> u16 {
+        let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        write!(s, "POST / HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n{head}Content-Length: {body}\r\n\r\n").unwrap();
+        s.write_all(&vec![b'x'; body]).ok();
+        let mut all = vec![];
+        s.read_to_end(&mut all).ok();
+        String::from_utf8_lossy(&all).split(' ').nth(1).and_then(|n| n.parse().ok()).unwrap_or(0)
+    }
+
+    #[test]
+    fn buyuk_istek_once_anahtar_ister() {
+        let names = ["127.0.0.1".to_owned()];
+        let open = |rules: &Rules| {
+            let (pair, _) = crate::cert::Identity::default().fit(&names, None, 1_800_000_000).unwrap();
+            let gate = |r: &Request| r.header("authorization") == Some("Bearer a");
+            super::open(0, &names, pair, rules, gate, |r| Reply::new(if r.secure { 500 } else { 200 }, "text/plain", r.body.len().to_string().into_bytes()))
+                .unwrap()
+        };
+        let s = open(&Rules { own: true, plain: true, body: 200_000, whole: WHOLE });
+        let key = "Authorization: Bearer a\r\n";
+        assert_eq!((ask(s.port(), "", 10), ask(s.port(), "", BODY + 1), ask(s.port(), key, BODY + 1), ask(s.port(), key, 200_001)), (200, 401, 200, 413));
+        // İki kez yazılan anahtarın hangisinin sayılacağı belirsizdir.
+        assert_eq!(ask(s.port(), "Authorization: Bearer b\r\nAuthorization: Bearer a\r\n", 1), 400);
+        // Şifresiz istek yalnız izin verilen sunucuda yanıtlanır; öbürü tarayıcıyı https'e yollar.
+        let s = open(&Rules { own: true, ..Rules::default() });
+        assert_ne!(ask(s.port(), key, 1), 200);
     }
 
     #[test]

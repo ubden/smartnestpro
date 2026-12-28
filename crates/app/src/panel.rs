@@ -1,23 +1,27 @@
 //! Atölye ekranının ağ tarafı: sunucuyu açar, sayfayı ve durumu verir, operatörün kayıtlarını alır.
 //!
 //! Dışarıdan gelen istek yalnız aşağıdaki sabit adreslere ulaşır; hiçbiri dosya yolu almaz.
-//! Makineye giden bir istek yoktur: "başladım" ve "bitti" yalnız kayıttır.
-use std::sync::{
-    Arc, Mutex,
-    atomic::{AtomicBool, Ordering},
+//! Makineye giden bir istek yoktur: "başladım" ve "bitti" yalnız kayıttır. ERP'nin yerel API'si de
+//! aynı kapıdadır; yanıtları [`erp::api`] verir.
+use std::{
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::Duration,
 };
 
 use anyhow::Result;
 use serde_json::{Value, json};
 use snp_link::{
     cert::Identity,
-    serve::{self, Reply, Request, Server},
+    serve::{self, Reply, Request, Rules, Server},
 };
 
 use crate::{
     App, arg,
     board::{self, Board},
-    floor, kept, lock,
+    erp, floor, kept, lock,
     messages::{Code, fail},
     send,
     settings::Settings,
@@ -46,7 +50,31 @@ struct Running {
     print: String,
     /// Ağdan en az bir cihaz ulaştı: güvenlik duvarı açık.
     reached: Arc<AtomicBool>,
+    uses: Uses,
 }
+
+/// Sunucu ne için açık? Atölye ekranı ile ERP'nin yerel API'si aynı kapıyı paylaşır.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Uses {
+    board: bool,
+    /// Yerel API; `true` ise ağdaki başka bilgisayarlara da.
+    rest: Option<bool>,
+    port: u16,
+    host: String,
+}
+
+impl Uses {
+    fn of(app: &App, own: &Board) -> Self {
+        Self { board: own.on, rest: erp::serves(lock(&app.0.db).sql()), port: own.port, host: own.host.clone() }
+    }
+
+    fn any(&self) -> bool {
+        self.board || self.rest.is_some()
+    }
+}
+
+/// Anahtarı doğrulanan ERP'nin iletisi: çizimler içinde olabilir.
+const LARGE: usize = 64 << 20;
 
 #[derive(Default)]
 pub struct Panel {
@@ -81,6 +109,10 @@ fn names(own: &Board) -> Vec<String> {
 }
 
 pub fn start(app: &App, own: &Board) -> Result<()> {
+    let uses = Uses::of(app, own);
+    if !uses.any() {
+        return Ok(());
+    }
     let names = names(own);
     let (mut identity, mut secret) = {
         let db = lock(&app.0.db);
@@ -93,11 +125,21 @@ pub fn start(app: &App, own: &Board) -> Result<()> {
     let print = snp_link::print(&pair.root);
     let reached = Arc::new(AtomicBool::new(false));
     let (weak, seen) = (Arc::downgrade(&app.0), reached.clone());
-    let server = serve::serve(own.port, &names, pair, move |r| {
+    let rules = match uses.rest {
+        // Bu bilgisayardaki ERP şifresiz de bağlanabilir; istek makineden dışarı çıkmaz.
+        Some(network) => Rules { own: !own.on && !network, plain: true, body: LARGE, whole: Duration::from_secs(60) },
+        None => Rules::default(),
+    };
+    let gate = {
+        let weak = weak.clone();
+        move |r: &Request| erp::api::own(&r.path) && weak.upgrade().is_some_and(|inner| erp::api::owner(&App(inner), r).is_some())
+    };
+    let own_uses = uses.clone();
+    let server = serve::open(own.port, &names, pair, &rules, gate, move |r| {
         if !r.peer.is_loopback() {
             seen.store(true, Ordering::Release);
         }
-        weak.upgrade().map_or_else(|| Reply::new(503, JSON, "{}".as_bytes()), |inner| answer(&App(inner), r))
+        weak.upgrade().map_or_else(|| Reply::new(503, JSON, "{}".as_bytes()), |inner| answer(&App(inner), &own_uses, r))
     });
     let server = server.map_err(|e| fail(Code::BoardPort, &[&own.port, &e]))?;
     {
@@ -114,7 +156,7 @@ pub fn start(app: &App, own: &Board) -> Result<()> {
         }
     }
     let mut panel = lock(&app.0.board.panel);
-    (panel.running, panel.fault, panel.tried) = (Some(Running { server, names, print, reached }), None, floor::clock());
+    (panel.running, panel.fault, panel.tried) = (Some(Running { server, names, print, reached, uses }), None, floor::clock());
     Ok(())
 }
 
@@ -122,6 +164,30 @@ pub fn stop(app: &App) {
     let old = lock(&app.0.board.panel).running.take();
     // Kapanış son bağlantıyı bekleyebilir; kilit tutulmaz.
     drop(old);
+}
+
+/// Yerel API açıldı, kapandı veya ağa açıldı: sunucu yeni hâliyle yeniden başlar.
+pub fn refresh(app: &App) -> Result<()> {
+    let own: Board = lock(&app.0.db).get("board");
+    let uses = Uses::of(app, &own);
+    let now = lock(&app.0.board.panel).running.as_ref().map(|r| r.uses.clone());
+    if now.as_ref() == Some(&uses) || now.is_none() && !uses.any() {
+        return Ok(());
+    }
+    stop(app);
+    let done = start(app, &own);
+    app.0.board.changed();
+    done
+}
+
+/// Yerel API'nin adresleri; kapalıysa neden açılamadığı.
+pub fn rest(app: &App) -> Value {
+    let language = lock(&app.0.db).get::<Settings>("settings").language;
+    let p = lock(&app.0.board.panel);
+    match p.running.as_ref().and_then(|r| Some((r, r.uses.rest?))) {
+        Some((r, network)) => json!({ "running": true, "links": erp::api::links(&r.names, r.server.port(), network), "print": r.print }),
+        None => json!({ "running": false, "fault": p.fault.as_ref().map(|e| told(e, &language)["message"].clone()) }),
+    }
 }
 
 /// Program açılınca ve hatadan sonra yeniden başlatır; bilgisayarın adresi değiştiyse yenisini duyurur.
@@ -135,7 +201,7 @@ pub fn keep(app: &App, t: i64) {
     }
     lock(&app.0.board.panel).tried = t;
     let own: Board = lock(&app.0.db).get("board");
-    if !own.on || running && serve::addresses().iter().all(|ip| names.contains(&ip.to_string())) {
+    if !Uses::of(app, &own).any() || running && serve::addresses().iter().all(|ip| names.contains(&ip.to_string())) {
         return;
     }
     stop(app);
@@ -148,7 +214,9 @@ pub fn keep(app: &App, t: i64) {
 pub fn status(app: &App) -> Value {
     let language = lock(&app.0.db).get::<Settings>("settings").language;
     let p = lock(&app.0.board.panel);
-    let Some(r) = &p.running else { return json!({ "running": false, "fault": p.fault.as_ref().map(|e| told(e, &language)["message"].clone()) }) };
+    let Some(r) = p.running.as_ref().filter(|r| r.uses.board) else {
+        return json!({ "running": false, "fault": p.fault.as_ref().map(|e| told(e, &language)["message"].clone()) });
+    };
     let port = r.server.port();
     let link = |n: &String| if port == 443 { format!("https://{n}/") } else { format!("https://{n}:{port}/") };
     let network = r.names.iter().any(|n| n.parse::<std::net::Ipv4Addr>().is_ok_and(|ip| !ip.is_loopback()));
@@ -158,11 +226,18 @@ pub fn status(app: &App) -> Value {
     })
 }
 
-fn made(status: u16, v: &Value) -> Reply {
+pub(crate) fn made(status: u16, v: &Value) -> Reply {
     Reply::new(status, JSON, v.to_string().into_bytes()).with("Cache-Control", "no-store")
 }
 
-fn answer(app: &App, r: &Request) -> Reply {
+fn answer(app: &App, uses: &Uses, r: &Request) -> Reply {
+    if uses.rest.is_some() && erp::api::own(&r.path) {
+        return erp::api::answer(app, r);
+    }
+    // Yalnız yerel API için açık sunucuda atölye ekranı yoktur; şifresiz istek de ona ulaşmaz.
+    if !uses.board || !r.secure {
+        return made(404, &json!({}));
+    }
     let fixed = |kind, body: &'static str| Reply::new(200, kind, body.as_bytes()).with("Cache-Control", "no-cache").with("Content-Security-Policy", POLICY);
     match (r.method.as_str(), r.path.as_str()) {
         ("GET", "/") => {

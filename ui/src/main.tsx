@@ -11,6 +11,7 @@ import "./cam.css";
 import "./hakkinda.css";
 import "./baglanti.css";
 import "./pano.css";
+import "./erp.css";
 import "./duzen.css";
 
 createRoot(document.getElementById("root")!).render(<App />);

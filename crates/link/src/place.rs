@@ -32,6 +32,8 @@ pub enum Fault {
     Refused,
     /// Adres eksik veya yazımı bozuk.
     Address,
+    /// Yanıt alınamadı ve isteğin işlenip işlenmediği anlaşılamıyor; kendiliğinden yinelenmez.
+    Unsure,
 }
 
 impl Fault {

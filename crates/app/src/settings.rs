@@ -436,7 +436,7 @@ impl Db {
         };
         let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
         // Eski sürüme dönülebilsin ve yarım kalan yükseltme veriyi götürmesin.
-        if !WEB && (1..4).contains(&version) {
+        if !WEB && (1..5).contains(&version) {
             keep(&db, path, version).with_context(|| format!("Ayarların yedeği alınamadı: {}", path.display()))?;
         }
         if version < 1 {
@@ -456,6 +456,9 @@ impl Db {
         }
         if version < 4 {
             db.execute_batch(crate::floor::SCHEMA)?;
+        }
+        if version < 5 {
+            db.execute_batch(crate::erp::SCHEMA)?;
         }
         db.pragma_update(None, "foreign_keys", "ON")?;
         Ok(Self(db))

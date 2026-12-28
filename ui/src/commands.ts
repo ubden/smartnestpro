@@ -48,6 +48,7 @@ export const COMMANDS: Command[] = [
   { id: "pageLibrary", keys: "Alt+4", run: () => go("library") },
   { id: "pageMachines", keys: "Alt+5", run: () => go("machines"), on: () => !web },
   { id: "pageFloor", keys: "Alt+6", run: () => go("floor"), on: () => !web },
+  { id: "pageErp", keys: "Alt+7", run: () => go("erp"), on: () => !web },
   { id: "save", keys: "Ctrl+S", run: () => void actions.save(), on: () => !!get().view?.files.length },
   { id: "saveAs", keys: "Ctrl+Shift+S", run: () => void actions.save(true), on: () => !!get().view?.files.length },
   { id: "open", keys: "Ctrl+O", run: actions.open },
@@ -106,7 +107,9 @@ export function onKey(e: KeyboardEvent) {
   }
   if (get().dialog || !get().boot?.settings.ready) return;
   // Yazı alanında tek tuşlu kısayol ve metin düzenleme tuşları alana aittir.
-  if (field && (!ctrl || ["a", "z", "y"].includes(e.key.toLowerCase()))) return;
+  // Seçim düğmeleri yazı almaz: sekmeye tıkladıktan sonra da Alt+sayı sayfa değiştirir.
+  const typing = field && !(e.altKey && field.matches("select, [type=radio], [type=checkbox]"));
+  if (typing && (!ctrl || ["a", "z", "y"].includes(e.key.toLowerCase()))) return;
   const pressed = [ctrl && "Ctrl", e.altKey && /^Digit/.test(e.code) && "Alt", e.shiftKey && ctrl && "Shift", e.key === "Escape" ? "Esc" : e.key === "Backspace" ? "Delete" : e.altKey && e.code.startsWith("Digit") ? e.code.slice(5) : e.key].filter(Boolean).join("+").toLowerCase();
   // Aynı tuşu paylaşan komutlardan o an çalışabilen ilki seçilir (Esc: önce durdur, sonra seçimi bırak).
   const c = COMMANDS.find((x) => (x.keys?.toLowerCase() === pressed || (pressed === "ctrl+shift+z" && x.id === "redo")) && x.on?.() !== false);

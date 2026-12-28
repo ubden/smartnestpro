@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { addFiles, call, chooseDrawings, chooseProject, chooseTarget, deliver, desktop, failure, fromStore, isTable, putProject, startupFile, tableSource, web } from "./api";
 import { openTable } from "./dialogs/Table";
+import { watchErp } from "./erp";
 import { watchFloor } from "./floor";
 import { setLocale, t } from "./i18n";
 import { getLinks, loadLinks } from "./links";
@@ -30,7 +31,7 @@ export interface State {
   picked: [number, number][];
   /** Yerleşimde fare ne yapar? */
   tool: "move" | "box" | "measure";
-  page: "job" | "orders" | "stock" | "library" | "machines" | "floor";
+  page: "job" | "orders" | "stock" | "library" | "machines" | "floor" | "erp";
   tab: "parts" | "layout";
   /** Yerleşimde takım yolu ve benzetim görünür. */
   route: boolean;
@@ -323,6 +324,7 @@ export async function start() {
   if (state.view?.running) void poll();
   void loadLinks();
   watchFloor();
+  watchErp();
   if (!desktop) return;
   if (boot.settings.updates && !state.byStore) setTimeout(() => void check(true), 4000);
   const [{ getCurrentWebview }, { getCurrentWindow }] = await Promise.all([import("@tauri-apps/api/webview"), import("@tauri-apps/api/window")]);

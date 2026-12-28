@@ -19,8 +19,8 @@ pub fn walled() -> Option<bool> {
     None
 }
 
-pub fn start(_: &App, _: &Board) -> Result<()> {
-    Err(fail(Code::DesktopOnly, &[]))
+pub fn start(_: &App, own: &Board) -> Result<()> {
+    if own.on { Err(fail(Code::DesktopOnly, &[])) } else { Ok(()) }
 }
 
 pub fn stop(_: &App) {}

@@ -402,7 +402,7 @@ fn guess_plain(rows: &[Vec<String>], comma: bool) -> Vec<Option<Field>> {
 }
 
 /// `12,5` · `1.234,56` · `1,234.5` · `100 mm` · `2"`; sonuç mm (birimsizse olduğu gibi).
-fn number(s: &str, comma: bool) -> Option<f64> {
+pub fn number(s: &str, comma: bool) -> Option<f64> {
     let s = s.trim().to_lowercase();
     let end = s.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | ',' | '-' | '+' | '\u{a0}' | ' '))).unwrap_or(s.len());
     let (digits, unit) = (s[..end].trim(), s[end..].trim());
@@ -440,7 +440,7 @@ fn comma_decimal<'a>(cells: impl Iterator<Item = &'a str>, fallback: bool) -> bo
 }
 
 /// `31.12.2026` · `31/12/26` · `2026-12-31` → `2026-12-31`.
-fn date(s: &str) -> Option<String> {
+pub fn date(s: &str) -> Option<String> {
     let s = s.split([' ', 'T']).next()?;
     let n: Vec<u32> = s.split(['.', '/', '-']).map(|p| p.trim().parse().ok()).collect::<Option<_>>()?;
     let [a, b, c] = n[..] else { return None };

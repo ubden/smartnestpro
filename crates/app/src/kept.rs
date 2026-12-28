@@ -12,7 +12,7 @@ use snp_export::Options;
 use snp_host::WEB;
 
 use crate::{
-    App, cam, docs, files, lock,
+    App, cam, docs, erp, files, lock,
     machines::{self, Machine, Output},
     messages::{Code, fail},
     project::Project,
@@ -159,10 +159,16 @@ impl App {
         if WEB || programs.is_empty() {
             return Ok(());
         }
-        let (settings, machine, options, list) = {
+        let (settings, machine, options, list, report) = {
             let db = lock(&self.0.db);
             let list: Vec<_> = shop::programs(db.sql())?.into_iter().filter(|p| programs.contains(&p.id)).collect();
-            (db.get::<Settings>("settings"), machines::get(&db, machines::active(&db))?, db.get::<Option<Options>>("output").unwrap_or_default(), list)
+            (
+                db.get::<Settings>("settings"),
+                machines::get(&db, machines::active(&db))?,
+                db.get::<Option<Options>>("output").unwrap_or_default(),
+                list,
+                erp::wants_report(db.sql()),
+            )
         };
         let project = self.state().project.clone();
         let project = only(&project, &list);
@@ -179,14 +185,19 @@ impl App {
                     item.row = r.parts.iter().position(|u| u.id.to_string() == at.part_id).unwrap_or(item.row);
                 }
             }
-            Ok((snp_export::dxf(std::slice::from_ref(*sheet), &options)?, snp_export::report::board(&plan).svg().into_bytes(), file.ok()))
+            let a = json!({ "number": x.number, "date": day(&x.released) });
+            let pdf = report.then(|| docs::sheet_report(self, &own, &settings, &a)).transpose()?;
+            Ok((snp_export::dxf(std::slice::from_ref(*sheet), &options)?, snp_export::report::board(&plan).svg().into_bytes(), file.ok(), pdf))
         });
         let db = lock(&self.0.db);
         let tx = db.sql().unchecked_transaction()?;
         for ((x, _), made) in work.iter().zip(made) {
-            let (dxf, svg, file) = made?;
+            let (dxf, svg, file, pdf) = made?;
             put(db.sql(), x.id, "dxf", ANY, &plain, "dxf", &dxf)?;
             put(db.sql(), x.id, "svg", ANY, "", "svg", &svg)?;
+            if let Some(pdf) = pdf {
+                put(db.sql(), x.id, "pdf", ANY, "", "pdf", &pdf)?;
+            }
             if let Some((recipe, (extension, bytes))) = file {
                 put(db.sql(), x.id, kind(&machine), machine.id, &recipe, &extension, &bytes)?;
             }
@@ -245,7 +256,7 @@ pub fn list(db: &Connection, program: i64) -> Result<Value> {
     Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?.into())
 }
 
-/// Programın saklanan çizimi veya resmi (`dxf`, `svg`); makineye özel olmayan hâli.
+/// Programın saklanan çizimi, resmi veya raporu (`dxf`, `svg`, `pdf`); makineye özel olmayan hâli.
 pub fn plain(db: &Connection, program: i64, kind: &str) -> Result<Option<Vec<u8>>> {
     find(db, program, kind, ANY)?.map(|(k, _)| content(db, &k.sha)).transpose()
 }

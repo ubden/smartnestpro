@@ -8,6 +8,8 @@ mod name;
 #[cfg(not(target_family = "wasm"))]
 pub mod cert;
 #[cfg(not(target_family = "wasm"))]
+pub mod erp;
+#[cfg(not(target_family = "wasm"))]
 mod folder;
 #[cfg(not(target_family = "wasm"))]
 mod ftp;

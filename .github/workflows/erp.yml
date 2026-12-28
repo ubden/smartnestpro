@@ -1,0 +1,85 @@
+# ERP bağlayıcıları gerçek kurulumda: boş bir Odoo ve ERPNext açılır, aynı iş baştan sona yürütülür.
+# Parolalar ve anahtarlar yalnız bu iş boyunca yaşayan boş kurulumlarındır.
+name: ERP
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["crates/link/src/erp/**", "crates/app/src/erp/**", "crates/app/tests/erp/**", ".github/workflows/erp.yml"]
+  push:
+    branches: ["hazirlik/**"]
+permissions:
+  contents: read
+concurrency:
+  group: erp-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  kurulum:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/hazirla
+      - name: Testleri derle
+        run: |
+          cargo build --profile hizli -p snp-app --example sunucu
+          cargo test --profile hizli -p snp-app --test erp --no-run
+      - name: Odoo 19'u aç
+        run: |
+          docker network create odoo
+          docker run -d --name odoo-db --network odoo --network-alias db -e POSTGRES_USER=odoo -e POSTGRES_PASSWORD=odoo -e POSTGRES_DB=postgres postgres:16
+          for i in $(seq 30); do docker exec odoo-db pg_isready -U odoo -q && break; sleep 1; done
+          docker run --rm --network odoo -v odoo:/var/lib/odoo odoo:19.0 odoo -d snp -i mrp,stock --without-demo=True --stop-after-init
+          cat > anahtar.py <<'EOF'
+          import datetime
+          user = env.ref('base.user_admin')
+          key = env(user=user.id)['res.users.apikeys']._generate('rpc', 'smartnestpro', datetime.datetime.now() + datetime.timedelta(days=1))
+          env.cr.commit()
+          print('ANAHTAR=' + key)
+          EOF
+          key=$(docker run --rm -i --network odoo -v odoo:/var/lib/odoo odoo:19.0 odoo shell -d snp --no-http < anahtar.py | sed -n 's/^.*ANAHTAR=//p')
+          if [ -z "$key" ]; then echo "Odoo anahtar vermedi"; exit 1; fi
+          echo "::add-mask::$key"
+          docker run -d --name odoo --network odoo -v odoo:/var/lib/odoo -p 127.0.0.1:8069:8069 odoo:19.0 odoo -d snp
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8069/web/login && break; sleep 1; done
+          echo "SNP_ODOO_KEY=$key" >> "$GITHUB_ENV"
+      - name: Odoo testi
+        env:
+          SNP_ODOO_URL: http://127.0.0.1:8069
+          SNP_ODOO_DB: snp
+        run: cargo test --profile hizli -p snp-app --test erp real_odoo -- --nocapture
+      - name: Odoo günlüğü
+        if: failure()
+        run: docker logs --tail 80 odoo || true
+      - name: Odoo'yu kapat
+        if: always()
+        run: docker rm -f odoo odoo-db || true
+      - name: ERPNext 16'yı aç
+        if: ${{ !cancelled() }}
+        env:
+          # frappe_docker deposunun deneme kurulumu; belirli bir sürümü alınır.
+          PWD_YML: https://raw.githubusercontent.com/frappe/frappe_docker/2555cfab0968e35a770920191ec22b893312d19e/pwd.yml
+        run: |
+          mkdir erpnext && curl -sfL -o erpnext/compose.yml "$PWD_YML"
+          cd erpnext && docker compose up -d
+          test "$(docker wait "$(docker compose ps -aq create-site)")" = 0
+          bench() { docker compose exec -T backend bench --site frontend "$@"; }
+          bench execute frappe.desk.page.setup_wizard.setup_wizard.setup_complete --kwargs '{"args": {
+            "language": "English", "country": "Germany", "timezone": "Europe/Berlin", "currency": "EUR",
+            "full_name": "Test", "email": "test@example.com",
+            "company_name": "Deneme", "company_abbr": "DN", "chart_of_accounts": "Standard",
+            "fy_start_date": "'"$(date +%Y)"'-01-01", "fy_end_date": "'"$(date +%Y)"'-12-31"}}'
+          keys=$(bench execute frappe.core.doctype.user.user.generate_keys --args '["Administrator"]' | tail -1)
+          secret=$(jq -r .api_secret <<< "$keys")
+          if [ -z "$secret" ] || [ "$secret" = null ]; then echo "ERPNext anahtar vermedi"; exit 1; fi
+          echo "::add-mask::$secret"
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8080/api/method/ping && break; sleep 1; done
+          echo "SNP_ERPNEXT_USER=$(jq -r .api_key <<< "$keys")" >> "$GITHUB_ENV"
+          echo "SNP_ERPNEXT_SECRET=$secret" >> "$GITHUB_ENV"
+      - name: ERPNext testi
+        if: ${{ !cancelled() && env.SNP_ERPNEXT_SECRET != '' }}
+        env:
+          SNP_ERPNEXT_URL: http://127.0.0.1:8080
+        run: cargo test --profile hizli -p snp-app --test erp real_erpnext -- --nocapture
+      - name: ERPNext günlüğü
+        if: failure()
+        run: cd erpnext && docker compose logs --tail 60 create-site backend || true

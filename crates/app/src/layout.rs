@@ -171,6 +171,7 @@ fn doc(project: &Project, plate: &Plate, parts: &[Used]) -> Result<ProgramDoc> {
                 line: u.tag.line,
                 item: u.tag.item,
                 quantity: u.quantity,
+                area: project.shape(&u.shape).map_or(0.0, |s| s.area),
             })
             .collect(),
         ..Default::default()

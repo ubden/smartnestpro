@@ -94,6 +94,32 @@ The **report** shows cutting and stopped time, actual ÷ estimated, scrap and th
 
 **Which machine should cut it?** **Compare machines** in the cost window shows the time and cost of the same job on each machine, side by side.
 
+## ERP connection
+
+> **Trial first.** A new connection writes nothing to the ERP; **Results sent** shows what it would write. Check that for the first few jobs, then turn on "Write results to the ERP".
+
+Orders come from the ERP; good and scrapped quantities, sheets used, remnants and time go back. **Alt+7** opens the **ERP** page.
+
+| Connection | In | Out |
+|---|---|---|
+| File folder | JSON, XML, CSV, Excel | JSON, XML or CSV, nesting report |
+| Local API | Messages sent by your script | Messages read by your script |
+| Odoo 19 and later | Manufacturing orders, drawings, sheet stock | Produced quantity, material used, note and report |
+| ERPNext | Work orders, bills of materials, drawings, sheet stock | Manufacture entry with real consumption, job card, report |
+| Fulcrum | Jobs waiting to be cut, drawings, sheet stock | Nest, cut, time, remnants |
+
+1. Press **Add connection** and choose the kind. Enter the address and the key of your ERP yourself; the key is kept in the password vault of the operating system. **Test the connection** tells you how many open orders it sees.
+2. On the **Material mapping** tab explain each material code of the ERP once: which material, grade, thickness and sheet size. The app fills in a guess; check it and save.
+3. Orders appear on the **Orders** page with an "ERP" label. For a line without a drawing, choose a part from the library. Then work as usual: nest, release, cut.
+4. **Results sent** lists the message of each sheet and what was done in the ERP. If one was not sent, the reason is next to it; **Try again** does not create the same record twice.
+
+- **Every field has one owner.** Orders, quantities, due dates and stock counts belong to the ERP and are not edited here. Drawings, nestings and measured consumption belong to the app.
+- **An order changed in the ERP** shows up as a warning. The nesting never changes by itself.
+- **If you undo "Cut"**, the record in the ERP is undone too. If the ERP has already made it final, the app leaves it alone and tells you what to correct by hand. To guard against a wrong click, set **Wait after a cut**.
+- **For an ERP without an API** a file folder is enough. Fields and examples: [exchange format](EXCHANGE.md).
+- The exchange runs only while the app is open; whatever piles up is sent when you open it.
+- **How it was tested:** Odoo 19 with a real installation, ERPNext and Fulcrum only against a simulation. An untested connection carries the label "untried" in the app.
+
 ## Costs and quotes
 
 **Ctrl+Q**: material, time, remnant credit, labour, extra operations, overhead, profit and tax. Hover over an amount to see how it was calculated. The **Quotation** tab produces a numbered PDF. Times are estimates that depend on your machine speeds.

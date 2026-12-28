@@ -2,7 +2,7 @@
 
 ## Yayımlanmadı / Unreleased
 
-Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider; atölye telefondan, tabletten ve duvar televizyonundan izlenir. / Send a nesting to the machine, a partner or a label printer without leaving the app, and follow the shop floor on a phone, a tablet or a wall TV.
+Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider; atölye telefondan, tabletten ve duvar televizyonundan izlenir; sipariş ERP'den gelir, sonuç ERP'ye döner. / Send a nesting to the machine, a partner or a label printer without leaving the app, follow the shop floor on a phone, a tablet or a wall TV, take orders from your ERP and send the results back.
 
 **Türkçe**
 
@@ -21,6 +21,12 @@ Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider;
 - Ölçülen kesimlerden süre için düzeltme katsayısı önerilir; onaylarsan sonraki süreler ve teklifler ona göre hesaplanır.
 - **Makineleri kıyasla:** aynı işin her makinedeki süresi ve maliyeti yan yana.
 - Atölye ekranı tarayıcıda telefon ve tablet boyutlarında sınandı, gerçek telefon ve televizyonda henüz denenmedi.
+- Yeni **ERP** sayfası: sipariş, çizim, termin ve plaka stoğu ERP'den gelir; kesilen ve bozulan adet, kullanılan plaka, artık, süre ve yerleşim raporu geri döner.
+- Bağlantılar: dosya klasörü (JSON, XML, CSV, Excel), anahtarla açılan yerel API, Odoo 19, ERPNext ve Fulcrum. Sen eklemedikçe hiçbiri çalışmaz.
+- Yeni bağlantı deneme kipindedir: ERP'ye yazılacak her kayıt önce gösterilir, yazmayı sen açarsın. Yanıt kaybolsa da aynı kayıt iki kez açılmaz.
+- ERP'de değişen adet, termin ve çizim uyarı olarak görünür; yerleşim kendiliğinden değişmez. ERP'nin malzeme kodu bir kez eşlenir.
+- "Kesildi"yi geri almak ERP'deki kaydı da geri alır; ERP kaydı kesinleştirdiyse elle düzeltilecek yer yazılır.
+- Odoo bağlantısı gerçek bir Odoo 19 kurulumuyla denendi. ERPNext ve Fulcrum yalnız benzetimle sınandı ve "denenmedi" etiketi taşır.
 
 **English**
 
@@ -39,6 +45,12 @@ Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider;
 - Measured cuts suggest a correction factor for times; if you accept it, later times and quotes use it.
 - **Compare machines:** time and cost of the same job on each machine, side by side.
 - The shop floor screen was tested in a browser at phone and tablet sizes, not yet on a real phone or TV.
+- New **ERP** page: orders, drawings, due dates and sheet stock come from the ERP; good and scrapped quantities, sheets used, remnants, times and the nesting report go back.
+- Connections: file folder (JSON, XML, CSV, Excel), a local API opened with a key, Odoo 19, ERPNext and Fulcrum. None of them runs unless you add it.
+- A new connection starts as a trial: every record is shown before it is written, and you turn writing on. Even if an answer is lost, the same record is not created twice.
+- Quantities, due dates and drawings changed in the ERP show up as warnings; the nesting never changes by itself. Each material code of the ERP is mapped once.
+- Undoing "Cut" also undoes the record in the ERP; if the ERP has made it final, you are told what to correct by hand.
+- The Odoo connection was tried with a real Odoo 19 installation. ERPNext and Fulcrum were only tested against a simulation and carry the label "untried".
 
 ## 1.0.1
 

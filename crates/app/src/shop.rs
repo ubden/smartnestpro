@@ -12,7 +12,7 @@ use snp_geom::{Point, parts::Shape};
 use snp_import::Op;
 
 use crate::{
-    App, arg,
+    App, arg, erp,
     floor::{self, Offer, Took},
     lock,
     messages::{Code, fail},
@@ -206,6 +206,8 @@ pub struct ProgramPart {
     pub line: Option<i64>,
     pub item: Option<i64>,
     pub quantity: u32,
+    /// Bir parçanın alanı (mm²); 1.3'ten önce yayımlananlarda 0.
+    pub area: f64,
 }
 
 pub fn now(db: &Connection) -> Result<String> {
@@ -233,7 +235,7 @@ pub fn rows<T>(db: &Connection, sql: &str, args: impl rusqlite::Params, f: impl 
 }
 
 /// `id` 0 ise yeni kayıt; kaydın numarası döner.
-fn put<T: Serialize>(db: &Connection, table: &str, id: i64, value: &T) -> Result<i64> {
+pub(crate) fn put<T: Serialize>(db: &Connection, table: &str, id: i64, value: &T) -> Result<i64> {
     let json = serde_json::to_string(value)?;
     if id == 0 {
         db.execute(&format!("INSERT INTO {table}(json) VALUES (?1)"), [json])?;
@@ -501,6 +503,7 @@ pub fn release(db: &Connection, project: &str, stock: Option<i64>, doc: &Program
     for p in &doc.parts {
         db.execute("INSERT INTO program_part VALUES (?1, ?2, ?3, ?4)", params![id, p.line, p.item, p.quantity])?;
     }
+    erp::released(db, id)?;
     Ok((id, number))
 }
 
@@ -548,12 +551,14 @@ pub fn cut(db: &Connection, id: i64, remnants: Vec<Stock>) -> Result<Vec<Stock>>
     }
     db.execute("UPDATE program SET state = 'cut', cut = ?2, json = ?3 WHERE id = ?1", params![id, now(db)?, serde_json::to_string(&doc)?])?;
     floor::close(db, id)?;
+    erp::cut(db, id)?;
     Ok(out)
 }
 
 /// Kesimi geri alır; oluşan artıklar kullanılmadıysa silinir, plaka stoğa döner.
 pub fn uncut(db: &Connection, id: i64) -> Result<()> {
     let p = program(db, id)?.filter(|p| p.state == "cut").ok_or_else(|| fail(Code::NotFound, &[]))?;
+    erp::undone(db, id)?;
     let mut doc = p.doc;
     let all = stocks(db)?;
     for r in std::mem::take(&mut doc.remnants) {
@@ -573,6 +578,7 @@ pub fn uncut(db: &Connection, id: i64) -> Result<()> {
 /// Yayımı geri alır: ayrılan plaka boşa çıkar.
 pub fn cancel(db: &Connection, id: i64) -> Result<()> {
     floor::free(db, id)?;
+    erp::cancelled(db, id)?;
     ensure!(db.execute("DELETE FROM program WHERE id = ?1 AND state = 'released'", [id])? == 1, fail(Code::SheetLocked, &[]));
     // Bırakılan programın bekleyen gönderimi de düşer.
     db.execute("UPDATE delivery SET state = 'cancelled' WHERE program = ?1 AND state IN ('waiting', 'failed')", [id])?;
@@ -698,11 +704,13 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
         "shop.orders" => list("order")?,
         "shop.order.set" => {
             let mut o: Order = arg(a, "order")?;
+            erp::guard_order(db, &o)?;
             put_order(db, &mut o)?;
             json!({ "id": o.id, "list": list("order")? })
         }
         "shop.order.remove" => {
             let id = arg(a, "id")?;
+            erp::guard_remove(db, "order", id)?;
             let used = count("SELECT count(*) FROM program_part WHERE line IN (SELECT id FROM line WHERE orders = ?1)", id)?;
             ensure!(used == 0, fail(Code::InUse, &[&orders(db)?.into_iter().find(|o| o.id == id).unwrap_or_default().number, &used]));
             removed("orders", id)?;
@@ -711,11 +719,13 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
         "shop.stocks" => list("stock")?,
         "shop.stock.set" => {
             let mut s: Stock = arg(a, "stock")?;
+            erp::guard_stock(db, &s)?;
             put_stock(db, &mut s)?;
             json!({ "id": s.id, "list": list("stock")? })
         }
         "shop.stock.remove" => {
             let id = arg(a, "id")?;
+            erp::guard_remove(db, "stock", id)?;
             let used = count("SELECT count(*) FROM program WHERE stock = ?1 AND state = 'released'", id)?;
             ensure!(used == 0, fail(Code::InUse, &[&stocks(db)?.into_iter().find(|s| s.id == id).unwrap_or_default().code, &used]));
             removed("stock", id)?;

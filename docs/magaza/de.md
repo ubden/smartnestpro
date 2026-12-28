@@ -42,6 +42,7 @@ LÄSST SICH VON HAND ÄNDERN
 BEHÄLT DIE WERKSTATT IM BLICK
 • Aufträge, Plattenlager, Reste und eine Teilebibliothek mit Revisionen
 • Platte als geschnitten markieren: Der Bestand sinkt, und der Rest kommt mit eigener Nummer ins Lager zurück
+• Aufträge kommen aus Ihrem ERP, Schnittergebnisse gehen zurück: Dateiordner, lokale API, Odoo, ERPNext, Fulcrum
 
 LIEFERT DIE PAPIERE
 • Technische Zeichnungen mit Schriftfeld, Nestingblätter und Schnittlisten
@@ -54,7 +55,7 @@ SCHREIBT MASCHINENCODE
 • LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect und allgemeiner ISO-Code
 
 IHRE DATEIEN BLEIBEN BEI IHNEN
-Kein Konto, kein Abo, keine Werbung. Zeichnungen, Kunden- und Firmendaten bleiben auf Ihrem Rechner; Dateien gehen nur an eine Maschine, einen Partner oder einen Drucker, den Sie eintragen, und nur, wenn Sie sie senden. Das Programm arbeitet ohne Internet. Deutsch, Englisch und Türkisch, Millimeter und Zoll.
+Kein Konto, kein Abo, keine Werbung. Zeichnungen, Kunden- und Firmendaten bleiben auf Ihrem Rechner; Dateien gehen nur an eine Maschine, einen Partner oder einen Drucker, den Sie eintragen, wenn Sie sie senden, oder an ein ERP, das Sie verbinden. Das Programm arbeitet ohne Internet. Deutsch, Englisch und Türkisch, Millimeter und Zoll.
 
 GUT ZU WISSEN
 • Die mitgelieferten Vorlagen für Maschinencode wurden an keiner echten Maschine erprobt. Fahren Sie vor dem ersten Schnitt immer einen Leerlauf und probieren Sie dann ein kleines Teil.

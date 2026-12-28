@@ -487,6 +487,19 @@ pub(crate) fn sheets<'a>(p: &'a Project, s: &Settings) -> Result<Vec<(String, Sh
     Ok(ids.zip(work(p, s, &[])?.sheets).collect())
 }
 
+/// Yayımlanan tek plakanın yerleşim raporu (PDF); ERP'ye gider.
+pub(crate) fn sheet_report(app: &App, p: &Project, s: &Settings, a: &Value) -> Result<Vec<u8>> {
+    let ids: Vec<u32> = p.released.iter().flat_map(|r| r.parts.iter().map(|u| u.id)).collect();
+    let (mut w, job) = (work(p, s, &ids)?, job(app, p, a));
+    // Listede yalnız bu plakanın parçaları var; resimdeki numara listedeki sırayı göstermeli.
+    for i in w.sheets.iter_mut().flat_map(|s| &mut s.items) {
+        i.row = w.kept[i.row].unwrap_or(0);
+    }
+    let bars = p.released.iter().any(|r| r.nest.as_ref().unwrap_or(&p.nest).method == Method::Bar);
+    let pages = if bars { report::bars(&w.sheets, &w.rows, &job) } else { report::nest(&w.sheets, &w.rows, &job) };
+    pdf(&pages, &format!("{} {}", p.name, job.number), job.lang)
+}
+
 /// Aynı programla kesilen, henüz yayımlanmamış plakaları tek satırda toplar: `1–3, 5`, 4 adet.
 fn merged(sheets: Vec<SheetOut>) -> Vec<SheetOut> {
     let mut out: Vec<(SheetOut, Vec<usize>)> = vec![];

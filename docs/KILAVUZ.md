@@ -94,6 +94,32 @@ Hazır post'lar: LinuxCNC / QtPlasmaC, GRBL 1.1, Hypertherm EDGE Connect, genel 
 
 **Hangi makinede keseyim?** Maliyet penceresindeki **Makineleri kıyasla**, aynı işin her makinedeki süresini ve maliyetini yan yana gösterir.
 
+## ERP bağlantısı
+
+> **Önce deneme kipi.** Yeni bağlantı ERP'ye hiçbir şey yazmaz; ne yazacağını **Giden sonuçlar**'da gösterir. İlk birkaç işte oraya bak, doğruysa "Sonuçları ERP'ye yaz"ı aç.
+
+Sipariş ERP'den gelir; kesilen ve bozulan adet, kullanılan plaka, artık ve süre geri döner. **ERP** sayfasını **Alt+7** açar.
+
+| Bağlantı | Gelen | Giden |
+|---|---|---|
+| Dosya klasörü | JSON, XML, CSV, Excel | JSON, XML veya CSV, yerleşim raporu |
+| Yerel API | Betiğin gönderdiği ileti | Betiğin okuduğu ileti |
+| Odoo 19 ve sonrası | Üretim emri, çizim, plaka stoğu | Üretilen adet, kullanılan malzeme, not ve rapor |
+| ERPNext | İş emri, reçete, çizim, plaka stoğu | Üretim kaydı (gerçek tüketimle), iş kartı, rapor |
+| Fulcrum | Kesim bekleyen işler, çizim, plaka stoğu | Yerleşim, kesim, süre, artık |
+
+1. **Bağlantı ekle**, türünü seç. ERP'nin adresini ve anahtarını kendin yaz; anahtar işletim sisteminin parola kasasında durur. **Bağlantıyı dene** kaç açık emir gördüğünü söyler.
+2. **Malzeme eşleme** sekmesinde ERP'nin malzeme kodunu bir kez tanıt: hangi malzeme, kalite, kalınlık ve plaka ölçüsü. Programın tahmini hazır gelir, denetleyip kaydet.
+3. Siparişler **Siparişler** sayfasında "ERP" etiketiyle görünür. Çizimi gelmeyen satıra kütüphaneden parça seç. Sonrası her zamanki gibi: yerleştir, yayımla, kes.
+4. **Giden sonuçlar**'da her plakanın bildirimi ve ERP'de ne yapıldığı yazar. Gitmeyen bildirimin nedeni yanındadır; **Yeniden dene** aynı kaydı ikinci kez açmaz.
+
+- **Her alanın tek sahibi var.** Sipariş, adet, termin ve stok sayısı ERP'nindir, burada değiştirilmez. Çizim, yerleşim ve ölçülen kullanım programındır.
+- **ERP'de değişen sipariş** uyarı olarak görünür. Yerleşim kendiliğinden değişmez.
+- **"Kesildi"yi geri alırsan** ERP'deki kayıt da geri alınır. ERP kaydı kesinleştirdiyse program bunu değiştirmez, elle düzeltmen gerekeni yazar. Yanlış basmalara karşı **Kesimden sonra bekle** süresi verebilirsin.
+- **API'si olmayan ERP** için dosya klasörü yeter. Alanlar ve örnekler: [alışveriş biçimi](ALISVERIS.md).
+- Alışveriş yalnız program açıkken yürür; kapalıyken biriken, açılınca gider.
+- **Nasıl denendi:** Odoo 19 gerçek bir kurulumla, ERPNext ve Fulcrum yalnız benzetimle. Denenmeyen bağlantı programda "denenmedi" etiketi taşır.
+
 ## Maliyet ve teklif
 
 **Ctrl+Q**: malzeme, süre, artık alacağı, işçilik, ek işlemler, genel gider, kâr ve KDV. Tutarın üstüne gelince hesabı görünür. **Teklif** sekmesinden numaralı PDF çıkar. Süreler makine hızına bağlı tahmindir.

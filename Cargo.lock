@@ -5455,6 +5455,7 @@ dependencies = [
  "snp-host",
  "snp-import",
  "snp-link",
+ "ureq",
  "zip",
 ]
 
@@ -5562,10 +5563,12 @@ dependencies = [
 name = "snp-link"
 version = "1.0.1"
 dependencies = [
+ "base64 0.22.1",
  "httparse",
  "keyring",
  "rand",
  "rcgen",
+ "roxmltree",
  "russh",
  "russh-sftp",
  "rustls",

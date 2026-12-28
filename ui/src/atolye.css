@@ -1,7 +1,7 @@
 /* Atölye sayfaları, uzman ayarları, plaka ve senaryo diyalogları */
 .pages { display: flex; align-self: stretch; gap: 2px; }
 .pages button { border: 0; border-radius: 0; background: none; color: var(--muted); padding: 0 11px; min-height: 0; border-bottom: 2px solid transparent; border-top: 2px solid transparent; }
-.pages button:hover { color: var(--ink); }
+.pages button:hover:not(:disabled) { color: var(--ink); border-top-color: transparent; }
 .pages button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
 .tools-bar { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; }
 .tools-bar .on, .zoom .on { color: var(--accent); background: var(--wash); }

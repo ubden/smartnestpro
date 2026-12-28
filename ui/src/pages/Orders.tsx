@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
+import { call, failure } from "../api";
+import { loadErp, openErp, type Owner, useErp } from "../erp";
 import { date, t } from "../i18n";
 import { saveTable } from "../output";
-import { both, change, customerName, go, left, type Line, type Order, today, useShop } from "../shop";
+import { both, change, customerName, go, left, type Line, type Order, refresh, today, useShop } from "../shop";
 import { notify, set, shapes } from "../store";
 import { Check, Close, Icon, NumberField, TextField, Thumb } from "../ui";
 import { CustomerPicker } from "./Customer";
+import { Changes } from "./Erp";
 
 type State = "late" | "open" | "released" | "done" | "closed";
 const stateOf = (o: Order): State => {
@@ -26,6 +29,7 @@ export async function nestOrders(ids: number[]) {
 
 export function OrdersPage() {
   const { orders, customers, ready } = useShop();
+  const { owners, changes } = useErp();
   const [open, setOpen] = useState<number | null>(null);
   const [chosen, setChosen] = useState<number[]>([]);
   const [find, setFind] = useState("");
@@ -65,11 +69,11 @@ export function OrdersPage() {
                 {rows.map(({ o, state, customer }) => (
                   <tr key={o.id} className={o.id === open ? "on" : ""} onClick={(e) => !(e.target as HTMLElement).closest("input") && setOpen(o.id)}>
                     <td><input type="checkbox" checked={chosen.includes(o.id)} aria-label={t("choose1", o.number)} onChange={(e) => setChosen(e.target.checked ? [...chosen, o.id] : chosen.filter((x) => x !== o.id))} /></td>
-                    <td><button className="link" onClick={() => setOpen(o.id)}>{o.number}</button></td>
+                    <td><button className="link" onClick={() => setOpen(o.id)}>{o.number}</button>{owners.order[o.id] && <span className="state from" title={t("fromErp", owners.order[o.id]!.name)}>ERP</span>}</td>
                     <td className="long" title={customer}>{customer}</td>
                     <td>{o.due && date(o.due)}</td>
                     <td><Progress lines={o.lines} /></td>
-                    <td><span className={`state ${state}`}>{t(STATE[state])}</span></td>
+                    <td><span className={`state ${state}`}>{t(STATE[state])}</span>{changes.some((c) => c.order === o.id) && <span className="state halt">{t("orderChanged")}</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -93,6 +97,9 @@ function Progress({ lines }: { lines: Line[] }) {
 
 function Detail({ order: o, close }: { order: Order; close: () => void }) {
   const { items } = useShop();
+  // Bağlantıdan gelen siparişin numarası, müşterisi, termini ve satırları ERP'nindir.
+  const { owners } = useErp(), from: Owner | undefined = owners.order[o.id];
+  const tie = (line: number, item: number) => void call("erp.item", { line, item }).then(() => Promise.all([refresh(), loadErp()]), (e) => notify(failure(e)));
   const save = (p: Partial<Order>) => void change("shop.order.set", { order: { ...o, ...p } });
   const line = (i: number, p: Partial<Line>) => save({ lines: o.lines.map((l, j) => (j === i ? { ...l, ...p } : l)) });
   const waiting = o.lines.some((l) => left(l) > 0 && l.item !== null);
@@ -100,10 +107,12 @@ function Detail({ order: o, close }: { order: Order; close: () => void }) {
     <aside className="record-side" aria-label={o.number}>
       <header><h2>{o.number}</h2><small title={customerName(o.customer)}>{customerName(o.customer)}</small><Close close={close} /></header>
       <div className="scroll">
+        <Changes order={o.id} />
+        {from && <p className="own-note"><button className="link" onClick={() => openErp("sites", from.erp)}>{t("fromErp", from.name)}</button> · {t("fromErpText", from.name)}</p>}
         <div className="form">
-          <label className="full">{t("customer")}<CustomerPicker value={o.customer} onChange={(customer) => save({ customer })} /></label>
-          <label>{t("due")}<input type="date" className="text" value={o.due} onChange={(e) => save({ due: e.target.value })} /></label>
-          <label>{t("numberLabel")}<TextField value={o.number} label={t("numberLabel")} onChange={(number) => save({ number })} /></label>
+          <label className="full">{t("customer")}{from ? <input className="text" disabled value={customerName(o.customer)} /> : <CustomerPicker value={o.customer} onChange={(customer) => save({ customer })} />}</label>
+          <label>{t("due")}<input type="date" className="text" disabled={!!from} value={o.due} onChange={(e) => save({ due: e.target.value })} /></label>
+          <label>{t("numberLabel")}{from ? <input className="text" disabled value={o.number} /> : <TextField value={o.number} label={t("numberLabel")} onChange={(number) => save({ number })} />}</label>
           <label className="full">{t("note")}<TextField keep value={o.note} label={t("note")} onChange={(note) => save({ note })} /></label>
         </div>
         <h3>{t("parts")}</h3>
@@ -114,22 +123,23 @@ function Detail({ order: o, close }: { order: Order; close: () => void }) {
               <li key={l.id}>
                 <Thumb shape={item && shapes.get(item.shape)} />
                 <span><b>{l.name}</b><small>{[l.code || item?.code, item && t("revisionOf", item.revision), !item && t("noDrawing")].filter(Boolean).join(" · ")}</small><small>{t("lineState", l.cut, l.released, left(l))}</small></span>
-                <NumberField integer min={Math.max(1, l.cut + l.released)} max={100000} value={l.quantity} label={`${l.name}, ${t("quantity")}`} onChange={(quantity) => quantity !== null && line(i, { quantity })} />
-                <button className="quiet" disabled={l.cut + l.released > 0} title={t("remove")} aria-label={`${t("remove")}: ${l.name}`} onClick={() => save({ lines: o.lines.filter((_, j) => j !== i) })}><Icon name="x" size={14} /></button>
+                {from ? <b className="n">{l.quantity}</b> : <NumberField integer min={Math.max(1, l.cut + l.released)} max={100000} value={l.quantity} label={`${l.name}, ${t("quantity")}`} onChange={(quantity) => quantity !== null && line(i, { quantity })} />}
+                {!from && <button className="quiet" disabled={l.cut + l.released > 0} title={t("remove")} aria-label={`${t("remove")}: ${l.name}`} onClick={() => save({ lines: o.lines.filter((_, j) => j !== i) })}><Icon name="x" size={14} /></button>}
+                {from && !item && <select value="" aria-label={`${l.name}: ${t("pickItem")}`} onChange={(e) => tie(l.id, +e.target.value)}><option value="">{t("pickItem")}</option>{items.map((i) => <option key={i.id} value={i.id}>{[i.code, i.name].filter(Boolean).join(" · ")}</option>)}</select>}
               </li>
             );
           })}
         </ul>
-        <select value="" aria-label={t("addLine2")} onChange={(e) => {
+        {!from && <select value="" aria-label={t("addLine2")} onChange={(e) => {
           const item = items.find((x) => x.id === +e.target.value);
           if (item) save({ lines: [...o.lines, { id: 0, item: item.id, code: item.code, name: item.name, quantity: 1, note: "", cut: 0, released: 0 }] });
         }}>
           <option value="">{t("addLine2")}</option>
           {items.map((i) => <option key={i.id} value={i.id}>{[i.code, i.name].filter(Boolean).join(" · ")}</option>)}
-        </select>
+        </select>}
       </div>
       <footer>
-        <button className="quiet" onClick={() => void change("shop.order.remove", { id: o.id }).then((ok) => ok !== null && close())}>{t("remove")}</button>
+        {!from && <button className="quiet" onClick={() => void change("shop.order.remove", { id: o.id }).then((ok) => ok !== null && close())}>{t("remove")}</button>}
         <button onClick={() => save({ closed: !o.closed })}>{t(o.closed ? "reopen" : "closeOrder")}</button>
         <button className="main" disabled={!waiting} onClick={() => void nestOrders([o.id])}>{t("nestOrder")}</button>
       </footer>

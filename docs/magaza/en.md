@@ -42,6 +42,7 @@ LETS YOU EDIT BY HAND
 KEEPS TRACK OF THE SHOP
 • Orders, sheet stock, remnants and a part library with revisions
 • Mark a sheet as cut: stock goes down and the remnant returns to stock with its own number
+• Orders come from your ERP and cutting results go back: file folder, local API, Odoo, ERPNext, Fulcrum
 
 PREPARES THE PAPERWORK
 • Technical drawings with a title block, nesting reports and cutting lists
@@ -54,7 +55,7 @@ WRITES MACHINE CODE
 • LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect and generic ISO code
 
 YOUR FILES STAY WITH YOU
-No account, no subscription and no ads. Your drawings, customers and company details stay on your computer; files go only to a machine, partner or printer you add, and only when you send them. The app works without an internet connection. English, German and Turkish, millimetres and inches.
+No account, no subscription and no ads. Your drawings, customers and company details stay on your computer; files go only to a machine, partner or printer you add, when you send them, or to an ERP you connect. The app works without an internet connection. English, German and Turkish, millimetres and inches.
 
 GOOD TO KNOW
 • The bundled machine code templates have not been tried on a real machine. Always do a dry run before the first cut, then try a small part.

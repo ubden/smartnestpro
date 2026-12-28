@@ -305,13 +305,9 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
             if (new.on, new.port, &new.host) != (old.on, old.port, &old.host) {
                 *lock(&live.pairing) = Pairing::default();
                 panel::stop(app);
-                if new.on
-                    && let Err(e) = panel::start(app, &new)
-                {
+                if let Err(e) = panel::start(app, &new) {
                     // Eski ayar çalışıyorduysa geri gelir.
-                    if old.on {
-                        panel::start(app, &old).ok();
-                    }
+                    panel::start(app, &old).ok();
                     return Err(e);
                 }
             }

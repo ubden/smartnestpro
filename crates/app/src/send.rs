@@ -184,6 +184,7 @@ pub fn explain(fault: Fault, place: &str, name: &str, detail: &str, language: &s
         Fault::Damaged => Code::LinkDamaged,
         Fault::Refused => Code::LinkRefused,
         Fault::Address => Code::LinkAddress,
+        Fault::Unsure => Code::ErpUnsure,
     };
     // Sistemin cümlesi kendi dilindedir; numarası her dilde aranabilir.
     let detail = detail.find("os error ").map_or(detail, |i| detail[i..].trim_end_matches([')', '.']));

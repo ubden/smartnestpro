@@ -3,6 +3,7 @@ import { area, date, len, money, num, percent, size, type Text, t, unitName } fr
 import { both, change, free, go, type Program, refresh, type Stock, useShop } from "../shop";
 import { web } from "../api";
 import { SentTo } from "../dialogs/Send";
+import { openErp, useErp } from "../erp";
 import { useLinks } from "../links";
 import { saveTable } from "../output";
 import { act, set, useApp } from "../store";
@@ -47,6 +48,7 @@ let filter = { find: "", kind: "all" as "all" | "sheet" | "remnant", empty: fals
 
 function Sheets() {
   const { stocks, ready } = useShop();
+  const { owners } = useErp();
   const { page } = useApp();
   void page;
   const [open, setOpen] = useState<number | null>(null);
@@ -71,7 +73,7 @@ function Sheets() {
             {rows.map((s) => (
               <tr key={s.id} className={`${s.id === open ? "on" : ""}${s.count ? "" : " off"}`} onClick={(e) => !(e.target as HTMLElement).closest("input") && setOpen(s.id)}>
                 <td><input type="checkbox" disabled={!free(s)} checked={chosen.includes(s.id)} aria-label={t("choose1", s.code)} onChange={(e) => setChosen(e.target.checked ? [...chosen, s.id] : chosen.filter((x) => x !== s.id))} /></td>
-                <td><button className="link" onClick={() => setOpen(s.id)}>{s.code}</button></td>
+                <td><button className="link" onClick={() => setOpen(s.id)}>{s.code}</button>{owners.stock[s.id] && <span className="state from" title={t("fromErp", owners.stock[s.id]!.name)}>ERP</span>}</td>
                 <td className="long" title={s.name}><div className="with"><StockShape s={s} /><span>{s.name}{s.remnant && <small>{s.parent ? t("remnantOf", s.parent) : t("remnant")}</small>}</span></div></td>
                 <td>{[s.material, s.grade].filter(Boolean).join(" ")}</td>
                 <td className="n">{s.thickness ? len(s.thickness) : ""}</td><td className="n">{size([s.width, s.height])}</td>
@@ -114,13 +116,15 @@ Sheets.Tools = function Tools() {
 export function StockForm({ stock, close }: { stock: Stock; close: () => void }) {
   const { boot } = useApp();
   const { stocks } = useShop();
+  // Bağlantıdan gelen plakanın sayısı, malzemesi ve ölçüsü ERP'nindir.
+  const from = useErp().owners.stock[stock.id], fixed = (k: string) => !!from && ["grade", "heat", "count", "thickness", "width", "height"].includes(k);
   const [s, setS] = useState(stock);
   const put = (p: Partial<Stock>) => setS({ ...s, ...p });
   const field = (k: "name" | "grade" | "location" | "shelf" | "heat" | "supplier" | "note" | "unit", label: Text, full = false) => (
-    <label className={full ? "full" : ""}>{t(label)}<input className="text" value={s[k]} onChange={(e) => put({ [k]: e.target.value })} data-focus={k === "name" || undefined} /></label>
+    <label className={full ? "full" : ""}>{t(label)}<input className="text" disabled={fixed(k)} value={s[k]} onChange={(e) => put({ [k]: e.target.value })} data-focus={k === "name" || undefined} /></label>
   );
   const number = (k: "width" | "height" | "thickness" | "count" | "on_order" | "cost", label: Text, p: { length?: boolean; integer?: boolean; empty?: boolean; suffix?: string; min?: number; digits?: number }) => (
-    <label>{t(label)}<NumberField {...p} max={1e9} value={s[k]} label={t(label)} onChange={(v) => (v !== null || p.empty) && put({ [k]: v })} /></label>
+    <label>{t(label)}<NumberField {...p} disabled={fixed(k)} max={1e9} value={s[k]} label={t(label)} onChange={(v) => (v !== null || p.empty) && put({ [k]: v })} /></label>
   );
   const changed = JSON.stringify(s) !== JSON.stringify(stock);
   const materials = [...new Set([...boot!.settings.materials.map((m) => m.name), ...stocks.map((x) => x.material)])].filter(Boolean);
@@ -131,9 +135,10 @@ export function StockForm({ stock, close }: { stock: Stock; close: () => void })
     <form className="record-side" onSubmit={(e) => (e.preventDefault(), void save())} aria-label={s.code || t("newStock")}>
       <header><h2>{s.code || t("newStock")}</h2>{s.remnant && <small>{s.parent ? t("remnantOf", s.parent) : t("remnant")}</small>}<Close close={close} /></header>
       <div className="scroll">
+        {from && <p className="own-note"><button type="button" className="link" onClick={() => openErp("sites", from.erp)}>{t("fromErp", from.name)}</button> · {t("stockErpText", from.name)}</p>}
         <div className="form">
           {field("name", "name", true)}
-          <label>{t("material")}<input className="text" list="stock-materials" value={s.material} onChange={(e) => put({ material: e.target.value })} /><datalist id="stock-materials">{materials.map((m) => <option key={m} value={m} />)}</datalist></label>
+          <label>{t("material")}<input className="text" list="stock-materials" disabled={!!from} value={s.material} onChange={(e) => put({ material: e.target.value })} /><datalist id="stock-materials">{materials.map((m) => <option key={m} value={m} />)}</datalist></label>
           {field("grade", "grade")}
           {number("thickness", "thickness", { length: true })}
           {number("count", "count", { integer: true, min: s.reserved })}
@@ -150,7 +155,7 @@ export function StockForm({ stock, close }: { stock: Stock; close: () => void })
         {s.created && <p className="facts">{t("created", date(s.created))}</p>}
       </div>
       <footer>
-        {!!s.id && <button type="button" className="quiet" onClick={() => void change("shop.stock.remove", { id: s.id }).then((ok) => ok !== null && close())}>{t("remove")}</button>}
+        {!!s.id && !from && <button type="button" className="quiet" onClick={() => void change("shop.stock.remove", { id: s.id }).then((ok) => ok !== null && close())}>{t("remove")}</button>}
         {!!s.id && <button type="button" onClick={() => set({ dialog: { remnants: [s.id] } })}><Icon name="tag" size={16} />{t("label")}</button>}
         <button className="main" disabled={!changed || !(s.name.trim() || s.id)}>{t("save")}</button>
       </footer>

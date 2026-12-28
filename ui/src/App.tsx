@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Canvas } from "./canvas/Canvas";
 import { command, onKey, tip } from "./commands";
@@ -18,7 +18,9 @@ import { Wizard } from "./dialogs/Wizard";
 import { desktop, web } from "./api";
 import { hasPath } from "./cam";
 import { type Text, t } from "./i18n";
+import { pending, useErp } from "./erp";
 import { useFloor } from "./floor";
+import { ErpPage } from "./pages/Erp";
 import { FloorPage } from "./pages/Floor";
 import { LibraryDialog, LibraryPage } from "./pages/Library";
 import { useLinks } from "./links";
@@ -42,14 +44,20 @@ function Tool({ id, icon, on }: { id: Text; icon: IconName; on?: boolean }) {
 function Top() {
   const { view, tab, review, page, update } = useApp();
   const { waiting, failed } = useLinks();
-  const { asks } = useFloor();
+  const { asks } = useFloor(), news = pending(useErp());
   const v = view!, job = page === "job";
+  // Dar ekranda menü yana kayar; açık sayfanın adı görünür kalsın.
+  const pages = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const n = pages.current, on = n?.querySelector(".on")?.getBoundingClientRect(), own = n?.getBoundingClientRect();
+    if (n && on && own) n.scrollLeft += on.left + on.width / 2 - own.left - own.width / 2;
+  }, [page]);
   return (
     <header className="top">
       <Logo size={26} />
-      <nav className="pages" aria-label={t("pages")}>
-        {([["job", "pageJob"], ["orders", "pageOrders"], ["stock", "pageStock"], ["library", "pageLibrary"], ["machines", "pageMachines"], ["floor", "pageFloor"]] as const).filter(([p]) => !web || (p !== "machines" && p !== "floor")).map(([p, id]) => (
-          <button key={p} className={page === p ? "on" : ""} aria-current={page === p ? "page" : undefined} title={tip(id)} onClick={() => go(p)}>{t(id)}{p === "machines" && waiting + failed > 0 && <span className={`badge${failed ? " bad" : ""}`} title={t("badge", waiting + failed)}>{waiting + failed}</span>}{p === "floor" && asks > 0 && <span className="badge" title={t("floorWarn", asks)}>{asks}</span>}</button>
+      <nav className="pages" ref={pages} aria-label={t("pages")}>
+        {([["job", "pageJob"], ["orders", "pageOrders"], ["stock", "pageStock"], ["library", "pageLibrary"], ["machines", "pageMachines"], ["floor", "pageFloor"], ["erp", "pageErp"]] as const).filter(([p]) => !web || (p !== "machines" && p !== "floor" && p !== "erp")).map(([p, id]) => (
+          <button key={p} className={page === p ? "on" : ""} aria-current={page === p ? "page" : undefined} title={tip(id)} onClick={() => go(p)}>{t(id)}{p === "machines" && waiting + failed > 0 && <span className={`badge${failed ? " bad" : ""}`} title={t("badge", waiting + failed)}>{waiting + failed}</span>}{p === "floor" && asks > 0 && <span className="badge" title={t("floorWarn", asks)}>{asks}</span>}{p === "erp" && news > 0 && <span className="badge bad" title={t("erpWarn", news)}>{news}</span>}</button>
         ))}
       </nav>
       {!job && <div className="grow" />}
@@ -149,7 +157,7 @@ export function App() {
       <Top />
       {some && <PartsPanel />}
       <main>
-        {s.page === "orders" ? <OrdersPage /> : s.page === "stock" ? <StockPage /> : s.page === "library" ? <LibraryPage /> : s.page === "machines" ? <MachinesPage /> : s.page === "floor" ? <FloorPage /> : !some ? <Empty /> : s.review.length ? <Review /> : <Canvas />}
+        {s.page === "orders" ? <OrdersPage /> : s.page === "stock" ? <StockPage /> : s.page === "library" ? <LibraryPage /> : s.page === "machines" ? <MachinesPage /> : s.page === "floor" ? <FloorPage /> : s.page === "erp" ? <ErpPage /> : !some ? <Empty /> : s.review.length ? <Review /> : <Canvas />}
         {some && !s.review.length && (
           <div className="tools-bar" role="toolbar" aria-label={t("tools")}>
             <Tool id="toolMove" icon="move" on={s.tool === "move"} /><Tool id="toolBox" icon="box" on={s.tool === "box"} /><Tool id="toolMeasure" icon="ruler" on={s.tool === "measure"} />

@@ -25,7 +25,7 @@ export const Icon = ({ name, size = 18 }: { name: IconName; size?: number }) => 
  * çıkınca eski değere döner. Oklar 1, Shift 10, Alt 0,1 artırır.
  */
 export function NumberField(p: {
-  value: number | null; onChange: (v: number | null) => void; length?: boolean; min?: number; max?: number; integer?: boolean; suffix?: string; label?: string; placeholder?: string; empty?: boolean; digits?: number;
+  value: number | null; onChange: (v: number | null) => void; length?: boolean; min?: number; max?: number; integer?: boolean; suffix?: string; label?: string; placeholder?: string; empty?: boolean; digits?: number; disabled?: boolean;
 }) {
   const shown = (v: number | null) => (v === null ? "" : p.length ? len(v, 4) : num(v, p.digits ?? 4));
   const [text, setText] = useState<string | null>(null);
@@ -49,6 +49,7 @@ export function NumberField(p: {
       <input
         value={text ?? shown(p.value)}
         inputMode="decimal"
+        disabled={p.disabled}
         aria-label={p.label}
         aria-invalid={bad}
         placeholder={p.placeholder}

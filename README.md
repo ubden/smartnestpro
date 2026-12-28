@@ -34,10 +34,11 @@
 | **Delivers the job** | Puts files in a network folder (NAS), on an FTP / SFTP server or on a FluidNC, grblHAL, Duet or MASSO controller, gives partners one ZIP that opens without the app, and prints labels on a Zebra-compatible network printer. It never starts a machine. |
 | **Shows the shop floor** | Phones, tablets and a wall TV connect over the local network, with no app to install. Next job, reasons for stops, scrap, remnants put on a shelf, and a live board with the orders at risk. |
 | **Compares machines** | Time and cost of the same job on each machine, side by side. Reports on actual ÷ estimated time, stops and scrap; measured cuts suggest a time correction, and you approve it. |
+| **Connects to your ERP** | Orders, drawings and sheet stock come from the ERP; good, scrapped, used and left over go back. Odoo 19, ERPNext and Fulcrum are built in; for any other, [a file folder or the local API](docs/EXCHANGE.md) is enough. If a quantity changes in the ERP it warns you and never changes your nesting by itself. |
 
-> The last three rows are not in the 1.0.1 download yet; they arrive with the next release.
+> The last four rows are not in the 1.0.1 download yet; they arrive with the next release.
 
-Your files stay on your computer unless you add a machine, a partner or a printer and press Send. If you turn on the shop floor screen, only devices you approve see the jobs, and only on your local network. No account, no subscription, no ads. English, Turkish and German, millimetres and inches.
+Your files stay on your computer unless you add a machine, a partner or a printer and press Send. If you turn on the shop floor screen, only devices you approve see the jobs, and only on your local network. An ERP connection works only if you add it, and talks only to the address you type. No account, no subscription, no ads. English, Turkish and German, millimetres and inches.
 
 <table>
   <tr>
@@ -56,11 +57,15 @@ Your files stay on your computer unless you add a machine, a partner or a printe
     <td><img src="docs/gorsel/makineler-en.png" alt="Machines page"><br><b>Machines.</b> Each machine has its own connection, settings and file name rule.</td>
     <td><img src="docs/gorsel/makine-kiyasi-en.png" alt="Machine comparison"><br><b>Machine comparison.</b> See which machine does the job faster and which one cheaper.</td>
   </tr>
+  <tr>
+    <td><img src="docs/gorsel/erp-en.png" alt="ERP page"><br><b>ERP.</b> Connections, orders changed in the ERP and results waiting.</td>
+    <td><img src="docs/gorsel/erp-giden-en.png" alt="Results sent to the ERP"><br><b>Trial first.</b> See what would be written to the ERP before anything is.</td>
+  </tr>
 </table>
 
 ## Installation
 
-You can [try it in your browser](https://ubden.github.io/smartnestpro/) before installing. The demo has limited features, without machine connections or the shop floor screen, and your files never leave the page. Packages are on the [latest release page](https://github.com/ubden/smartnestpro/releases/latest).
+You can [try it in your browser](https://ubden.github.io/smartnestpro/) before installing. The demo has limited features, without machine connections, the shop floor screen or ERP, and your files never leave the page. Packages are on the [latest release page](https://github.com/ubden/smartnestpro/releases/latest).
 
 | System | File | How |
 |---|---|---|
@@ -93,6 +98,7 @@ Details are in the [user guide](docs/GUIDE.md).
 - **The bundled posts have not been tried on a real machine.** The software reads the written code back and compares it with the path, but do a dry run before your first cut.
 - **Machine connections and the shop floor screen have not been tried on real devices.** The connections were tested against simulated servers, the screen in a browser at phone, tablet and TV sizes.
 - Reading DWG and LightBurn files is in beta.
+- The Odoo connection was tried with a real installation of Odoo 19. The ERPNext and Fulcrum connections were only tested against a simulation.
 - Drawings are laid out after ISO 5457, ISO 7200 and ASME; there is no certificate of conformity.
 - **Speed was measured against Deepnest only.** In [20 jobs](bench/sonuc-deepnest.md), SmartNestPro reached the result Deepnest finds in 10 minutes within 30 seconds every time; in 17 jobs that was at least 5 times sooner than Deepnest, in 3 jobs Deepnest was quicker. After two minutes it used a median 10% less sheet. We have not compared it with commercial programs.
 
@@ -105,7 +111,7 @@ The core is written in Rust, the shell uses Tauri, the interface React and WebGL
 | `crates/geom`, `crates/import` | Geometry, repair and file reading |
 | `crates/engine` | Engine race and independent check |
 | `crates/cam`, `crates/export` | Toolpaths, posts, documents and labels |
-| `crates/link` | Machine connections, production package and the local server of the shop floor screen |
+| `crates/link` | Machine and ERP connections, production package and the local server of the shop floor screen |
 | `crates/app`, `crates/cli`, `crates/web` | Application core, command line, browser |
 | `ui`, `apps/desktop` | Interface and desktop shell |
 

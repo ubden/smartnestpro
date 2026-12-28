@@ -109,8 +109,14 @@ pub fn stranger(link: &Link, password: &str, fault: Fault) {
 /// Makineyi çalıştıran adresler kaynak kodda da bulunmaz.
 #[test]
 fn source_has_no_machine_commands() {
-    for f in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
-        let path = f.unwrap().path();
+    let mut left = vec![std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/src"))];
+    let mut read = 0;
+    while let Some(path) = left.pop() {
+        if path.is_dir() {
+            left.extend(std::fs::read_dir(&path).unwrap().map(|f| f.unwrap().path()));
+            continue;
+        }
+        read += 1;
         let text = std::fs::read_to_string(&path).unwrap();
         for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
             for word in ["/command", "gcode?", "rr_gcode", "/machine/code", "cyclestart", "feedhold", "/restart", "/load", "/drop"] {
@@ -118,6 +124,7 @@ fn source_has_no_machine_commands() {
             }
         }
     }
+    assert!(read > 10, "yalnız {read} dosya tarandı");
 }
 
 #[test]

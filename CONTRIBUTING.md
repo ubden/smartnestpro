@@ -33,12 +33,19 @@ cargo fmt
 npm --prefix ui run check
 ```
 
+ERP bağlantısını değiştirdiysen boş bir Odoo veya ERPNext ile de dene; adres verilmezse bu iki test atlanır. / If you changed an ERP connector, also try it with an empty Odoo or ERPNext; without an address these two tests are skipped. `.github/workflows/erp.yml` ikisini de kurar / sets up both.
+
+```
+SNP_ODOO_URL=… SNP_ODOO_DB=… SNP_ODOO_KEY=… cargo test --profile hizli -p snp-app --test erp real_odoo
+SNP_ERPNEXT_URL=… SNP_ERPNEXT_USER=… SNP_ERPNEXT_SECRET=… cargo test --profile hizli -p snp-app --test erp real_erpnext
+```
+
 Değişmez kurallar / Rules that always hold:
 
 - Özgün geometri korunur; motor yalnız döndürür ve taşır. / Original geometry is preserved.
 - Bağımsız denetimden geçmeyen yerleşim gösterilmez, dışa aktarılmaz. / A nesting that fails the independent check is never shown or exported.
 - Makine kodu geri okunup yolla karşılaştırılmadan yazılmaz. / Machine code is read back and compared with the toolpath before it is written.
-- `crates/` içinde Tauri tipi olmaz; dosya yalnız kullanıcının eklediği hedefe gider, telemetri eklenmez. Makineyi başlatan, durduran veya hareket ettiren istek eklenmez; atölye ekranı yalnız kayıt tutar, kaydı kimin girdiği saklanmaz. / No Tauri types in `crates/`; files go only to targets the user added; no telemetry; no request that starts, stops or moves a machine.
+- `crates/` içinde Tauri tipi olmaz; dosya yalnız kullanıcının eklediği hedefe gider, telemetri eklenmez. ERP'ye deneme kipinde hiçbir şey yazılmaz, aynı kayıt iki kez açılmaz. Makineyi başlatan, durduran veya hareket ettiren istek eklenmez; atölye ekranı yalnız kayıt tutar, kaydı kimin girdiği saklanmaz. / No Tauri types in `crates/`; files go only to targets the user added; no telemetry; a trial writes nothing to an ERP and no record is created twice; no request that starts, stops or moves a machine.
 - Yeni metin Türkçe, İngilizce ve Almanca birlikte eklenir (`ui/src/texts`, `crates/app/src/messages.rs`). / New texts are added in Turkish, English and German.
 
 ## Lisans / Licence
