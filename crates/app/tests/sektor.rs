@@ -144,9 +144,15 @@ fn ayar_paketleri() {
 #[test]
 fn sac_makine_havalandirma_mutfak() {
     let s = Shop::new("sac");
-    for id in ["metal", "machine", "duct"] {
+    for id in ["mixed", "metal", "machine", "duct"] {
         let v = s.sample(id, 4.0);
         assert_eq!(v["nest"]["method"], "shape");
+        // Çok şekilli iş: her çizim ayrı bir şekildir ve hiçbiri uyarı vermez.
+        if id == "mixed" {
+            let codes: std::collections::HashSet<_> = v["parts"].as_array().unwrap().iter().map(|p| p["tag"]["code"].as_str().unwrap()).collect();
+            assert_eq!(codes.len(), 21);
+            assert!(v["files"].as_array().unwrap().iter().all(|f| f["issues"].as_array().is_none_or(Vec::is_empty)), "{}", v["files"]);
+        }
     }
     let v = s.sample("kitchen", 4.0);
     // Satine yönü: hiçbir parça çeyrek dönmez.

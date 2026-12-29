@@ -37,8 +37,6 @@
 | **Vergleicht Maschinen** | Zeit und Kosten desselben Auftrags auf jeder Maschine nebeneinander. Bericht über wirkliche ÷ geschätzte Zeit, Stillstand und Ausschuss; aus gemessenen Zuschnitten schlägt das Programm eine Zeitkorrektur vor, die Sie bestätigen. |
 | **Verbindet sich mit dem ERP** | Aufträge, Zeichnungen und Plattenbestand kommen aus dem ERP; Gutteile, Ausschuss, Verbrauch und Reste gehen zurück. Odoo 19, ERPNext und Fulcrum sind eingebaut; für jedes andere genügt [ein Dateiordner oder die lokale API](docs/EXCHANGE.md). Ändert sich im ERP eine Menge, warnt das Programm und ändert Ihr Nesting nie von selbst. |
 
-> Die letzten fünf Zeilen sind im Download 1.0.1 noch nicht enthalten; sie kommen mit der nächsten Version.
-
 Ihre Dateien bleiben auf Ihrem Rechner, solange Sie nicht selbst eine Maschine, einen Partner oder einen Drucker eintragen und auf Senden klicken. Schalten Sie den Werkstattbildschirm ein, sehen die Aufträge nur von Ihnen bestätigte Geräte und nur im lokalen Netz. Eine ERP-Verbindung besteht nur, wenn Sie sie eintragen, und spricht nur mit der eingegebenen Adresse. Kein Konto, kein Abo, keine Werbung. Deutsch, Englisch und Türkisch, Millimeter und Zoll.
 
 <table>

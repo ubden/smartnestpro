@@ -37,8 +37,6 @@
 | **Makineleri kıyaslar** | Aynı işin her makinedeki süresi ve maliyeti yan yana. Gerçek ÷ tahmini süre, duruş ve bozulma raporu; ölçülen kesimlerden süre düzeltmesi önerir, sen onaylarsın. |
 | **ERP'ye bağlanır** | Sipariş, çizim ve plaka stoğu ERP'den gelir; kesilen, bozulan, kullanılan ve artan geri döner. Odoo 19, ERPNext ve Fulcrum hazır gelir; öbürleri için [dosya klasörü veya yerel API](docs/ALISVERIS.md) yeter. ERP'de adet değişirse uyarır, yerleşimini kendiliğinden değiştirmez. |
 
-> Son beş satır indirilebilen 1.0.1 sürümünde yok, sıradaki sürümle gelecek.
-
 Sen bir makine, ortak veya yazıcı ekleyip Gönder'e basmadıkça dosyaların bilgisayarından çıkmaz. Atölye ekranını açarsan işleri yalnız onayladığın cihazlar, yalnız yerel ağda görür. ERP bağlantısını da sen eklersin; yalnız yazdığın adresle konuşur. Hesap, abonelik ve reklam yoktur. Türkçe, İngilizce ve Almanca, milimetre ve inç.
 
 <table>

@@ -37,8 +37,6 @@
 | **Compares machines** | Time and cost of the same job on each machine, side by side. Reports on actual ÷ estimated time, stops and scrap; measured cuts suggest a time correction, and you approve it. |
 | **Connects to your ERP** | Orders, drawings and sheet stock come from the ERP; good, scrapped, used and left over go back. Odoo 19, ERPNext and Fulcrum are built in; for any other, [a file folder or the local API](docs/EXCHANGE.md) is enough. If a quantity changes in the ERP it warns you and never changes your nesting by itself. |
 
-> The last five rows are not in the 1.0.1 download yet; they arrive with the next release.
-
 Your files stay on your computer unless you add a machine, a partner or a printer and press Send. If you turn on the shop floor screen, only devices you approve see the jobs, and only on your local network. An ERP connection works only if you add it, and talks only to the address you type. No account, no subscription, no ads. English, Turkish and German, millimetres and inches.
 
 <table>

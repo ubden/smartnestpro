@@ -1,6 +1,6 @@
 # Değişiklikler / Changelog
 
-## Yayımlanmadı / Unreleased
+## 1.4.0
 
 Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider; atölye telefondan, tabletten ve duvar televizyonundan izlenir; makinenin durumu kendiliğinden okunur; sipariş ERP'den gelir, sonuç ERP'ye döner. / Send a nesting to the machine, a partner or a label printer without leaving the app, follow the shop floor on a phone, a tablet or a wall TV, read the state of your machines, take orders from your ERP and send the results back.
 
@@ -32,6 +32,8 @@ Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider;
 - Shelly ile ölçülen elektrik kesim kaydına ve rapora girer; maliyet ayarındaki güç için düzeltme önerilir.
 - grblHAL'ın durumu okunmaz: bunun için bağlanmak bile süren kesimi bitirir. O kartlar için akım ölçer kullan.
 - Durum okuma MTConnect'in açık kaynak aracısıyla denendi; öbür yollar sahte cihazlarla sınandı, gerçek makinede henüz denenmedi.
+- Yeni örnek iş: 21 değişik şekil (dişli, kelebek, kar tanesi, gitar, çapa…). Tarayıcı demosu tek düğmeyle bu işi yerleştirir.
+- Sürüm numarası 1.0.1'den 1.4.0'a geçti: 1.1, 1.2 ve 1.3 ayrıca yayımlanmadı, hepsi bu sürümdedir. İlk açılışta kayıtların yedeği alınır.
 
 **English**
 
@@ -61,6 +63,8 @@ Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider;
 - Electricity measured with a Shelly is stored with each cut and in the report, and a correction for the power in the cost settings is suggested.
 - The status of grblHAL is not read: merely connecting for it ends a running job. Use a power meter for those boards.
 - Status reading was tried with the open-source MTConnect agent; the other routes were tested against simulated devices, not yet on real machines.
+- New sample job: 21 different shapes (gear, butterfly, snowflake, guitar, anchor…). The browser demo nests it with one button.
+- The version goes from 1.0.1 to 1.4.0: 1.1, 1.2 and 1.3 were not released separately, everything is in this one. Your records are backed up the first time it opens.
 
 ## 1.0.1
 

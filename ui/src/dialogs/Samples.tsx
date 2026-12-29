@@ -18,7 +18,7 @@ export function SamplesDialog() {
       <div className="tiles">
         {list.map((s, i) => (
           <button key={s.id} data-focus={i === 0 || undefined} onClick={() => (close(), actions.sample(s.id))}>
-            <SectorArt id={s.sector} />
+            <SectorArt id={ART[s.id] ? s.id : s.sector} />
             <b>{t(`x_${s.id}` as Text)}</b>
             <small>{t(`s_${s.sector}` as Text)}</small>
           </button>

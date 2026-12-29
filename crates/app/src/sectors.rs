@@ -50,7 +50,7 @@ pub const ALL: [Sector; 10] = {
     use Rotation::{Fixed, Free, Grain};
     const STEEL: &[&str] = &["s235", "s355", "dkp", "galv", "304", "al5754"];
     [
-        sector("metal", &["laser", "plasma", "waterjet", "router", "shear"], &["metal"], Free, [3000.0, 1500.0], STEEL, "a4"),
+        sector("metal", &["laser", "plasma", "waterjet", "router", "shear"], &["mixed", "metal"], Free, [3000.0, 1500.0], STEEL, "a4"),
         sector("steel", &["bandsaw", "plasma", "laser"], &["steel"], Free, [6000.0, 60.0], &["box", "angle", "tube", "s235", "s355"], "a3"),
         sector("machine", &["laser", "plasma", "waterjet"], &["machine"], Free, [3000.0, 1500.0], &["s355", "s235", "304", "al5754", "brass"], "a3"),
         sector("duct", &["plasma", "laser", "shear"], &["duct"], Free, [2500.0, 1250.0], &["galv", "304", "al1050"], "a4"),
@@ -309,6 +309,7 @@ fn plain(rotation: Rotation) -> Nest {
 /// Denenmiş örnek iş. `id`, [`Sector::samples`] içindendir.
 pub fn sample(id: &str, lang: Lang) -> Result<Project> {
     let mut d = match id {
+        "mixed" => mixed(lang),
         "metal" => metal(lang),
         "steel" => steel(lang),
         "machine" => flanges(lang),
@@ -324,6 +325,50 @@ pub fn sample(id: &str, lang: Lang) -> Result<Project> {
     }?;
     d.p.reshape()?;
     Ok(d.p)
+}
+
+/// Yirmi bir değişik şekil. Çizimleri `tools/ornek.mjs` üretir.
+fn mixed(lang: Lang) -> Result<Draft> {
+    let mut d = Draft::new(
+        lang,
+        ("Örnek: süs ve makine parçaları", "Sample: ornaments and machine parts", "Beispiel: Zier- und Maschinenteile"),
+        "s235",
+        3.0,
+        "laser",
+        plain(Rotation::Free),
+    );
+    d.stock(3000.0, 1500.0, 4000.0);
+    // Tarayıcıda tek çekirdek çalışır; halkanın içinin dolması orada 15 saniyeyi aşar.
+    d.p.nest.seconds = 25.0;
+    macro_rules! draw {
+        ($($file:literal $names:expr, $quantity:literal, $code:literal;)*) => {
+            $(d.draw($names, $quantity, $code, include_bytes!(concat!("ornek/", $file, ".svg")).to_vec())?;)*
+        };
+    }
+    draw! {
+        "ic_disli" ("İç dişli halka", "Ring gear", "Innenzahnkranz"), 1, "DH-519";
+        "disli" ("Dişli", "Gear", "Zahnrad"), 3, "DS-300";
+        "zincir_disli" ("Zincir dişlisi", "Sprocket", "Kettenrad"), 4, "ZD-195";
+        "fan" ("Fan çarkı", "Fan wheel", "Lüfterrad"), 3, "FN-335";
+        "gitar" ("Gitar", "Guitar", "Gitarre"), 3, "GT-492";
+        "kelebek" ("Kelebek", "Butterfly", "Schmetterling"), 3, "KB-340";
+        "kar" ("Kar tanesi", "Snowflake", "Schneeflocke"), 3, "KR-360";
+        "gunes" ("Güneş", "Sun", "Sonne"), 2, "GN-352";
+        "petek" ("Petek panel", "Honeycomb panel", "Wabenplatte"), 1, "PT-294";
+        "yaprak" ("Akçaağaç yaprağı", "Maple leaf", "Ahornblatt"), 3, "YP-314";
+        "capa" ("Çapa", "Anchor", "Anker"), 2, "CP-300";
+        "kanca" ("Kanca", "Hook", "Haken"), 3, "KN-323";
+        "balik" ("Balık", "Fish", "Fisch"), 4, "BL-326";
+        "kirlangic" ("Kırlangıç", "Swallow", "Schwalbe"), 3, "KG-352";
+        "anahtar" ("Anahtar", "Spanner", "Schraubenschlüssel"), 3, "AN-427";
+        "simsek" ("Şimşek", "Lightning bolt", "Blitz"), 4, "SM-300";
+        "yapboz" ("Yapboz parçası", "Puzzle piece", "Puzzleteil"), 4, "YB-215";
+        "hilal" ("Hilal", "Crescent", "Mondsichel"), 3, "HL-252";
+        "kalp" ("Kalp", "Heart", "Herz"), 6, "KL-168";
+        "yildiz" ("Yıldız", "Star", "Stern"), 16, "YZ-112";
+        "damla" ("Damla", "Drop", "Tropfen"), 18, "DM-100";
+    }
+    Ok(d)
 }
 
 fn metal(lang: Lang) -> Result<Draft> {

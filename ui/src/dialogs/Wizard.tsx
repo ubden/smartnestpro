@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { call, failure, web } from "../api";
 import { setLocale, t, type Text } from "../i18n";
-import { act, actions, notify, set, useApp } from "../store";
+import { act, actions, firstSample, notify, set, useApp } from "../store";
 import type { Settings } from "../types";
 import { Icon } from "../ui";
 import { SectorArt } from "./Samples";
@@ -23,14 +23,14 @@ export function Wizard() {
     setS(x);
   };
   const sector = sectors.find((k) => k.id === s.sector) ?? sectors[0]!;
-  const finish = async (sample: boolean) => {
+  const finish = async (sample: string | null, own = { sector: s.sector, machine: s.machine }) => {
     try {
       // Malzeme adları seçilen dilde gelsin diye paket en sonda uygulanır.
-      const settings = await call<Settings>("sector.apply", { settings: s, sector: s.sector, machine: s.machine });
+      const settings = await call<Settings>("sector.apply", { settings: s, ...own });
       if (!(await act("company.set", { company }))) return;
       set({ boot: { ...boot!, company } });
       await actions.settings({ ...settings, ready: true });
-      if (sample) actions.sample(sector.samples[0]!, true);
+      if (sample) actions.sample(sample, true);
     } catch (e) {
       notify(failure(e));
     }
@@ -81,12 +81,13 @@ export function Wizard() {
         <footer>
           {step > 0 && <button className="quiet" onClick={() => setStep(step - 1)}><Icon name="back" />{t("back")}</button>}
           <span />
-          {step === 2 && <button onClick={() => void finish(true)}>{t("trySample")}</button>}
+          {step === 2 && <button onClick={() => void finish(firstSample(sector.id))}>{t("trySample")}</button>}
           {step < 2 ? (
-            <button className="main" disabled={step === 1 && !(touched.sector && touched.machine)} onClick={() => setStep(step + 1)}>{t("next")}</button>
+            <button className={web && step === 0 ? "" : "main"} disabled={step === 1 && !(touched.sector && touched.machine)} onClick={() => setStep(step + 1)}>{t("next")}</button>
           ) : (
-            <button className="main" onClick={() => void finish(false)}>{t("finish")}</button>
+            <button className="main" onClick={() => void finish(null)}>{t("finish")}</button>
           )}
+          {web && step === 0 && <button className="main" onClick={() => void finish("mixed", { sector: "metal", machine: "laser" })}><Icon name="play" size={16} />{t("demoStart")}</button>}
         </footer>
         <Powered />
       </div>

@@ -2,7 +2,7 @@
 export const tr = {
   s_metal: "Sac metal", s_steel: "Çelik konstrüksiyon", s_machine: "Makine imalatı", s_duct: "Havalandırma", s_kitchen: "Endüstriyel mutfak", s_sign: "Reklam ve tabela", s_wood: "Mobilya ve ahşap", s_stone: "Taş ve cam", s_textile: "Tekstil ve deri", s_hobby: "Hobi ve atölye",
   m_laser: "Lazer", m_plasma: "Plazma", m_waterjet: "Su jeti", m_router: "CNC freze", m_knife: "Bıçak", m_saw: "Panel testeresi", m_shear: "Giyotin makas", m_bandsaw: "Şerit testere", m_bridge: "Köprü kesme",
-  x_metal: "Braket ve flanş", x_steel: "Kutu profil çerçeve", x_machine: "Makine sacları", x_duct: "Hava kanalı", x_kitchen: "Paslanmaz tezgâh", x_sign: "Pleksi harfler", x_wood: "Mutfak alt dolapları", x_stone: "Mutfak tezgâhı", x_textile: "Ekose gömlek", x_leather: "Ayakkabı sayası", x_hobby: "Kontrplak kutu",
+  x_mixed: "Süs ve makine parçaları", x_metal: "Braket ve flanş", x_steel: "Kutu profil çerçeve", x_machine: "Makine sacları", x_duct: "Hava kanalı", x_kitchen: "Paslanmaz tezgâh", x_sign: "Pleksi harfler", x_wood: "Mutfak alt dolapları", x_stone: "Mutfak tezgâhı", x_textile: "Ekose gömlek", x_leather: "Ayakkabı sayası", x_hobby: "Kontrplak kutu",
   samples: "Örnek işler", samplesText: "Her biri hazır ölçü, malzeme ve ayarlarla açılır. Yerleştir'e basman yeterli.", 
   method: "Yöntem", me_shape: "Serbest şekil", me_saw: "Testere", me_bar: "Çubuk, profil", me_roll: "Kumaş, rulo",
   hintMethod: "Serbest şekilde makine her hattı izler. Testerede her kesim plakayı uçtan uca böler. Çubukta yalnız boy kesilir. Ruloda en az boy harcanır.",
@@ -40,7 +40,7 @@ export const tr = {
 export const en: typeof tr = {
   s_metal: "Sheet metal", s_steel: "Steel structures", s_machine: "Machine building", s_duct: "Ventilation", s_kitchen: "Catering equipment", s_sign: "Signs and displays", s_wood: "Furniture and wood", s_stone: "Stone and glass", s_textile: "Textile and leather", s_hobby: "Hobby workshop",
   m_laser: "Laser", m_plasma: "Plasma", m_waterjet: "Waterjet", m_router: "CNC router", m_knife: "Knife", m_saw: "Panel saw", m_shear: "Shear", m_bandsaw: "Band saw", m_bridge: "Bridge saw",
-  x_metal: "Brackets and flanges", x_steel: "Square tube frame", x_machine: "Machine plates", x_duct: "Air duct", x_kitchen: "Stainless worktop", x_sign: "Acrylic letters", x_wood: "Kitchen base units", x_stone: "Kitchen countertop", x_textile: "Checked shirt", x_leather: "Shoe uppers", x_hobby: "Plywood box",
+  x_mixed: "Ornaments and machine parts", x_metal: "Brackets and flanges", x_steel: "Square tube frame", x_machine: "Machine plates", x_duct: "Air duct", x_kitchen: "Stainless worktop", x_sign: "Acrylic letters", x_wood: "Kitchen base units", x_stone: "Kitchen countertop", x_textile: "Checked shirt", x_leather: "Shoe uppers", x_hobby: "Plywood box",
   samples: "Sample jobs", samplesText: "Each opens with its own sizes, material and settings. Just press Nest.", 
   method: "Method", me_shape: "Free shape", me_saw: "Saw", me_bar: "Bar, profile", me_roll: "Fabric, roll",
   hintMethod: "Free shape: the machine follows any line. Saw: every cut splits the sheet edge to edge. Bars: only the length is cut. Roll: uses the shortest length.",
@@ -78,7 +78,7 @@ export const en: typeof tr = {
 export const de: typeof tr = {
   s_metal: "Blechbearbeitung", s_steel: "Stahlbau", s_machine: "Maschinenbau", s_duct: "Lüftungsbau", s_kitchen: "Großküchentechnik", s_sign: "Werbetechnik und Schilder", s_wood: "Möbel und Holz", s_stone: "Stein und Glas", s_textile: "Textil und Leder", s_hobby: "Hobbywerkstatt",
   m_laser: "Laser", m_plasma: "Plasma", m_waterjet: "Wasserstrahl", m_router: "CNC-Fräse", m_knife: "Messer", m_saw: "Plattensäge", m_shear: "Tafelschere", m_bandsaw: "Bandsäge", m_bridge: "Brückensäge",
-  x_metal: "Winkel und Flansche", x_steel: "Rahmen aus Vierkantrohr", x_machine: "Maschinenplatten", x_duct: "Lüftungskanal", x_kitchen: "Edelstahl-Arbeitsplatte", x_sign: "Acrylbuchstaben", x_wood: "Küchen\u00ADunterschränke", x_stone: "Küchen\u00ADarbeitsplatte", x_textile: "Kariertes Hemd", x_leather: "Schuhschäfte", x_hobby: "Sperrholzkiste",
+  x_mixed: "Zier- und Maschinenteile", x_metal: "Winkel und Flansche", x_steel: "Rahmen aus Vierkantrohr", x_machine: "Maschinenplatten", x_duct: "Lüftungskanal", x_kitchen: "Edelstahl-Arbeitsplatte", x_sign: "Acrylbuchstaben", x_wood: "Küchen\u00ADunterschränke", x_stone: "Küchen\u00ADarbeitsplatte", x_textile: "Kariertes Hemd", x_leather: "Schuhschäfte", x_hobby: "Sperrholzkiste",
   samples: "Beispielaufträge", samplesText: "Jeder öffnet mit eigenen Maßen, Material und Einstellungen. Drücken Sie einfach auf Verschachteln.",
   method: "Verfahren", me_shape: "Freie Form", me_saw: "Säge", me_bar: "Stange, Profil", me_roll: "Stoff, Rolle",
   hintMethod: "Freie Form: Die Maschine folgt jeder Linie. Säge: Jeder Schnitt teilt die Platte von Kante zu Kante. Stangen: Nur die Länge wird geschnitten. Rolle: verbraucht die kürzeste Länge.",

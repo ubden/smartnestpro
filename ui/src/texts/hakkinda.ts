@@ -12,7 +12,7 @@ export const tr = {
   updateStore: "Bu sürümü Microsoft Store kurdu; yeni sürümleri de o yükler.",
   up_offline: "GitHub'a ulaşılamadı. İnternet bağlantını denetleyip yeniden dene.", up_unreadable: "GitHub'ın yanıtı anlaşılamadı. İndirme sayfasından elle güncelleyebilirsin.",
   up_damaged: "İndirilen dosya bozuk çıktı ve silindi. Yeniden dene.", up_disk: "Kurulum dosyası yazılamadı veya başlatılamadı.",
-  demo: "Demo modundasın.", demoText: "Burası anında denemek içindir ve kısıtlı özelliklerle çalışır. Tam sürüm tamamen ücretsizdir.", demoGet: "Tam sürümü ücretsiz indir",
+  demo: "Demo modundasın.", demoText: "Burası anında denemek içindir ve kısıtlı özelliklerle çalışır. Tam sürüm tamamen ücretsizdir.", demoGet: "Tam sürümü ücretsiz indir", demoStart: "Örnek yerleşimi başlat",
 };
 export const en: Record<keyof typeof tr, string> = {
   se_about: "About", versionOf: "Version {0}", aboutLead: "Open source nesting for sheet metal, panels, fabric, leather and signs. Free, and entirely on your own computer.",
@@ -27,7 +27,7 @@ export const en: Record<keyof typeof tr, string> = {
   updateStore: "Installed from the Microsoft Store, which also installs new versions.",
   up_offline: "Could not reach GitHub. Check your internet connection and try again.", up_unreadable: "GitHub's answer could not be read. You can update by hand from the download page.",
   up_damaged: "The downloaded file was damaged and has been deleted. Try again.", up_disk: "The setup file could not be written or started.",
-  demo: "You are in demo mode.", demoText: "This page is for a quick try and runs with limited features. The full version is completely free.", demoGet: "Download the full version free",
+  demo: "You are in demo mode.", demoText: "This page is for a quick try and runs with limited features. The full version is completely free.", demoGet: "Download the full version free", demoStart: "Nest the sample job",
 };
 
 export const de: Record<keyof typeof tr, string> = {
@@ -43,5 +43,5 @@ export const de: Record<keyof typeof tr, string> = {
   updateStore: "Aus dem Microsoft Store installiert; neue Versionen kommen ebenfalls von dort.",
   up_offline: "GitHub ist nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.", up_unreadable: "Die Antwort von GitHub konnte nicht gelesen werden. Über die Download-Seite können Sie von Hand aktualisieren.",
   up_damaged: "Die heruntergeladene Datei war beschädigt und wurde gelöscht. Versuchen Sie es erneut.", up_disk: "Die Installationsdatei konnte nicht geschrieben oder gestartet werden.",
-  demo: "Sie sind im Demomodus.", demoText: "Diese Seite dient zum schnellen Ausprobieren und hat eingeschränkte Funktionen. Die Vollversion ist völlig kostenlos.", demoGet: "Vollversion kostenlos laden",
+  demo: "Sie sind im Demomodus.", demoText: "Diese Seite dient zum schnellen Ausprobieren und hat eingeschränkte Funktionen. Die Vollversion ist völlig kostenlos.", demoGet: "Vollversion kostenlos laden", demoStart: "Beispiel verschachteln",
 };

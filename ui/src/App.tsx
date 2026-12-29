@@ -33,7 +33,7 @@ import { Review } from "./panels/Review";
 import { Route } from "./panels/Route";
 import { Strip } from "./panels/Strip";
 import { go } from "./shop";
-import { act, actions, set, useApp } from "./store";
+import { act, actions, firstSample, set, useApp } from "./store";
 import { Choice, Icon, type IconName, Modal, TextField, useSlot } from "./ui";
 
 function Tool({ id, icon, on }: { id: Text; icon: IconName; on?: boolean }) {
@@ -98,8 +98,7 @@ function Toasts() {
 }
 
 function Empty() {
-  const { boot, sectors } = useApp();
-  const own = sectors.find((s) => s.id === boot!.settings.sector)?.samples[0] ?? "metal";
+  const { boot } = useApp();
   return (
     <div className="empty">
       <svg viewBox="0 0 320 170" aria-hidden>
@@ -110,7 +109,7 @@ function Empty() {
       <p>{t("dropText")}</p>
       <div>
         <button className="main" onClick={() => void actions.choose()}><Icon name="plus" />{t("choose")}</button>
-        <button onClick={() => actions.sample(own)}>{t("trySample")}</button>
+        <button onClick={() => actions.sample(firstSample(boot!.settings.sector))}>{t("trySample")}</button>
       </div>
       <p>{(["shapes", "table", "fromLibrary", "samples"] as const).map((id) => <button className="link" key={id} onClick={command(id).run}>{t(id)}</button>)}</p>
       {!web && !!boot!.recent.length && (

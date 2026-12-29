@@ -163,6 +163,10 @@ let queue: Promise<boolean> = Promise.resolve(true);
 const inTurn = (name: string, args: (v: View) => Record<string, unknown>): Promise<boolean> => (queue = queue.then(() => !!state.view && act(name, args(state.view))));
 const cleared: Partial<State> = { review: [], inspect: null, selection: [], picked: [], tab: "parts", sheet: null, search: null, page: "job" };
 
+/** Sektörün ilk örneği. Demoda sac işleyen sektörlerin hepsi çok şekilli işi açar. */
+export const firstSample = (sector: string) =>
+  web && ["steel", "machine", "duct", "kitchen"].includes(sector) ? "mixed" : (state.sectors.find((s) => s.id === sector)?.samples[0] ?? "mixed");
+
 export const actions = {
   choose: () => busy(t("reading"), async () => added(await chooseDrawings<Added>())),
   dropFiles: (files: File[]) => files.length && busy(t("reading"), async () => {
