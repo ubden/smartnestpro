@@ -163,9 +163,8 @@ let queue: Promise<boolean> = Promise.resolve(true);
 const inTurn = (name: string, args: (v: View) => Record<string, unknown>): Promise<boolean> => (queue = queue.then(() => !!state.view && act(name, args(state.view))));
 const cleared: Partial<State> = { review: [], inspect: null, selection: [], picked: [], tab: "parts", sheet: null, search: null, page: "job" };
 
-/** Sektörün ilk örneği. Demoda sac işleyen sektörlerin hepsi çok şekilli işi açar. */
-export const firstSample = (sector: string) =>
-  web && ["steel", "machine", "duct", "kitchen"].includes(sector) ? "mixed" : (state.sectors.find((s) => s.id === sector)?.samples[0] ?? "mixed");
+/** Sektörün ilk örneği; demoda hep çok şekilli iş. */
+export const firstSample = (sector: string) => (web ? undefined : state.sectors.find((s) => s.id === sector)?.samples[0]) ?? "mixed";
 
 export const actions = {
   choose: () => busy(t("reading"), async () => added(await chooseDrawings<Added>())),
@@ -315,15 +314,41 @@ export function applyTheme(theme: Settings["theme"]) {
   document.documentElement.dataset.theme = theme === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : theme;
 }
 
+/** Demonun ilk ayarları: karşılama adımları sorulmaz, dil ve para birimi tarayıcıdan gelir. */
+async function demoSettings(old: Settings): Promise<Settings> {
+  const [language = "", region = ""] = navigator.language.split("-");
+  const own = {
+    language: ["tr", "de"].includes(language) ? language : "en",
+    currency: language === "tr" ? "TRY" : region === "US" ? "USD" : region === "GB" ? "GBP" : "EUR",
+  };
+  const settings = { ...(await call<Settings>("sector.apply", { settings: { ...old, ...own }, sector: "metal", machine: "laser" })), ready: true };
+  await call("settings.set", { settings });
+  return settings;
+}
+
+/** Demo her açılışta çok şekilli işi yerleştirir. Ziyaretçinin kendi çizimi olan yarım iş ise geri gelir. */
+async function openDemo(recovery: boolean) {
+  if (recovery) {
+    await actions.recover();
+    const { name, files, parts } = state.view!;
+    // Hazır örneklerin adı böyle başlar ve her parçasının kodu vardır; yüklenen çizimin kodu yoktur.
+    const sample = /^(Örnek|Sample|Beispiel): /.test(name) && parts.every((p) => p.tag.code);
+    if (files.length && !sample) return;
+  }
+  if (await act("sample.open", { sample: "mixed" })) await actions.nest();
+}
+
 export async function start() {
   const boot = await call<Boot>("boot");
+  if (web && !boot.settings.ready) boot.settings = await demoSettings(boot.settings);
   setLocale(boot.settings);
   applyTheme(boot.settings.theme);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => state.boot && applyTheme(state.boot.settings.theme));
-  set({ boot, byStore: await fromStore(), sectors: await call<Sector[]>("sector.list"), dialog: boot.recovery && !web ? "recover" : null });
+  const own = { byStore: await fromStore(), sectors: await call<Sector[]>("sector.list") };
   show(await call<View>("project.get"));
-  // Demoda sayfayı yenilemek olağandır; iş sorulmadan geri açılır.
-  if (web && boot.recovery) await actions.recover();
+  // Ekran, demonun işi hazır olunca açılır; önceki ziyaretin örneği bir an bile görünmez.
+  if (web) await openDemo(boot.recovery);
+  set({ boot, ...own, dialog: boot.recovery && !web ? "recover" : null });
   if (state.view?.result || state.view?.released.length) set({ tab: "layout" });
   if (state.view?.running) void poll();
   void loadLinks();
