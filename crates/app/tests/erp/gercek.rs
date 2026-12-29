@@ -164,6 +164,8 @@ fn real_erpnext() {
     let (name, abbr) = (company["name"].clone(), company["abbr"].as_str().unwrap().to_owned());
     let (stores, wip, goods) = (format!("Stores - {abbr}"), format!("Work In Progress - {abbr}"), format!("Finished Goods - {abbr}"));
 
+    // Parti takibi ERPNext 16'da kapalı gelir.
+    put("Stock Settings", "Stock Settings", json!({ "enable_serial_and_batch_no_for_item": 1 }));
     // Plaka: dökümü izlenen, kilosu sayılan ürün; 100 kg.
     make("Item Group", json!({ "item_group_name": group, "parent_item_group": "All Item Groups", "is_group": 0 }));
     make(

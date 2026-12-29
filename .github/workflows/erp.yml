@@ -19,6 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/hazirla
+        with:
+          sakla: "true"
+      - name: ERPNext 16'yı başlat (testler derlenirken kurulur)
+        env:
+          # frappe_docker deposunun deneme kurulumu; belirli bir sürümü alınır.
+          PWD_YML: https://raw.githubusercontent.com/frappe/frappe_docker/2555cfab0968e35a770920191ec22b893312d19e/pwd.yml
+        run: |
+          mkdir erpnext && curl -sfL -o erpnext/compose.yml "$PWD_YML"
+          cd erpnext && docker compose up -d --quiet-pull
       - name: Testleri derle
         run: |
           cargo build --profile hizli -p snp-app --example sunucu
@@ -55,12 +64,8 @@ jobs:
         run: docker rm -f odoo odoo-db || true
       - name: ERPNext 16'yı aç
         if: ${{ !cancelled() }}
-        env:
-          # frappe_docker deposunun deneme kurulumu; belirli bir sürümü alınır.
-          PWD_YML: https://raw.githubusercontent.com/frappe/frappe_docker/2555cfab0968e35a770920191ec22b893312d19e/pwd.yml
         run: |
-          mkdir erpnext && curl -sfL -o erpnext/compose.yml "$PWD_YML"
-          cd erpnext && docker compose up -d
+          cd erpnext
           test "$(docker wait "$(docker compose ps -aq create-site)")" = 0
           bench() { docker compose exec -T backend bench --site frontend "$@"; }
           bench execute frappe.desk.page.setup_wizard.setup_wizard.setup_complete --kwargs '{"args": {
