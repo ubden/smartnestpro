@@ -15,11 +15,16 @@ impl Http {
     }
 
     fn json(&self, method: &str, path: &str, body: &Value) -> Value {
-        let mut r = ureq::http::Request::builder().method(method).uri(format!("{}{path}", self.1)).header("Content-Type", "application/json");
+        let mut r = ureq::http::Request::builder().method(method).uri(format!("{}{path}", self.1));
+        // Frappe, sözlük olmayan bir JSON gövdesini GET isteğinde bile geri çevirir.
+        let text = if body.is_null() { String::new() } else { body.to_string() };
+        if !text.is_empty() {
+            r = r.header("Content-Type", "application/json");
+        }
         for (k, v) in &self.2 {
             r = r.header(*k, v);
         }
-        let mut a = self.0.run(r.body(body.to_string()).unwrap()).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let mut a = self.0.run(r.body(text).unwrap()).unwrap_or_else(|e| panic!("{path}: {e}"));
         let text = a.body_mut().read_to_string().unwrap();
         assert!(a.status().is_success(), "{method} {path}: {} {}", a.status(), text.chars().take(1500).collect::<String>());
         serde_json::from_str(&text).unwrap_or_default()
@@ -151,7 +156,6 @@ fn real_erpnext() {
         h.json("PUT", &format!("/api/resource/{}/{}", kind.replace(' ', "%20"), name.replace(' ', "%20")), &v)["data"].clone()
     };
     let list = |kind: &str, filters: Value, fields: Value| {
-        h.json("GET", &format!("/api/method/frappe.client.get_list?doctype={}&limit_page_length=0", kind.replace(' ', "%20")), &Value::Null);
         h.json("POST", "/api/method/frappe.client.get_list", &json!({ "doctype": kind, "filters": filters, "fields": fields, "limit_page_length": 0 }))["message"].clone()
     };
     let n = tag();
