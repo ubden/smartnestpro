@@ -9,7 +9,7 @@ import { Check, Choice, Close, Icon, NumberField } from "../ui";
 const SETUP: Setup = { kind: "folder", url: "", user: "", database: "", company: "", group: "", operation: "", warehouse: "", stock: true, submit: false, folder: "", format: "json" };
 const NEW: Erp = { id: 0, name: "", on: true, write: false, every: 5, hold: 2, attach: true, all: false, network: false, setup: SETUP };
 /** Gerçek bir kurulumla denenmemiş bağlantılar; klasör ve yerel API bizim biçimimizdir. */
-const UNTRIED: Kind[] = ["erpnext", "fulcrum"];
+const UNTRIED: Kind[] = ["fulcrum"];
 const BRAND: Partial<Record<Kind, string>> = { erpnext: "ERPNext", odoo: "Odoo", fulcrum: "Fulcrum" };
 const how = () => `https://github.com/ubden/smartnestpro/blob/main/docs/${getLanguage() === "tr" ? "ALISVERIS" : "EXCHANGE"}.md`;
 const when = (s?: string | null) => (s ? date(s.slice(0, 16)) : "");

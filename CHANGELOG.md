@@ -26,7 +26,7 @@ Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider;
 - Yeni bağlantı deneme kipindedir: ERP'ye yazılacak her kayıt önce gösterilir, yazmayı sen açarsın. Yanıt kaybolsa da aynı kayıt iki kez açılmaz.
 - ERP'de değişen adet, termin ve çizim uyarı olarak görünür; yerleşim kendiliğinden değişmez. ERP'nin malzeme kodu bir kez eşlenir.
 - "Kesildi"yi geri almak ERP'deki kaydı da geri alır; ERP kaydı kesinleştirdiyse elle düzeltilecek yer yazılır.
-- Odoo bağlantısı gerçek bir Odoo 19 kurulumuyla denendi. ERPNext ve Fulcrum yalnız benzetimle sınandı ve "denenmedi" etiketi taşır.
+- Odoo ve ERPNext bağlantıları gerçek ama boş Odoo 19 ve ERPNext 16 kurulumlarıyla denendi. ERPNext'in iş kartları ve Fulcrum yalnız benzetimle sınandı; Fulcrum "denenmedi" etiketi taşır.
 
 **English**
 
@@ -50,7 +50,7 @@ Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider;
 - A new connection starts as a trial: every record is shown before it is written, and you turn writing on. Even if an answer is lost, the same record is not created twice.
 - Quantities, due dates and drawings changed in the ERP show up as warnings; the nesting never changes by itself. Each material code of the ERP is mapped once.
 - Undoing "Cut" also undoes the record in the ERP; if the ERP has made it final, you are told what to correct by hand.
-- The Odoo connection was tried with a real Odoo 19 installation. ERPNext and Fulcrum were only tested against a simulation and carry the label "untried".
+- The Odoo and ERPNext connections were tried with real, empty installations of Odoo 19 and ERPNext 16. Job cards in ERPNext and Fulcrum were only tested against a simulation; Fulcrum carries the label "untried".
 
 ## 1.0.1
 

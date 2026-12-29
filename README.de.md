@@ -100,7 +100,7 @@ Einzelheiten stehen im [Handbuch](docs/GUIDE.md), derzeit auf Englisch und Türk
 - **Die mitgelieferten Postprozessoren wurden an keiner echten Maschine erprobt.** Das Programm liest den geschriebenen Code zurück und vergleicht ihn mit dem Weg; fahren Sie vor dem ersten Schnitt trotzdem einen Leerlauf.
 - **Maschinenverbindungen und Werkstattbildschirm wurden nicht an echten Geräten erprobt.** Die Verbindungen wurden mit simulierten Servern geprüft, der Bildschirm im Browser in Telefon-, Tablet- und Fernsehgröße.
 - Das Lesen von DWG- und LightBurn-Dateien ist im Betastadium.
-- Die Odoo-Verbindung wurde mit einer echten Installation von Odoo 19 erprobt. Die Verbindungen zu ERPNext und Fulcrum wurden nur gegen eine Simulation geprüft.
+- Die Verbindungen zu Odoo und ERPNext wurden mit echten, leeren Installationen von Odoo 19 und ERPNext 16 erprobt. Die Jobkarten in ERPNext und die gesamte Verbindung zu Fulcrum wurden nur gegen eine Simulation geprüft.
 - Zeichnungen sind nach dem Muster von ISO 5457, ISO 7200 und ASME aufgebaut; eine Konformitätsbescheinigung gibt es nicht.
 - **Die Geschwindigkeit wurde nur mit Deepnest verglichen.** In [20 Aufträgen](bench/sonuc-deepnest.md) erreichte SmartNestPro das Ergebnis, das Deepnest in 10 Minuten findet, jedes Mal innerhalb von 30 Sekunden; in 17 Aufträgen war das mindestens 5-mal früher als bei Deepnest, in 3 Aufträgen war Deepnest schneller. Nach zwei Minuten brauchte es im Median 10 % weniger Platte. Mit kommerziellen Programmen haben wir nicht verglichen.
 

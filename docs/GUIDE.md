@@ -118,7 +118,7 @@ Orders come from the ERP; good and scrapped quantities, sheets used, remnants an
 - **If you undo "Cut"**, the record in the ERP is undone too. If the ERP has already made it final, the app leaves it alone and tells you what to correct by hand. To guard against a wrong click, set **Wait after a cut**.
 - **For an ERP without an API** a file folder is enough. Fields and examples: [exchange format](EXCHANGE.md).
 - The exchange runs only while the app is open; whatever piles up is sent when you open it.
-- **How it was tested:** Odoo 19 with a real installation, ERPNext and Fulcrum only against a simulation. An untested connection carries the label "untried" in the app.
+- **How it was tested:** Odoo 19 and ERPNext 16 with real, empty installations; job cards in ERPNext and Fulcrum only against a simulation. An untested connection carries the label "untried" in the app.
 
 ## Costs and quotes
 

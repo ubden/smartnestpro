@@ -98,7 +98,7 @@ Ayrıntılar [kullanım kılavuzunda](docs/KILAVUZ.md).
 - **Hazır post'lar gerçek bir makinede denenmedi.** Yazılan kod yazılımla geri okunup yolla karşılaştırılır, ama ilk kesimden önce kuru çalıştırma yap.
 - **Makine bağlantıları ve atölye ekranı gerçek cihazda denenmedi.** Bağlantılar sahte sunucularla, atölye ekranı tarayıcıda telefon, tablet ve televizyon boyutlarında sınandı.
 - DWG ve LightBurn okuma beta aşamasında.
-- Odoo bağlantısı Odoo 19'un gerçek bir kurulumuyla denendi. ERPNext ve Fulcrum bağlantıları yalnız benzetimle sınandı.
+- Odoo ve ERPNext bağlantıları gerçek ama boş Odoo 19 ve ERPNext 16 kurulumlarıyla denendi. ERPNext'in iş kartları ve Fulcrum bağlantısının tamamı yalnız benzetimle sınandı.
 - Teknik resimler ISO 5457, ISO 7200 ve ASME düzeninde hazırlanır; uygunluk belgesi yoktur.
 - **Hız yalnız Deepnest ile ölçüldü.** [20 işlik ölçümde](bench/sonuc-deepnest.md) SmartNestPro, Deepnest'in 10 dakikada bulduğu sonuca her işte 30 saniye dolmadan ulaştı; 17 işte bu, Deepnest'ten en az 5 kat önceydi, 3 işte Deepnest daha çabuktu. İki dakikanın sonunda plakadan ortanca %10 daha az yer kullandı. Ticari programlarla karşılaştırma yapmadık.
 

@@ -98,7 +98,7 @@ Details are in the [user guide](docs/GUIDE.md).
 - **The bundled posts have not been tried on a real machine.** The software reads the written code back and compares it with the path, but do a dry run before your first cut.
 - **Machine connections and the shop floor screen have not been tried on real devices.** The connections were tested against simulated servers, the screen in a browser at phone, tablet and TV sizes.
 - Reading DWG and LightBurn files is in beta.
-- The Odoo connection was tried with a real installation of Odoo 19. The ERPNext and Fulcrum connections were only tested against a simulation.
+- The Odoo and ERPNext connections were tried with real, empty installations of Odoo 19 and ERPNext 16; job cards in ERPNext and the whole Fulcrum connection were only tested against a simulation.
 - Drawings are laid out after ISO 5457, ISO 7200 and ASME; there is no certificate of conformity.
 - **Speed was measured against Deepnest only.** In [20 jobs](bench/sonuc-deepnest.md), SmartNestPro reached the result Deepnest finds in 10 minutes within 30 seconds every time; in 17 jobs that was at least 5 times sooner than Deepnest, in 3 jobs Deepnest was quicker. After two minutes it used a median 10% less sheet. We have not compared it with commercial programs.
 

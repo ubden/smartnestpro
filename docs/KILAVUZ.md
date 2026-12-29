@@ -118,7 +118,7 @@ Sipariş ERP'den gelir; kesilen ve bozulan adet, kullanılan plaka, artık ve s�
 - **"Kesildi"yi geri alırsan** ERP'deki kayıt da geri alınır. ERP kaydı kesinleştirdiyse program bunu değiştirmez, elle düzeltmen gerekeni yazar. Yanlış basmalara karşı **Kesimden sonra bekle** süresi verebilirsin.
 - **API'si olmayan ERP** için dosya klasörü yeter. Alanlar ve örnekler: [alışveriş biçimi](ALISVERIS.md).
 - Alışveriş yalnız program açıkken yürür; kapalıyken biriken, açılınca gider.
-- **Nasıl denendi:** Odoo 19 gerçek bir kurulumla, ERPNext ve Fulcrum yalnız benzetimle. Denenmeyen bağlantı programda "denenmedi" etiketi taşır.
+- **Nasıl denendi:** Odoo 19 ve ERPNext 16 gerçek ama boş kurulumlarla; ERPNext'in iş kartları ve Fulcrum yalnız benzetimle. Denenmeyen bağlantı programda "denenmedi" etiketi taşır.
 
 ## Maliyet ve teklif
 
