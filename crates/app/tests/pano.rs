@@ -609,5 +609,9 @@ fn certificate_belongs_to_this_computer_and_survives_a_restart() {
     assert_eq!(phone.get("/api/state").status, 200);
     set["on"] = json!(false);
     s.call("board.set", json!({ "board": set }));
-    assert!(TcpStream::connect(("127.0.0.1", port)).is_err());
+    let t = Instant::now();
+    while TcpStream::connect(("127.0.0.1", port)).is_ok() {
+        assert!(t.elapsed() < Duration::from_secs(5), "kapı açık kaldı");
+        std::thread::sleep(Duration::from_millis(20));
+    }
 }

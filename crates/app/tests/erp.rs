@@ -582,7 +582,12 @@ fn an_erp_calls_the_local_api() {
     let new = s.call("erp.key", json!({ "id": id }))["made"].as_str().unwrap().to_owned();
     assert_eq!((ask(port, &key, "GET", "/erp/v1/", b"").status, ask(port, &new, "GET", "/erp/v1/", b"").status), (401, 200));
     s.edit(id, |e| e["on"] = json!(false));
-    assert!(TcpStream::connect(("127.0.0.1", port)).is_err());
+    // Linux'ta aynı anda başlatılan bir alt süreç kapıyı kısa bir an açık tutabilir.
+    let t = Instant::now();
+    while TcpStream::connect(("127.0.0.1", port)).is_ok() {
+        assert!(t.elapsed() < Duration::from_secs(5), "kapı açık kaldı");
+        std::thread::sleep(Duration::from_millis(20));
+    }
 }
 
 // ---------------------------------------------------------------- ERPNext, Odoo, Fulcrum

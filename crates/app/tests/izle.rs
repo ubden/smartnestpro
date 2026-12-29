@@ -200,7 +200,8 @@ fn a_cut_is_recorded_from_start_to_stock() {
     let m = s.until("elektrik", |m| m["now"]["run"]["energy"].as_f64().is_some_and(|e| e > 0.0));
     assert_eq!(m["signal"]["watts"], 7200.0);
     mock.set("processing", &format!("{number}.nc"), 999);
-    std::thread::sleep(Duration::from_secs(3));
+    // Sona geldiği görülmeden biten kesim sorulur; yavaş bilgisayarda sabit süre yetmez.
+    s.until("sona geldi", |m| m["signal"]["percent"] == 99.9);
     mock.set("idle", "", 0);
     let m = s.until("kendiliğinden bitti", |m| m["now"].is_null());
     assert_eq!((&m["today"], &m["waiting"], &m["recent"][0]["number"]), (&json!(1), &json!(0), &json!(number)));
