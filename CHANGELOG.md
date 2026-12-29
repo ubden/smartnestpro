@@ -1,14 +1,18 @@
 # Değişiklikler / Changelog
 
-## Yayımlanmadı / Unreleased
+## 1.4.1
+
+Üst çubuk dar pencerede taşmıyor, tarayıcı demosu doğrudan örnek işle açılıyor. / The top bar no longer runs off a narrow window, and the browser demo opens straight into the sample job.
 
 **Türkçe**
 
 - Üst çubuk dar pencerede taşmıyor: "Yeni sürüm" düğmesi veya rozetler çıkınca önce yazılar kısalır, yine sığmazsa çubuk iki sıra olur. "Dışa aktar" ve ayarlar hep görünür kalır.
+- Tarayıcı demosu karşılama adımlarını sormaz; önceki ziyaretten kalan örnek yerine yeni örnek işi yerleştirir. Kendi yüklediğin çizim yine geri gelir.
 
 **English**
 
 - The top bar no longer runs off a narrow window: when the "New version" button or badges appear, labels shorten first and then the bar takes two rows. Export and settings always stay visible.
+- The browser demo skips the welcome steps and nests the new sample job instead of the sample left from your last visit. A drawing you added yourself still comes back.
 
 ## 1.4.0
 
