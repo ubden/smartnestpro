@@ -33,10 +33,28 @@ main:has(.route) + .toasts { margin-top: 58px; }
 .body, .wizard { scroll-padding-bottom: 72px; }
 
 /* Yer daralınca ikinci derece sütunlar kalkar; kaydın ayrıntısında durur. */
-/* Başlık çubuğunda yer daralınca önce proje adı kısalır; düğmeler üst üste binmez. */
+/* Üst çubukta önce proje adı kısalır. Yine sığmazsa `useFit` basamak basamak sıkıştırır: 7. basamakta
+   çubuk iki sıra olur; sayfalar ve genel düğmeler üstte, işin araçları altta. */
 .top > :not(.title, .grow) { flex: none; }
 .top > .grow { flex: 1 0 auto; }
-.top > .title { flex: 0 1 304px; width: auto; min-width: 0; }
+.top > .title { flex: 0 1 304px; width: auto; min-width: 96px; }
+.top[data-tight~="1"] .wide kbd { display: none; }
+.top[data-tight~="2"] .wide { font-size: 0; gap: 0; }
+.top[data-tight~="3"] .pages button { padding-inline: 8px; }
+.top[data-tight~="4"] .word { display: none; }
+.top[data-tight~="5"] > .title { display: none; }
+.top[data-tight~="5"] .pages button { padding-inline: 6px; }
+.top:where([data-tight~="6"]) { gap: 6px; }
+.top[data-tight~="6"] .pages button { padding-inline: 3px; }
+/* `:where` ağırlık katmaz; telefon düzeni aşağıda bunların üstüne yazar. */
+.top:where([data-tight~="7"]) { flex-wrap: wrap; gap: 4px; padding: 6px 8px; }
+.top:where([data-tight~="7"]) .pages { margin-right: auto; align-self: center; }
+.top:where([data-tight~="7"]) .pages button { min-height: 34px; }
+.top:where([data-tight~="7"]) :is(.file-tools, .new-version) { order: 2; margin: 0; }
+.top:where([data-tight~="7"]) .dot { order: 2; margin: 0 4px; }
+.top:where([data-tight~="7"]) .grow { order: 3; justify-content: flex-end; }
+.app.bare .top:where([data-tight~="7"]) > .grow { display: none; }
+.top:where([data-tight~="7"]):has(.file-tools)::after { content: ""; order: 1; flex-basis: 100%; }
 @media (max-width: 1400px) { .split:has(> .record-side) .minor { display: none; } }
 @media (max-width: 1080px) {
   .right { --field: 118px; }
@@ -50,18 +68,7 @@ main:has(.route) + .toasts { margin-top: 58px; }
   .grid :is(th, td) { padding-inline: 8px; }
 }
 
-/* Üst çubuk iki sıra olur: sayfalar ve genel düğmeler üstte, işin araçları altta. */
 @media (max-width: 900px) {
-  .top { flex-wrap: wrap; gap: 4px; padding: 6px 8px; }
-  .top .pages { margin-right: auto; align-self: center; }
-  .top .pages button { min-height: 34px; }
-  .top .word { display: none; }
-  .top .file-tools { order: 2; margin: 0; }
-  .top .dot { order: 2; margin: 0 4px; }
-  .top .grow { order: 3; justify-content: flex-end; }
-  .app.bare .top > .grow { display: none; }
-  .top:has(.file-tools)::after { content: ""; order: 1; flex-basis: 100%; }
-
   .narrow-pick { display: block; width: 100%; }
   .settings .body { grid-template-columns: minmax(0, 1fr); }
   .settings nav, .output-body > nav, .narrow-pick + h3 { display: none; }
@@ -90,6 +97,7 @@ main:has(.route) + .toasts { margin-top: 58px; }
 @media (max-width: 760px) {
   body { overflow: auto; }
   .app, .app.bare { display: flex; flex-direction: column; height: auto; min-height: 100%; }
+  .top { padding-block: 6px; }
   .app > * { flex: none; }
   .app > .toasts { order: 1; }
   .app > .ask-bar { order: 2; }
@@ -124,7 +132,7 @@ main:has(.route) + .toasts { margin-top: 58px; }
   .body footer { margin-inline: -14px; padding-inline: 14px; }
   .settings .body { padding: 0; }
   .settings section { --field: 172px; }
-  .top .file-tools { order: 0; }
+  .top :is(.file-tools, .new-version) { order: 0; }
   .top .dot { order: 0; }
   .top .pages { order: 2; flex: 1 0 100%; justify-content: space-between; margin: 0; }
   .top .grow { order: 3; justify-content: center; flex: 1 0 100%; }

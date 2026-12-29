@@ -1,5 +1,15 @@
 # Değişiklikler / Changelog
 
+## Yayımlanmadı / Unreleased
+
+**Türkçe**
+
+- Üst çubuk dar pencerede taşmıyor: "Yeni sürüm" düğmesi veya rozetler çıkınca önce yazılar kısalır, yine sığmazsa çubuk iki sıra olur. "Dışa aktar" ve ayarlar hep görünür kalır.
+
+**English**
+
+- The top bar no longer runs off a narrow window: when the "New version" button or badges appear, labels shorten first and then the bar takes two rows. Export and settings always stay visible.
+
 ## 1.4.0
 
 Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider; atölye telefondan, tabletten ve duvar televizyonundan izlenir; makinenin durumu kendiliğinden okunur; sipariş ERP'den gelir, sonuç ERP'ye döner. / Send a nesting to the machine, a partner or a label printer without leaving the app, follow the shop floor on a phone, a tablet or a wall TV, read the state of your machines, take orders from your ERP and send the results back.

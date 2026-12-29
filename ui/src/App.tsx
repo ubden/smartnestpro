@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Canvas } from "./canvas/Canvas";
 import { command, onKey, tip } from "./commands";
@@ -41,19 +41,43 @@ function Tool({ id, icon, on }: { id: Text; icon: IconName; on?: boolean }) {
   return <button className={`quiet${on ? " on" : ""}`} aria-pressed={on} title={tip(id)} aria-label={t(id)} disabled={c.on?.() === false} onClick={c.run}><Icon name={icon} /></button>;
 }
 
+/**
+ * Üst çubuk sığana kadar basamak basamak sıkışır (`duzen.css`, `data-tight`). Genişliği dil, rozetler,
+ * proje adı ve "Yeni sürüm" düğmesi de değiştirir; bu yüzden pencereye bakılmaz, çubuk ölçülür.
+ * Yalnız telefonda düzen sabittir: hep son basamak.
+ */
+function useFit(bar: RefObject<HTMLElement | null>) {
+  const fit = () => {
+    const h = bar.current;
+    if (!h) return;
+    const phone = matchMedia("(max-width: 620px)").matches;
+    let steps = "";
+    h.dataset.tight = steps;
+    for (let n = 1; n <= 7 && (phone || h.scrollWidth > h.clientWidth); n++) h.dataset.tight = steps += ` ${n}`;
+  };
+  useLayoutEffect(fit);
+  useEffect(() => {
+    const o = new ResizeObserver(fit);
+    o.observe(bar.current!);
+    void document.fonts.ready.then(fit);
+    return () => o.disconnect();
+  }, []);
+}
+
 function Top() {
   const { view, tab, review, page, update } = useApp();
   const { waiting, failed } = useLinks();
   const { asks } = useFloor(), news = pending(useErp());
   const v = view!, job = page === "job";
   // Dar ekranda menü yana kayar; açık sayfanın adı görünür kalsın.
-  const pages = useRef<HTMLElement>(null);
+  const bar = useRef<HTMLElement>(null), pages = useRef<HTMLElement>(null);
+  useFit(bar);
   useEffect(() => {
     const n = pages.current, on = n?.querySelector(".on")?.getBoundingClientRect(), own = n?.getBoundingClientRect();
     if (n && on && own) n.scrollLeft += on.left + on.width / 2 - own.left - own.width / 2;
   }, [page]);
   return (
-    <header className="top">
+    <header className="top" ref={bar}>
       <Logo size={26} />
       <nav className="pages" ref={pages} aria-label={t("pages")}>
         {([["job", "pageJob"], ["orders", "pageOrders"], ["stock", "pageStock"], ["library", "pageLibrary"], ["machines", "pageMachines"], ["floor", "pageFloor"], ["erp", "pageErp"]] as const).filter(([p]) => !web || (p !== "machines" && p !== "floor" && p !== "erp")).map(([p, id]) => (

@@ -200,10 +200,6 @@ dialog.scenarios { width: 980px; }
 .scenarios .stop { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-@media (max-width: 1180px) {
-  .pages button { padding: 0 8px; }
-  .top .wide { font-size: 0; gap: 0; }
-}
 /* Parmakla kullanımda düğmeler ve alanlar büyür; aynı sıradakiler birlikte. */
 @media (pointer: coarse) {
   button:not(.link), input.text, select, .number, .search, .choice, .buttons button, .chips button { min-height: 40px; }

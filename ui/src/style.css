@@ -274,13 +274,8 @@ dialog.palette { width: 540px; margin-top: 12vh; }
 .notice p { user-select: text; min-width: 0; overflow-wrap: anywhere; }
 .notice small { display: block; white-space: pre-line; max-height: 120px; overflow: auto; }
 
-@media (max-width: 1320px) {
-  .top .wide kbd { display: none; }
-  .top .title { width: 150px; }
-}
 @media (max-width: 1080px) {
   .app { grid-template-columns: 220px minmax(0, 1fr) 262px; }
-  .top .title { display: none; }
   .detail { grid-template-columns: minmax(0, 1fr) 260px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: 2s; transition: none !important; } }
