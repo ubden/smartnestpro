@@ -19,7 +19,7 @@ use crate::{
     floor::{self, Shift},
     kept, lock,
     messages::{Code, fail},
-    panel, shop,
+    panel, shop, watch,
 };
 
 /// Eşleştirme kodu ve onay bekleyen istek bu kadar sn geçerlidir.
@@ -100,8 +100,8 @@ pub struct Live {
     pub panel: Mutex<panel::Panel>,
     pairing: Mutex<Pairing>,
     revision: AtomicU64,
-    /// Telefondan kayıt geldi; açık proje eşitlenmeli.
-    dirty: AtomicBool,
+    /// Telefondan veya makineden kayıt geldi; açık proje eşitlenmeli.
+    pub dirty: AtomicBool,
     cleaned: AtomicI64,
 }
 
@@ -117,10 +117,15 @@ impl Live {
 
 /// Operatörün işlemi; bilgisayardan da telefondan da aynı yoldan geçer.
 pub fn act(app: &App, what: &str, a: &Value) -> Result<Value> {
+    // Makine bu programı kesmeye çoktan başlamışsa başlangıç, düğmeye basılan an değil o andır.
+    let begun = if what == "start" { watch::begun(app, arg(a, "program")?, arg(a, "machine")?)? } else { None };
     let out = {
         let db = lock(&app.0.db);
         let tx = db.sql().unchecked_transaction()?;
-        let out = floor::act(&db, what, a, floor::clock())?;
+        let out = match begun {
+            Some((from, seen)) => watch::begin(&db, arg(a, "program")?, arg(a, "machine")?, from, seen)?,
+            None => floor::act(&db, what, a, floor::clock())?,
+        };
         tx.commit()?;
         out
     };
@@ -147,9 +152,10 @@ pub fn tick(app: &App) -> Result<()> {
 
 pub fn view(app: &App) -> Result<Value> {
     let t = floor::clock();
-    let (mut out, own, devices) = {
+    let mut out = watch::floor(app, t)?;
+    let (own, devices) = {
         let db = lock(&app.0.db);
-        (floor::view(&db, t)?, db.get::<Board>("board"), devices(db.sql())?)
+        (db.get::<Board>("board"), devices(db.sql())?)
     };
     let mut p = lock(&app.0.board.pairing);
     p.tidy(t);

@@ -33,6 +33,7 @@ Program takım yolu ve G-code üretir. Kesim makineleri yaralanmaya, yangına ve
 - Ölçüleri, birimi, sıfır noktasını ve güvenli yüksekliği makinede kendin denetle.
 - Program makineye yalnız dosya gönderir, kesimi başlatmaz. Makinedeki dosyanın doğru iş ve doğru revizyon olduğunu operatör denetler.
 - Atölye ekranındaki "Başladı", "Durdu" ve "Bitti" yalnız kayıttır; makineyi başlatmaz, durdurmaz ve acil durdurma yerine geçmez.
+- Makineden okunan durum bilgi içindir, gecikebilir veya yanlış olabilir. Panoda "boşta" yazması makineye güvenle yaklaşılabileceği anlamına gelmez. Akım ölçeri yetkili bir elektrikçiye bağlat.
 - Makinenin güvenlik kuralları ve operatörün yargısı her zaman programdan önce gelir.
 
 ## Garanti ve sorumluluk
@@ -45,6 +46,7 @@ Program olduğu gibi sunulur; yasaların izin verdiği ölçüde hiçbir garanti
 - Program internete yalnız sen izin verirsen çıkar: yeni sürüm var mı diye GitHub'a sorar ve istersen yeni sürümü oradan indirir. Bu istekte dosya veya firma bilgisi gitmez; GitHub, her web isteğinde olduğu gibi IP adresini görür. Dilediğinde kapatabilirsin.
 - Bir makine, ortak veya yazıcı eklersen program, gönderdiğin dosyayı yalnız yazdığın adrese iletir. Ortağa giden pakette fiyat bulunmaz; müşteri adları yalnız sen açarsan girer. Parolalar bilgisayarının parola kasasında durur. Gönderdiğin dosyayı karşı tarafın nasıl kullanacağı onun sorumluluğundadır.
 - Atölye ekranını açarsan program yerel ağında küçük bir sayfa sunar. Sayfayı yalnız senin onayladığın cihazlar görür, bağlantı şifrelidir ve internete bir şey gitmez. Kesim, duruş ve bozulma kayıtları makine başına tutulur; kaydı kimin girdiği saklanmaz. Kayıtların süresini sen belirlersin. Cihazların adını ve son bağlantı zamanını, sen çıkarana kadar program tutar.
+- Bir makinenin durumunu okumayı açarsan program yazdığın adresten durumu, çalışan programın adını, ilerlemeyi ve ölçülüyorsa elektriği okur. Bunlar bilgisayarında, makine başına ve belirlediğin süre boyunca saklanır; makinede kimin çalıştığı okunmaz.
 - ERP bağlantısı kurarsan program yalnız yazdığın adresle, senin verdiğin anahtarla konuşur. Siparişi, müşteri adını, çizimi ve plaka stoğunu okur; yazmayı açarsan kesilen ve bozulan adedi, kullanılan malzemeyi, artığı, süreyi ve yerleşim raporunu gönderir. Anahtar bilgisayarının parola kasasında durur. ERP'ye yazılan kaydı onaylamadan önce denetlemek ve ERP sağlayıcının koşullarına uymak senin sorumluluğundadır. ERP adları sahiplerinin markasıdır; Ubden'in onlarla ortaklığı veya onayı yoktur.
 - Tarayıcı demosunda da dosyaların sayfadan çıkmaz; hesap tarayıcının içinde yapılır. Sayfayı barındıran sunucu yalnız ziyaretini görür.
 

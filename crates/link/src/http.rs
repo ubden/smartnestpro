@@ -17,11 +17,15 @@ pub(crate) struct Web {
     agent: Agent,
     base: String,
     headers: Vec<(String, String)>,
+    /// Durum okurken: kısa bekle, büyük yanıtı alma.
+    brief: bool,
 }
 
 pub(crate) struct Answer {
     pub status: u16,
     pub cookie: Option<String>,
+    /// `WWW-Authenticate`: sunucunun giriş sorusu.
+    pub challenge: Option<String>,
     pub body: Vec<u8>,
 }
 
@@ -74,7 +78,12 @@ impl Web {
             .timeout_connect(Some(Duration::from_secs(8)))
             .timeout_await_100(None)
             .build();
-        Self { agent: config.into(), base, headers: vec![] }
+        Self { agent: config.into(), base, headers: vec![], brief: false }
+    }
+
+    pub fn brief(mut self) -> Self {
+        self.brief = true;
+        self
     }
 
     pub fn header(&mut self, name: &str, value: String) {
@@ -91,17 +100,19 @@ impl Web {
             request = request.header(*k, *v);
         }
         let request = request.body(body).map_err(bad)?;
-        let request = self.agent.configure_request(request).timeout_global(Some(patience(body.len().max(1_000_000)))).build();
+        let (wait, most) = if self.brief { (Duration::from_secs(10), 16 << 20) } else { (patience(body.len().max(1_000_000)), MOST) };
+        let request = self.agent.configure_request(request).timeout_global(Some(wait)).build();
         let answer = self.agent.run(request).map_err(|e| match e {
             ureq::Error::Http(_) | ureq::Error::BadUri(_) => Error::new(Fault::Address, e),
             ureq::Error::TooManyRedirects | ureq::Error::RedirectFailed => Error::new(Fault::Refused, e),
             e => Error::new(Fault::Unreachable, e),
         })?;
         let status = answer.status().as_u16();
-        let cookie = answer.headers().get("set-cookie").and_then(|c| c.to_str().ok()).and_then(|c| c.split(';').next()).map(str::to_owned);
+        let head = |name: &str| answer.headers().get(name).and_then(|c| c.to_str().ok()).map(str::to_owned);
+        let (cookie, challenge) = (head("set-cookie").and_then(|c| c.split(';').next().map(str::to_owned)), head("www-authenticate"));
         let mut body = vec![];
-        answer.into_body().into_reader().take(MOST).read_to_end(&mut body).map_err(|e| Error::new(Fault::Unreachable, e))?;
-        Ok(Answer { status, cookie, body })
+        answer.into_body().into_reader().take(most).read_to_end(&mut body).map_err(|e| Error::new(Fault::Unreachable, e))?;
+        Ok(Answer { status, cookie, challenge, body })
     }
 
     pub fn get(&self, path: &str) -> Result<Answer> {
@@ -290,21 +301,27 @@ fn crc32(bytes: &[u8]) -> u32 {
     !bytes.iter().fold(!0_u32, |c, b| (0..8).fold(c ^ u32::from(*b), |c, _| if c & 1 == 1 { (c >> 1) ^ 0xedb8_8320 } else { c >> 1 }))
 }
 
+/// Duet'te oturum açar.
+pub(crate) fn greet(web: &mut Web, password: &str) -> Result<()> {
+    // Cihazın parolası boşsa ne yazıldığına bakmaz; fabrika değeri "reprap"tır.
+    let password = if password.is_empty() { "reprap" } else { password };
+    let j = web.get(&format!("/rr_connect?password={}&sessionKey=yes", encode(password)))?.ok()?.json();
+    match j["err"].as_i64() {
+        Some(0) => {}
+        Some(1) => return Err(Error::new(Fault::Auth, "rr_connect")),
+        Some(2) => return Err(Error::new(Fault::Busy, "rr_connect")),
+        _ => return Err(Error::new(Fault::Refused, "rr_connect")),
+    }
+    if let Some(key) = j["sessionKey"].as_u64() {
+        web.header("X-Session-Key", key.to_string());
+    }
+    Ok(())
+}
+
 impl Duet {
     pub fn open(link: &Link, password: &str) -> Result<Self> {
         let mut web = web(link)?;
-        // Cihazın parolası boşsa ne yazıldığına bakmaz; fabrika değeri "reprap"tır.
-        let password = if password.is_empty() { "reprap" } else { password };
-        let j = web.get(&format!("/rr_connect?password={}&sessionKey=yes", encode(password)))?.ok()?.json();
-        match j["err"].as_i64() {
-            Some(0) => {}
-            Some(1) => return Err(Error::new(Fault::Auth, "rr_connect")),
-            Some(2) => return Err(Error::new(Fault::Busy, "rr_connect")),
-            _ => return Err(Error::new(Fault::Refused, "rr_connect")),
-        }
-        if let Some(key) = j["sessionKey"].as_u64() {
-            web.header("X-Session-Key", key.to_string());
-        }
+        greet(&mut web, password)?;
         let path = link.path.trim().trim_end_matches('/');
         let folder = match path {
             "" => "0:/gcodes".to_owned(),

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { call, failure, web } from "./api";
-import { getLanguage, t } from "./i18n";
+import { getLanguage, num, t } from "./i18n";
 import { machineName } from "./links";
 import { refresh } from "./shop";
 import { get, notify, show } from "./store";
@@ -8,7 +8,8 @@ import type { View } from "./types";
 
 export const STOPS = ["material", "load", "wear", "gas", "collision", "program", "fault", "break", "other"] as const;
 export const SCRAPS = ["quality", "collision", "size", "material", "other"] as const;
-export type StopReason = (typeof STOPS)[number];
+/** `signal`: makineden görüldü, nedenini kimse yazmadı. */
+export type StopReason = (typeof STOPS)[number] | "signal";
 export type ScrapReason = (typeof SCRAPS)[number];
 export type Role = "viewer" | "operator";
 
@@ -17,9 +18,15 @@ export interface Job {
   program: number; number: string; project: string; plate: string; material: string; grade: string; thickness: number; width: number; height: number; seconds: number | null; due: string | null; picture: boolean;
   parts: FloorPart[]; rests: { width: number; height: number; shaped: boolean }[]; /** Makine ve oradaki süresi (sn). */ times: [number, number][];
 }
-export interface Run { state: "running" | "paused"; started: number; work: number; end: number | null; unsure: boolean; stop: { reason: StopReason; note: string; started: number } | null }
+export interface Run { state: "running" | "paused"; started: number; work: number; end: number | null; unsure: boolean; stop: { reason: StopReason; note: string; started: number } | null; /** Süresi ölçü sayılmaz. */ partial: boolean; halted: { at: number; finished: boolean } | null; /** Wh */ energy: number | null }
+/** Makineyle kayıt uyuşmuyorsa sorulacak. */
+export type Prompt = { what: "done"; at: number; finished: boolean } | { what: "start"; program: number; number: string } | { what: "other"; name: string; number: string | null } | { what: "busy"; name: string } | { what: "quiet" };
+export interface Signal {
+  /** `null`: yalnız elektriği ölçülüyor. */ state: "unknown" | "idle" | "running" | "paused" | "fault" | null; at: number | null; since: number | null; program: string; percent: number | null; line: number | null; fault: string; watts: number | null;
+  follow: boolean; error: string | null; meter_error: string | null; prompt: Prompt | null;
+}
 export interface FloorMachine {
-  id: number; name: string; kind: string; now: (Job & { run: Run }) | null; queue: Job[]; waiting: number; seconds: number; unknown: number; free: number | null; today: number; recent: (Job & { ended: number; work: number })[];
+  id: number; name: string; kind: string; now: (Job & { run: Run }) | null; queue: Job[]; waiting: number; seconds: number; unknown: number; free: number | null; today: number; recent: (Job & { ended: number; work: number })[]; signal?: Signal;
 }
 export interface Risk { id: number; order: string; due: string; left: number; unplanned: number; end: number | null; level: "late" | "slow" | "today" | "unplanned" }
 export interface Shift { start: number; end: number; rest: number; days: boolean[] }
@@ -105,6 +112,9 @@ export function watchFloor() {
 /** Sunucunun saatiyle şu an (sn). */
 export const now = () => (state.floor?.at ?? 0) + (Date.now() - state.got) / 1000;
 export const worked = (r: Run) => r.work + (r.state === "running" ? now() - (state.floor?.at ?? 0) : 0);
+/** Anlık güç: `480 W` veya `5,2 kW`. */
+export const watts = (w: number) => (w < 1000 ? `${num(w, 0)} W` : `${num(w / 1000, 1)} kW`);
+export const kwh = (wh: number) => `${num(wh / 1000, wh < 10000 ? 2 : 1)} kWh`;
 export const floorName = (m: { id: number; name: string; kind: string }) => machineName(m as Parameters<typeof machineName>[0]);
 /** `14:32`; bugün değilse günüyle. */
 export function hour(unix: number, full = false) {

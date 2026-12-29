@@ -25,7 +25,7 @@ use crate::{
     messages::{Code, fail},
     send,
     settings::Settings,
-    told,
+    told, watch,
 };
 
 const COOKIE: &str = "__Host-snp";
@@ -338,7 +338,7 @@ fn state(app: &App, name: &str, operator: bool) -> Result<Reply> {
     let floor = match &*cache {
         Some((r, at, text)) if *r == revision && (0..FRESH).contains(&(t - at)) => text.clone(),
         _ => {
-            let text = floor::view(&lock(&app.0.db), t)?.to_string();
+            let text = watch::floor(app, t)?.to_string();
             *cache = Some((revision, t, text.clone()));
             text
         }

@@ -58,6 +58,9 @@ If you add a machine, a partner or a label printer, the app sends the files you 
 Shop floor screen
 If you turn on the shop floor screen, the app serves a small page on your local network. Only phones, tablets and TVs that you approve can see it, and nothing goes to the internet. Cutting, stop and scrap records are kept per machine; who made an entry is not stored. You decide in the app how long records are kept.
 
+Machine status
+If you turn on status reading for a machine or a power meter, the app reads its state, the name of the running program, its progress and its electricity from the address you entered. It sends the machine no commands. The records stay on your computer, per machine; who works at the machine is not read.
+
 ERP connection
 If you connect an ERP system, the app reads orders, customer names, drawings and sheet stock from the address you entered. If you turn on writing, it sends good and scrapped quantities, material used, remnants, times and the nesting report to the same address. The key is kept in Windows Credential Manager. Your ERP provider handles the data under its own rules.
 
@@ -88,6 +91,9 @@ Bir makine, ortak veya etiket yazıcısı eklersen program, seçtiğin dosyalar�
 
 Atölye ekranı
 Atölye ekranını açarsan program yerel ağında küçük bir sayfa sunar. Sayfayı yalnız senin onayladığın telefon, tablet ve televizyonlar görür; internete bir şey gitmez. Kesim, duruş ve bozulma kayıtları makine başına tutulur, kaydı kimin girdiği saklanmaz. Kayıtların süresini programda sen belirlersin.
+
+Makinenin durumu
+Bir makinenin veya akım ölçerin durumunu okumayı açarsan program yazdığın adresten durumu, çalışan programın adını, ilerlemeyi ve elektriği okur. Makineye komut göndermez. Kayıtlar makine başına, senin bilgisayarında kalır; makinede kimin çalıştığı okunmaz.
 
 ERP bağlantısı
 Bir ERP bağlarsan program yazdığın adresten siparişleri, müşteri adlarını, çizimleri ve plaka stoğunu okur. Yazmayı açarsan kesilen ve bozulan adedi, kullanılan malzemeyi, artığı, süreyi ve yerleşim raporunu aynı adrese gönderir. Anahtar Windows Kimlik Bilgisi Yöneticisi'nde durur. ERP sağlayıcın veriyi kendi kurallarına göre işler.

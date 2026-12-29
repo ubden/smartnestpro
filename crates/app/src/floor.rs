@@ -1,8 +1,8 @@
 //! Atölye kayıtları: hangi plaka hangi makinede ne zaman kesildi, niye durdu, ne bozuldu; ve
 //! bunlardan çizilen canlı pano.
 //!
-//! Kayıtları operatör girer; buradaki hiçbir işlem makineyi başlatmaz veya durdurmaz. İzleme
-//! makine başınadır: kaydı kimin girdiği tutulmaz.
+//! Kayıtları operatör girer veya makinenin okunan durumu ([`crate::watch`]) açar; buradaki hiçbir
+//! işlem makineyi başlatmaz veya durdurmaz. İzleme makine başınadır: kaydı kimin girdiği tutulmaz.
 use std::collections::{BTreeMap, HashMap};
 
 use anyhow::{Result, anyhow, ensure};
@@ -71,10 +71,10 @@ pub struct Offer {
 }
 
 #[derive(Clone, Debug)]
-struct Stop {
-    reason: String,
-    note: String,
-    started: i64,
+pub struct Stop {
+    pub reason: String,
+    pub note: String,
+    pub started: i64,
 }
 
 #[derive(Clone, Debug)]
@@ -91,13 +91,34 @@ pub struct Run {
     pub counted: bool,
     /// Bitmiş duruşların toplamı (sn).
     pub stopped: i64,
-    stop: Option<Stop>,
+    pub stop: Option<Stop>,
+    pub seen: Seen,
+    /// Makine bu anda boşa geçti; plakanın bitip bitmediğini operatör söyleyecek.
+    pub halted: Option<i64>,
+    /// Boşa geçerken program sonuna kadar gitmişti.
+    pub finished: bool,
+    /// Kayıt sürerken ölçülen elektrik (Wh) ve ölçümün kapsadığı süre (sn).
+    pub energy: f64,
+    pub metered: f64,
+}
+
+/// Kesimin başladığını kim gördü?
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Seen {
+    /// Operatör söyledi.
+    #[default]
+    Told = 0,
+    /// Makinenin durumundan okundu.
+    Whole = 1,
+    /// Okuma kesimin ortasında başladı veya bir ucunda koptu; süresi ölçü sayılmaz.
+    Part = 2,
 }
 
 impl Run {
     /// Duruşlar dışında geçen süre (sn).
     pub fn work(&self, t: i64) -> i64 {
-        let end = self.ended.or(self.stop.as_ref().map(|s| s.started)).unwrap_or(t);
+        let still = [self.halted, self.stop.as_ref().map(|s| s.started)].into_iter().flatten().min();
+        let end = self.ended.or(still).unwrap_or(t);
         (end - self.started - self.stopped).max(0)
     }
 
@@ -113,8 +134,8 @@ impl Run {
 
 pub fn runs(db: &Connection, rest: &str, args: impl rusqlite::Params) -> Result<Vec<Run>> {
     let sql = "SELECT r.id, r.program, r.machine, r.state, r.started, r.ended, r.raw, r.estimated, r.counted,
-        CAST((SELECT total(ended - started) FROM stop WHERE run = r.id AND ended IS NOT NULL) AS INTEGER), s.reason, s.note, s.started
-        FROM sheet_run r LEFT JOIN stop s ON s.run = r.id AND s.ended IS NULL";
+        CAST((SELECT total(ended - started) FROM stop WHERE run = r.id AND ended IS NOT NULL) AS INTEGER), s.reason, s.note, s.started,
+        r.seen, r.halted, r.finished, r.energy, r.metered FROM sheet_run r LEFT JOIN stop s ON s.run = r.id AND s.ended IS NULL";
     shop::rows(db, &format!("{sql} {rest}"), args, |r| {
         let reason: Option<String> = r.get(10)?;
         Ok(Run {
@@ -129,6 +150,15 @@ pub fn runs(db: &Connection, rest: &str, args: impl rusqlite::Params) -> Result<
             counted: r.get(8)?,
             stopped: r.get(9)?,
             stop: reason.map(|reason| Ok::<_, rusqlite::Error>(Stop { reason, note: r.get(11)?, started: r.get(12)? })).transpose()?,
+            seen: match r.get(13)? {
+                0 => Seen::Told,
+                1 => Seen::Whole,
+                _ => Seen::Part,
+            },
+            halted: r.get(14)?,
+            finished: r.get(15)?,
+            energy: r.get(16)?,
+            metered: r.get(17)?,
         })
     })
 }
@@ -171,7 +201,7 @@ pub fn assign(db: &Connection, program: i64, machine: i64) -> Result<()> {
 /// Bilgisayardan "kesildi" dendi: süren kayıt kapanır, süresi ölçü sayılmaz.
 pub fn close(db: &Connection, program: i64) -> Result<()> {
     if let Some(r) = live(db, program)? {
-        end(db, &r, false, clock())?;
+        end(db, &r, false, r.halted.unwrap_or_else(clock))?;
     }
     Ok(())
 }
@@ -187,7 +217,31 @@ fn end(db: &Connection, r: &Run, counted: bool, t: i64) -> Result<()> {
     // Bilgisayarın saati geri alınmış olabilir.
     let t = t.max(r.started);
     db.execute("UPDATE stop SET ended = max(?2, started) WHERE run = ?1 AND ended IS NULL", [r.id, t])?;
-    db.execute("UPDATE sheet_run SET state = 'done', ended = ?2, counted = ?3 WHERE id = ?1", params![r.id, t, counted])?;
+    db.execute("UPDATE sheet_run SET state = 'done', ended = ?2, counted = ?3, halted = NULL WHERE id = ?1", params![r.id, t, counted])?;
+    Ok(())
+}
+
+/// Kesim durdu; duruş açıksa yalnız nedeni değişir. Makine daha önce boşa geçtiyse duruş o anda başlamıştır.
+pub fn halt(db: &Connection, r: &Run, reason: &str, note: &str, t: i64) -> Result<()> {
+    if r.stop.is_some() {
+        db.execute("UPDATE stop SET reason = ?2, note = ?3 WHERE run = ?1 AND ended IS NULL", params![r.id, reason, note])?;
+    } else {
+        let from = r.halted.unwrap_or(t).max(r.started);
+        db.execute("INSERT INTO stop(run, reason, note, started) VALUES (?1, ?2, ?3, ?4)", params![r.id, reason, note, from])?;
+    }
+    db.execute("UPDATE sheet_run SET state = 'paused', halted = NULL, finished = 0 WHERE id = ?1", [r.id])?;
+    Ok(())
+}
+
+/// Kesim sürüyor. Makinenin boşta geçirdiği ara, nedeni yazılmamış duruştur.
+pub fn carry(db: &Connection, r: &Run, t: i64) -> Result<()> {
+    if r.stop.is_some() {
+        db.execute("UPDATE stop SET ended = max(?2, started) WHERE run = ?1 AND ended IS NULL", [r.id, t])?;
+    } else if let Some(from) = r.halted {
+        let from = from.max(r.started);
+        db.execute("INSERT INTO stop(run, reason, note, started, ended) VALUES (?1, 'signal', '', ?2, ?3)", [r.id, from, t.max(from)])?;
+    }
+    db.execute("UPDATE sheet_run SET state = 'running', halted = NULL, finished = 0 WHERE id = ?1", [r.id])?;
     Ok(())
 }
 
@@ -231,18 +285,9 @@ pub fn act(db: &Db, name: &str, a: &Value, t: i64) -> Result<Value> {
         "stop" => {
             let (r, reason) = (going()?, reason(&STOPS)?);
             let note: String = a["note"].as_str().unwrap_or_default().trim().chars().take(200).collect();
-            if r.stop.is_some() {
-                sql.execute("UPDATE stop SET reason = ?2, note = ?3 WHERE run = ?1 AND ended IS NULL", params![r.id, reason, note])?;
-            } else {
-                sql.execute("INSERT INTO stop(run, reason, note, started) VALUES (?1, ?2, ?3, ?4)", params![r.id, reason, note, t.max(r.started)])?;
-                sql.execute("UPDATE sheet_run SET state = 'paused' WHERE id = ?1", [r.id])?;
-            }
+            halt(sql, &r, &reason, &note, t)?;
         }
-        "resume" => {
-            let r = going()?;
-            sql.execute("UPDATE stop SET ended = max(?2, started) WHERE run = ?1 AND ended IS NULL", [r.id, t])?;
-            sql.execute("UPDATE sheet_run SET state = 'running' WHERE id = ?1", [r.id])?;
-        }
+        "resume" => carry(sql, &going()?, t)?,
         // Yanlış plakaya "başladım" dendi.
         "drop" => {
             if run.is_some() {
@@ -285,7 +330,8 @@ pub fn act(db: &Db, name: &str, a: &Value, t: i64) -> Result<Value> {
                     Stock { location: clean(k.location), shelf: clean(k.shelf), cost: o.value, ..shop::remnant(&program.doc, o.rest.clone()) },
                 );
             }
-            end(sql, &r, a["counted"].as_bool().unwrap_or(true), t)?;
+            // Makinenin boşa geçtiği an biliniyorsa kesim o zaman bitmiştir, düğmeye basılınca değil.
+            end(sql, &r, a["counted"].as_bool().unwrap_or(r.seen != Seen::Part), r.halted.unwrap_or(t))?;
             let made = shop::cut(sql, id, keep.into_values().collect())?;
             return Ok(
                 json!({ "remnants": made.iter().map(|s| json!({ "id": s.id, "code": s.code, "name": s.name, "location": s.location, "shelf": s.shelf })).collect::<Vec<_>>() }),
@@ -460,7 +506,9 @@ pub fn view(db: &Db, t: i64) -> Result<Value> {
             ends.insert(p.id, free);
             now = job(sql, &all, &p, None, seconds)?;
             now["run"] = json!({
-                "state": r.state, "started": r.started, "work": r.work(t), "end": free.filter(|_| r.state == "running"), "unsure": r.unsure(t),
+                "state": if r.halted.is_some() { "paused" } else { &r.state }, "started": r.started, "work": r.work(t),
+                "end": free.filter(|_| r.state == "running" && r.halted.is_none()), "unsure": r.unsure(t), "partial": r.seen == Seen::Part,
+                "halted": r.halted.map(|at| json!({ "at": at, "finished": r.finished })), "energy": (r.metered > 0.0).then_some(r.energy),
                 "stop": r.stop.as_ref().map(|s| json!({ "reason": s.reason, "note": s.note, "started": s.started })),
             });
         }
@@ -536,7 +584,9 @@ fn risks(db: &Connection, orders: &[Order], ends: &BTreeMap<i64, Option<i64>>, n
 /// Eski kesim kayıtları süresi dolunca silinir; bozuk adet siparişin hesabıdır, kalır.
 pub fn clean(db: &Connection, months: u32, t: i64) -> Result<()> {
     if months > 0 {
-        db.execute("DELETE FROM sheet_run WHERE state = 'done' AND ended < ?1", [t - i64::from(months) * 30 * DAY])?;
+        let before = t - i64::from(months) * 30 * DAY;
+        db.execute("DELETE FROM sheet_run WHERE state = 'done' AND ended < ?1", [before])?;
+        db.execute("DELETE FROM machine_log WHERE ended < ?1", [before])?;
     }
     Ok(())
 }
@@ -633,6 +683,11 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
         "floor.report" => return report::of(&lock(&app.0.db), arg(a, "days")?, clock()),
         "floor.learn" => {
             report::learn(&lock(&app.0.db), arg(a, "machine")?, &arg::<String>(a, "material")?, arg(a, "thickness")?, arg(a, "factor")?)?;
+            return report::of(&lock(&app.0.db), arg(a, "days")?, clock());
+        }
+        // Ölçülen güç, seçili makinenin veya kaydın maliyet ayarına yazılır.
+        "floor.power" => {
+            report::power(&lock(&app.0.db), arg(a, "machine")?, arg(a, "power")?)?;
             return report::of(&lock(&app.0.db), arg(a, "days")?, clock());
         }
         "floor.move" | "floor.sort" => {

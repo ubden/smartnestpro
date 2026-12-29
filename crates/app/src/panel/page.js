@@ -19,6 +19,9 @@
       real: "Kesim bu kadar sürdü mü?", realText: "Kayıtta {0} geçmiş, tahmin {1} idi.", realYes: "Evet, süre doğru", realNo: "Hayır, düğmeye geç basıldı",
       stored: "Stoğa girdi: {0}", unsure: "Bitti demek unutulmuş olabilir.", queued: "{0} iş sırada", free: "Boşalır: {0}", today: "Bugün {0} plaka",
       risk: "Termini riskte", late: "Gecikti", slow: "Yetişmiyor", dueToday: "Bugün", percent: "%{0}", unplanned: "{0} adet plakada yok", rest: "{0} adet kaldı", noRisk: "Termini riskte olan sipariş yok.", picture: "Plakanın resmi", noPicture: "Bu plakanın resmi saklanmamış.",
+      g_running: "Makine çalışıyor", g_paused: "Makine bekliyor", g_idle: "Makine boşta", g_fault: "Makine arızada", g_unknown: "Makinenin durumu bilinmiyor", lastRead: "son okuma {0}", row: "satır {0}", power: "Elektrik {0}",
+      q_halted: "Makine {0} saatinde durdu. Bu plaka bitti mi?", q_ended: "Program {0} saatinde sonuna kadar gitti. Kaydetmek için Bitti'ye bas.", q_start: "Makine {0} kesiyor ama kaydı açılmadı.", q_open: "Kaydı aç", q_other: "Makinede {0} çalışıyor; kayıttaki plaka bu değil.", q_busy: "Makine çalışıyor ama kesim kaydı yok.", q_unknown: "Makinede {0} çalışıyor; bekleyen plakalardan biriyle eşleşmedi.", q_quiet: "Kayıt sürüyor ama makine bir dakikadan uzun süredir boşta.",
+      signal: "Makineden görülen duruş", partial: "Kesimin başı veya sonu makineden görülmedi; süresi ölçü sayılmayacak.",
       viewer: "Bu cihaz yalnız izleyebilir.", failed: "Kaydedilemedi.", h: "sa", m: "dk", s: "sn",
       material_: "Malzeme bekleniyor", load: "Yükleme, boşaltma", wear: "Nozul veya takım değişimi", gas: "Gaz, hava", collision: "Çarpma, kalkan parça", program: "Program veya çizim sorunu", fault: "Arıza", "break": "Mola, vardiya sonu", other: "Diğer",
       s_quality: "Kesim kalitesi", s_collision: "Çarpma", s_size: "Ölçü hatası", s_material: "Malzeme kusuru", s_other: "Diğer"
@@ -39,6 +42,9 @@
       real: "Did cutting really take this long?", realText: "{0} passed on record; the estimate was {1}.", realYes: "Yes, the time is right", realNo: "No, the button was pressed late",
       stored: "Added to stock: {0}", unsure: "Someone may have forgotten to finish it.", queued: "{0} jobs waiting", queued1: "1 job waiting", free: "Free at {0}", today: "{0} sheets today", today1: "1 sheet today",
       risk: "Orders at risk", late: "Late", slow: "Will miss", dueToday: "Today", percent: "{0}%", unplanned: "{0} pcs not on a sheet", rest: "{0} pcs left", noRisk: "No orders are at risk.", picture: "Picture of the sheet", noPicture: "There is no stored picture of this sheet.",
+      g_running: "Machine running", g_paused: "Machine waiting", g_idle: "Machine idle", g_fault: "Machine fault", g_unknown: "Machine state unknown", lastRead: "last read {0}", row: "line {0}", power: "Electricity {0}",
+      q_halted: "The machine stopped at {0}. Is this sheet finished?", q_ended: "The program ran to its end at {0}. Press Finished to save it.", q_start: "The machine is cutting {0}, but no record was opened.", q_open: "Open the record", q_other: "The machine is running {0}; that is not the sheet on record.", q_busy: "The machine is running, but no cut is recorded.", q_unknown: "The machine is running {0}; it matches none of the waiting sheets.", q_quiet: "The record is still open, but the machine has been idle for more than a minute.",
+      signal: "Stop seen on the machine", partial: "The start or end of this cut was not seen on the machine; its time will not be counted.",
       viewer: "This device can only watch.", failed: "Could not save.", h: "h", m: "min", s: "s",
       material_: "Waiting for material", load: "Loading, unloading", wear: "Nozzle or tool change", gas: "Gas, air", collision: "Collision, tipped part", program: "Program or drawing problem", fault: "Machine fault", "break": "Break, end of shift", other: "Other",
       s_quality: "Cut quality", s_collision: "Collision", s_size: "Wrong size", s_material: "Material defect", s_other: "Other"
@@ -59,6 +65,9 @@
       real: "Hat der Zuschnitt wirklich so lange gedauert?", realText: "Laut Aufzeichnung {0}, geschätzt waren {1}.", realYes: "Ja, die Zeit stimmt", realNo: "Nein, die Taste wurde zu spät gedrückt",
       stored: "Ins Lager gebucht: {0}", unsure: "Vielleicht wurde das Beenden vergessen.", queued: "{0} Aufträge warten", queued1: "1 Auftrag wartet", free: "Frei ab {0}", today: "Heute {0} Platten", today1: "Heute 1 Platte",
       risk: "Termin gefährdet", late: "Überfällig", slow: "Wird knapp", dueToday: "Heute", percent: "{0}\u00a0%", unplanned: "{0} Stück ohne Platte", rest: "{0} Stück offen", noRisk: "Kein Termin ist gefährdet.", picture: "Bild der Platte", noPicture: "Von dieser Platte ist kein Bild gespeichert.",
+      g_running: "Maschine läuft", g_paused: "Maschine wartet", g_idle: "Maschine im Leerlauf", g_fault: "Maschine gestört", g_unknown: "Zustand der Maschine unbekannt", lastRead: "zuletzt gelesen {0}", row: "Zeile {0}", power: "Strom {0}",
+      q_halted: "Die Maschine blieb um {0} stehen. Ist diese Platte fertig?", q_ended: "Das Programm lief um {0} bis zum Ende. Drücken Sie Fertig, um es zu speichern.", q_start: "Die Maschine schneidet {0}, aber es gibt keinen Eintrag.", q_open: "Eintrag anlegen", q_other: "Auf der Maschine läuft {0}; das ist nicht die eingetragene Platte.", q_busy: "Die Maschine läuft, aber kein Zuschnitt ist eingetragen.", q_unknown: "Auf der Maschine läuft {0}; das passt zu keiner wartenden Platte.", q_quiet: "Der Eintrag läuft noch, aber die Maschine ist seit über einer Minute im Leerlauf.",
+      signal: "An der Maschine gesehener Stillstand", partial: "Beginn oder Ende dieses Zuschnitts wurde an der Maschine nicht gesehen; seine Zeit wird nicht gezählt.",
       viewer: "Dieses Gerät darf nur zusehen.", failed: "Speichern nicht möglich.", h: "Std.", m: "Min.", s: "s",
       material_: "Warten auf Material", load: "Be- und Entladen", wear: "Düse oder Werkzeug wechseln", gas: "Gas, Luft", collision: "Kollision, hochstehendes Teil", program: "Problem mit Programm oder Zeichnung", fault: "Störung", "break": "Pause, Schichtende", other: "Sonstiges",
       s_quality: "Schnittqualität", s_collision: "Kollision", s_size: "Maßfehler", s_material: "Materialfehler", s_other: "Sonstiges"
@@ -141,7 +150,8 @@
   // parmak düğmenin üstündeyken düğme değişir ve dokunuş kaybolur.
   var live = [], drawn = "";
   function flow(e, f) { var u = function () { var v = f(); if (e.textContent !== v) e.textContent = v; }; u(); live.push(u); return e; }
-  function shape() { return lost() + lang + tv + JSON.stringify(state, function (k, v) { return k === "at" || k === "work" || k === "end" || k === "free" || k === "seconds" ? undefined : v; }); }
+  var FLOWS = { at: 1, work: 1, end: 1, free: 1, seconds: 1, percent: 1, line: 1, watts: 1, energy: 1, error: 1, meter_error: 1 };
+  function shape() { return lost() + lang + tv + JSON.stringify(state, function (k, v) { return FLOWS[k] ? undefined : v; }); }
   function tick() { if (!state || dialog) return; if (message && Date.now() - said > 12000) { message = ""; draw(); return; } if (shape() !== drawn) draw(); else live.forEach(function (u) { u(); }); }
   /** Makinenin son durumu; çizimden sonra gelen yanıt da görünür. */
   function latest(m) { return state.floor.machines.filter(function (x) { return x.id === m.id; })[0] || m; }
@@ -308,6 +318,7 @@
       var n = latest(m).now || j, r = n.run, w = worked(r), line = [t("elapsed") + " " + span(w)];
       if (!n.seconds) line.push(t("noTime")); else if (w > n.seconds) line.push(t("over")); else line.push(t("left") + " " + span(n.seconds - w));
       if (r.end && w <= n.seconds) line.push(t("end") + " " + when(r.end));
+      if (r.energy !== null) line.push(t("power", num(r.energy / 1000, 2) + " kWh"));
       return dots(line);
     };
   }
@@ -316,8 +327,32 @@
 
   function chip(m) {
     if (lost()) return h("span", { cls: "chip" }, t("unknown"));
-    if (!m.now) return h("span", { cls: "chip" }, t("idle"));
+    // Durumu makineden okunuyorsa "boşta" denmez: kaydı açılmamış bir kesim sürüyor olabilir.
+    if (!m.now) return m.signal && m.signal.state !== null ? null : h("span", { cls: "chip" }, t("idle"));
     return m.now.run.state === "paused" ? h("span", { cls: "chip halt" }, t("halt")) : h("span", { cls: "chip go" }, t("go"));
+  }
+
+  /** Makinenin kendisinden okunan; kesim kaydından ayrı durur. Okunamıyorsa "durdu" değil "bilinmiyor" yazar. */
+  function signal(m, own) {
+    var s = m.signal;
+    if (!s || lost()) return null;
+    var line = function () {
+      var n = latest(m).signal || s, all = [];
+      if (n.state === "unknown") return n.at === null ? "" : t("lastRead", when(n.at));
+      if (n.state && n.since !== null) all.push(span(now() - n.since));
+      if (n.program) all.push(n.program);
+      if (n.percent !== null) all.push(t("percent", Math.floor(n.percent))); else if (n.line) all.push(t("row", n.line));
+      if (n.watts !== null) all.push(n.watts < 1000 ? num(n.watts, 0) + " W" : num(n.watts / 1000, 1) + " kW");
+      return dots(all);
+    };
+    return h("div", { cls: "signal " + (s.state || "unknown") }, h("p", {}, h("i"), s.state ? h("b", {}, t("g_" + s.state)) : null, flow(h("span", { cls: "num" }), line)), s.fault ? h("p", { cls: "bad" }, s.fault) : null, asks(m, own));
+  }
+  /** Makine ile kayıt uyuşmuyorsa sorulur; kendiliğinden bir şey değiştirilmez. */
+  function asks(m, own) {
+    var p = m.signal.prompt;
+    if (!p) return null;
+    var text = p.what === "done" ? t(p.finished ? "q_ended" : "q_halted", when(p.at)) : p.what === "start" ? t("q_start", p.number) : p.what === "other" ? t("q_other", p.number || p.name) : p.what === "busy" ? (p.name ? t("q_unknown", p.name) : t("q_busy")) : t("q_quiet");
+    return h("div", { cls: "note", role: "status" }, h("p", {}, text), p.what === "start" && p.program !== own && state.operator && !tv ? h("button", { cls: "main", id: "open-" + m.id, onclick: function () { act("start", { program: p.program, machine: m.id }); } }, t("q_open")) : null);
   }
 
   function facts(j) {
@@ -350,10 +385,13 @@
       pick.value = m.id;
       pick.addEventListener("change", function () { machine = Number(pick.value); chosen = 0; message = ""; keep("makine", String(machine)); draw(); });
     }
-    var j = m.now || m.queue.filter(function (q) { return q.program === chosen; })[0] || m.queue[0];
+    // Makine sıradakini değil başka birini kesiyorsa o öne gelir.
+    var cuts = m.signal && m.signal.prompt && m.signal.prompt.what === "start" ? m.signal.prompt.program : 0, by = function (id) { return m.queue.filter(function (q) { return q.program === id; })[0]; };
+    var j = m.now || by(chosen) || by(cuts) || m.queue[0];
     var head = h("div", { cls: "row" }, pick ? h("div", { cls: "grow" }, pick) : h("h1", { cls: "grow cut" }, title(m)), chip(m));
-    if (!j) return h("div", { cls: "stack" }, head, h("p", { cls: "card empty" }, t("none")), done(m));
-    return h("div", { cls: "stack" }, head, h("div", { cls: "work" },
+    var seen = signal(m, j && j.program);
+    if (!j) return h("div", { cls: "stack" }, head, seen, h("p", { cls: "card empty" }, t("none")), done(m));
+    return h("div", { cls: "stack" }, head, seen, h("div", { cls: "work" },
       h("section", { cls: "card stack" }, h("div", {}, m.now ? null : h("p", { cls: "small" }, t(j === m.queue[0] ? "next" : "chosen")), h("h1", { cls: "num" }, j.number)), m.now ? running(m, j) : starting(m, j), picture(j), names(j), facts(j)),
       h("div", { cls: "stack" }, queue(m, j), done(m))));
   }
@@ -363,17 +401,19 @@
   }
 
   function running(m, j) {
-    var r = j.run, off = lost();
+    // Makine durduğunu kendisi söylediyse kayıt bekler; nedeni henüz yazılmamıştır.
+    var r = j.run, off = lost(), still = r.state === "paused";
     return h("div", { cls: "stack" },
       r.stop && !off ? flow(h("p", { cls: "note" }), held(m, j)) : null,
-      r.unsure ? h("p", { cls: "note" }, t("unsure")) : null,
+      r.unsure && !r.halted ? h("p", { cls: "note" }, t("unsure")) : null,
+      r.partial ? h("p", { cls: "small" }, t("partial")) : null,
       // Bağlantı yokken süre akıyormuş gibi görünmesin.
       off ? null : bar(m, j), off ? null : h("div", { cls: "row" }, j.seconds ? flow(h("b", { cls: "num" }), function () { return percent(latest(m).now || j); }) : null, flow(h("p", { cls: "num grow" }), times(m, j))),
       h("div", { cls: "keys" },
-        r.stop ? h("button", { cls: "main", id: "resume", disabled: off, onclick: function () { act("resume", { program: j.program }); } }, t("resume")) : h("button", { id: "stop", disabled: off, onclick: function () { why(j); } }, t("stop")),
+        still ? h("button", { cls: r.stop ? "main" : "", id: "resume", disabled: off, onclick: function () { act("resume", { program: j.program }); } }, t("resume")) : h("button", { id: "stop", disabled: off, onclick: function () { why(j); } }, t("stop")),
         h("button", { cls: r.stop ? "" : "main", id: "done", disabled: off, onclick: function () { finish(j); } }, t("done")),
         h("button", { id: "scrap", disabled: off, onclick: function () { spoil(j); } }, t("scrap")),
-        r.stop ? h("button", { id: "why", disabled: off, onclick: function () { why(j); } }, t("whyChange")) : h("button", { id: "drop", disabled: off, onclick: function () { undo(j); } }, t("drop"))));
+        still ? h("button", { id: "why", disabled: off, onclick: function () { why(j); } }, t(r.stop && r.stop.reason !== "signal" ? "whyChange" : "why")) : h("button", { id: "drop", disabled: off, onclick: function () { undo(j); } }, t("drop"))));
   }
 
   function undo(j) {
@@ -412,12 +452,13 @@
     var send = h("button", { cls: "main", onclick: function () {
       var made = [];
       picks.forEach(function (p, i) { if (p.on.checked) made.push({ index: i, location: p.location.value, shelf: p.shelf.value }); });
-      act("done", { program: j.program, remnants: made, counted: counted !== false }, function (r) {
+      act("done", { program: j.program, remnants: made, counted: counted === null ? !j.run.partial : counted }, function (r) {
         if (r && r.remnants.length) modal(t("stored", "").replace(/[:\s]+$/, ""), h("ul", { cls: "list" }, r.remnants.map(function (s) { return h("li", { cls: "pick" }, h("span", { cls: "grow" }, h("b", {}, s.code), h("small", {}, [s.name, s.location, s.shelf].filter(Boolean).join(" · ")))); })));
       });
     } }, t("doneDo"));
     // Düğmeye geç basılmış olabilir: tahminden çok uzun veya çok kısa süre sorulur.
-    if (j.seconds && (w > 900 && w > 2 * j.seconds || w < .4 * j.seconds)) {
+    if (j.run.partial) add(body, h("p", { cls: "small" }, t("partial")));
+    else if (j.seconds && (w > 900 && w > 2 * j.seconds || w < .4 * j.seconds)) {
       send.disabled = true;
       var choice = function (v, k) { var i = h("input", { type: "radio", name: "real" }); i.addEventListener("change", function () { counted = v; send.disabled = false; }); return h("label", { cls: "pick" }, i, h("b", { cls: "grow" }, t(k))); };
       add(body, h("div", { cls: "card" }, h("h2", {}, t("real")), h("p", { cls: "small" }, t("realText", span(w)).replace("{1}", span(j.seconds))), choice(true, "realYes"), choice(false, "realNo")));
@@ -463,9 +504,9 @@
         if (n.waiting && n.free && !off) line.push(t("free", when(n.free)));
         return dots(line.concat(t("today", n.today)));
       };
-      return h("section", { cls: "card" }, h("div", { cls: "row" }, h("h2", { cls: "grow cut" }, title(m)), chip(m)),
+      return h("section", { cls: "card" }, h("div", { cls: "row" }, h("h2", { cls: "grow cut" }, title(m)), chip(m)), signal(m),
         j ? [h("div", { cls: "row" }, h("span", { cls: "number num grow" }, j.number), off || !j.seconds ? null : flow(h("span", { cls: "pct num" }), function () { return percent(latest(m).now || j); })), h("p", { cls: "cut" }, [j.project, j.material, thick(j.thickness)].filter(Boolean).join(" · ")),
-          r.stop && !off ? flow(h("p", { cls: "note" }), held(m, j)) : null, off ? null : bar(m, j), off ? null : flow(h("p", { cls: "num" }), times(m, j)), r.unsure ? h("p", { cls: "small" }, t("unsure")) : null]
+          r.stop && !off ? flow(h("p", { cls: "note" }), held(m, j)) : null, off ? null : bar(m, j), off ? null : flow(h("p", { cls: "num" }), times(m, j)), r.unsure && !r.halted ? h("p", { cls: "small" }, t("unsure")) : null]
           : m.queue[0] ? h("p", { cls: "cut" }, t("next") + ": " + m.queue[0].number) : null,
         flow(h("p", { cls: "small num" }), foot));
     });

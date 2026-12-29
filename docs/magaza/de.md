@@ -42,6 +42,7 @@ LÄSST SICH VON HAND ÄNDERN
 BEHÄLT DIE WERKSTATT IM BLICK
 • Aufträge, Plattenlager, Reste und eine Teilebibliothek mit Revisionen
 • Platte als geschnitten markieren: Der Bestand sinkt, und der Rest kommt mit eigener Nummer ins Lager zurück
+• Liest den Zustand der Maschine und sendet keine Befehle: MTConnect, FluidNC, Duet, MASSO, LinuxCNC, Strommesser von Shelly (noch nicht an echten Maschinen erprobt)
 • Aufträge kommen aus Ihrem ERP, Schnittergebnisse gehen zurück: Dateiordner, lokale API, Odoo, ERPNext, Fulcrum
 
 LIEFERT DIE PAPIERE

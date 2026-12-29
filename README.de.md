@@ -31,12 +31,13 @@
 | **Behält die Werkstatt im Blick** | Aufträge, Lager, Reste und eine Teilebibliothek mit Revisionen. Ist eine Platte geschnitten, sinkt der Bestand, und der Rest kommt mit eigener Nummer zurück. |
 | **Liefert die Papiere** | Technische Zeichnungen mit Schriftfeld, Nestingblätter, Schnittlisten, Etiketten mit QR- und Strichcode, nummerierte Angebote. |
 | **Spricht mit der Maschine** | Schnittfuge, An- und Auslauf, Reihenfolge, Mikrostege, gemeinsamer Schnitt, Simulation. LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect und allgemeiner ISO-Code. |
-| **Bringt den Auftrag ans Ziel** | Legt Dateien in einen Netzordner (NAS), auf einen FTP-/SFTP-Server oder auf eine FluidNC-, grblHAL-, Duet- oder MASSO-Steuerung gibt Partnern eine ZIP, die sich ohne das Programm öffnet, und druckt Etiketten auf einem Zebra-kompatiblen Netzwerkdrucker. Startet nie eine Maschine. |
+| **Bringt den Auftrag ans Ziel** | Legt Dateien in einen Netzordner (NAS), auf einen FTP-/SFTP-Server oder auf eine FluidNC-, grblHAL-, Duet- oder MASSO-Steuerung, gibt Partnern eine ZIP, die sich ohne das Programm öffnet, und druckt Etiketten auf einem Zebra-kompatiblen Netzwerkdrucker. Startet nie eine Maschine. |
 | **Zeigt die Werkstatt** | Telefone, Tablets und ein Fernseher an der Wand verbinden sich über das lokale Netz, ohne App. Nächster Auftrag, Gründe für Stillstand, Ausschuss, eingelagerte Reste und eine Live-Tafel mit gefährdeten Terminen. |
+| **Liest die Maschine** | Erkennt selbst, ob eine Maschine läuft, wartet oder gestört ist: MTConnect, FluidNC, Duet, MASSO, LinuxCNC. Erfasst den Zuschnitt, wenn der Programmname genau der gesendeten Datei entspricht. Für Maschinen ohne Schnittstelle genügt ein Strommesser von Shelly; der gemessene Strom fließt in die Kosten ein. Es wird nur gelesen, die Maschine erhält keine Befehle. |
 | **Vergleicht Maschinen** | Zeit und Kosten desselben Auftrags auf jeder Maschine nebeneinander. Bericht über wirkliche ÷ geschätzte Zeit, Stillstand und Ausschuss; aus gemessenen Zuschnitten schlägt das Programm eine Zeitkorrektur vor, die Sie bestätigen. |
 | **Verbindet sich mit dem ERP** | Aufträge, Zeichnungen und Plattenbestand kommen aus dem ERP; Gutteile, Ausschuss, Verbrauch und Reste gehen zurück. Odoo 19, ERPNext und Fulcrum sind eingebaut; für jedes andere genügt [ein Dateiordner oder die lokale API](docs/EXCHANGE.md). Ändert sich im ERP eine Menge, warnt das Programm und ändert Ihr Nesting nie von selbst. |
 
-> Die letzten vier Zeilen sind im Download 1.0.1 noch nicht enthalten; sie kommen mit der nächsten Version.
+> Die letzten fünf Zeilen sind im Download 1.0.1 noch nicht enthalten; sie kommen mit der nächsten Version.
 
 Ihre Dateien bleiben auf Ihrem Rechner, solange Sie nicht selbst eine Maschine, einen Partner oder einen Drucker eintragen und auf Senden klicken. Schalten Sie den Werkstattbildschirm ein, sehen die Aufträge nur von Ihnen bestätigte Geräte und nur im lokalen Netz. Eine ERP-Verbindung besteht nur, wenn Sie sie eintragen, und spricht nur mit der eingegebenen Adresse. Kein Konto, kein Abo, keine Werbung. Deutsch, Englisch und Türkisch, Millimeter und Zoll.
 
@@ -50,7 +51,7 @@ Ihre Dateien bleiben auf Ihrem Rechner, solange Sie nicht selbst eine Maschine, 
     <td><img src="docs/gorsel/maliyet-de.png" alt="Kosten und Angebot"><br><b>Kosten.</b> Jeder Betrag zeigt seine Berechnung und wird mit einem Klick zum Angebot.</td>
   </tr>
   <tr>
-    <td><img src="docs/gorsel/atolye-pano-de.png" alt="Live-Tafel der Werkstatt"><br><b>Werkstatttafel.</b> Was jede Maschine schneidet, wie weit sie ist und wann sie fertig wird.</td>
+    <td><img src="docs/gorsel/atolye-pano-de.png" alt="Live-Tafel der Werkstatt"><br><b>Werkstatttafel.</b> Was geschnitten wird, ob die Maschine wirklich läuft und wann sie fertig wird.</td>
     <td><img src="docs/gorsel/atolye-telefon-de.png" alt="Bedienerbildschirm auf dem Telefon"><br><b>Bedienerbildschirm auf dem Telefon.</b> Nächster Auftrag, Gründe für Stillstand und Tafel, ohne App.</td>
   </tr>
   <tr>

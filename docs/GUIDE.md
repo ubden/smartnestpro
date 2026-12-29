@@ -94,6 +94,31 @@ The **report** shows cutting and stopped time, actual ÷ estimated, scrap and th
 
 **Which machine should cut it?** **Compare machines** in the cost window shows the time and cost of the same job on each machine, side by side.
 
+## Reading the machine's status
+
+> **The app only reads; it does not start or stop a machine or change its settings.** The MTConnect route was tried with the open-source agent. The other routes were written from the source code and documentation of the devices and have not been tried on real ones yet.
+
+1. Open your machine on the **Machines** page. Under **Read status** choose where to read from, enter the address and press **Test**; what was read appears at once.
+2. The board, phones and the TV show whether the machine is running, waiting, idle or in fault.
+3. If you like, turn on **Record cutting by itself**. When the name of the program running on the machine is exactly the file you sent, the app records the start, the stops and the finish.
+
+| Read from | What it needs | What it tells |
+|---|---|---|
+| MTConnect agent | Address and port, from the machine builder or your service partner | State, program, line, finish |
+| FluidNC | Telnet and the web port turned on | State, program, percentage, finish |
+| Duet (RepRapFirmware 3) | Address of its web page, and the password if there is one | State, program, percentage, finish |
+| MASSO | MASSO Link running on this computer | State, program, percentage, finish |
+| LinuxCNC | `linuxcncrsh` running | State, program, line; you confirm the finish |
+| Shelly power meter | A meter on the machine's supply | Running or idle, electricity; it cannot know which sheet |
+
+- **When is "Cut" recorded by itself?** Only if the program name matches exactly, the file ran to its end and there is no remnant to keep. Otherwise the board asks "Is this sheet finished?".
+- **If the connection drops** the board says "unknown". It does not say "stopped" and does not finish the cut. If the start or end of a cut was not seen, its time is not used as a measurement.
+- **The status of grblHAL and other GRBL boards is not read.** On grblHAL merely connecting for this (Telnet, WebSocket) ends a running job. Sending files uses a different route. Boards connected by USB are not read either.
+- **For a machine whose status cannot be read** (CypCut / HypCut lasers, many plasma tables, grblHAL) use a Shelly power meter. Have an electrician fit it. For "Power that counts as running" enter a value between what the machine draws when idle and when cutting.
+- **Take care with LinuxCNC:** the `linuxcncrsh` port also lets anyone who connects control the machine. Change its passwords and let the firewall accept only this computer.
+- **Electricity.** If a Shelly measures the machine's supply, the electricity of every cut is recorded. After at least three measured cuts the **Report** suggests correcting the power in the cost settings.
+- Status is read only while the app is open.
+
 ## ERP connection
 
 > **Trial first.** A new connection writes nothing to the ERP; **Results sent** shows what it would write. Check that for the first few jobs, then turn on "Write results to the ERP".

@@ -42,6 +42,7 @@ LETS YOU EDIT BY HAND
 KEEPS TRACK OF THE SHOP
 • Orders, sheet stock, remnants and a part library with revisions
 • Mark a sheet as cut: stock goes down and the remnant returns to stock with its own number
+• Reads machine status and sends no commands: MTConnect, FluidNC, Duet, MASSO, LinuxCNC, Shelly power meters (not yet tried on real machines)
 • Orders come from your ERP and cutting results go back: file folder, local API, Odoo, ERPNext, Fulcrum
 
 PREPARES THE PAPERWORK

@@ -43,6 +43,7 @@ mod send;
 pub mod settings;
 pub mod shop;
 mod targets;
+mod watch;
 
 use messages::{Code, Fail, fail};
 pub use snp_engine::race::Tools;
@@ -134,6 +135,8 @@ struct Inner {
     /// Çalışan ERP bağlantıları.
     #[cfg_attr(target_family = "wasm", allow(dead_code))]
     erp: erp::Live,
+    /// Makinelerden son okunanlar.
+    watch: watch::Live,
 }
 
 #[derive(Clone)]
@@ -202,6 +205,7 @@ impl App {
             sending: Mutex::default(),
             board: Default::default(),
             erp: Default::default(),
+            watch: Default::default(),
         }));
         if WEB {
             return Ok(app);
@@ -214,6 +218,7 @@ impl App {
                 app.dispatch().ok();
                 board::tick(&app).ok();
                 erp::tick(&app);
+                watch::tick(&app).ok();
                 drop(app);
                 std::thread::sleep(Duration::from_secs(3));
             }
@@ -593,6 +598,7 @@ impl App {
             _ if name.starts_with("floor.") => return floor::run(self, name, a),
             _ if name.starts_with("board.") => return board::run(self, name, a),
             _ if name.starts_with("erp.") => return erp::run(self, name, a),
+            _ if name.starts_with("watch.") => return watch::run(self, name, a),
             _ if name.starts_with("list.") => return lists::run(self, name, a),
             _ if ["layout.", "sheet."].iter().any(|p| name.starts_with(p)) => {
                 if let Some(out) = self.layout(name, a)? {

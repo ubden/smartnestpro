@@ -7,7 +7,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use snp_export::{Options, frame::Lang};
-use snp_link::{Link, Naming};
+use snp_link::{Link, Naming, watch::Source};
 
 use crate::{
     App, arg,
@@ -17,6 +17,7 @@ use crate::{
     project::Nest,
     sectors, send,
     settings::{Db, Parked, Process, Settings},
+    watch,
 };
 
 /// Tek makineli eski ayar 1 numaralı kayıt olur; değerleri `Settings` içinde kaldığından boş açılır.
@@ -57,6 +58,11 @@ pub struct Machine {
     pub dxf: Option<Options>,
     pub link: Link,
     pub naming: Naming,
+    /// Durumun okunduğu yer ve elektriği ölçen cihaz. İkisi de yalnız okunur.
+    pub watch: Source,
+    pub meter: Source,
+    /// Kesim, okunan durumdan kendiliğinden kaydedilsin mi?
+    pub follow: bool,
     /// `laser`, `plasma`… Seçili makinede bu ve aşağıdakiler `Settings` içindedir.
     pub kind: String,
     pub nest: Nest,
@@ -187,7 +193,7 @@ pub fn list(db: &Db) -> Result<Value> {
         .map(|m| {
             json!({
                 "id": m.id, "name": m.name, "note": m.note, "kind": m.kind, "output": m.output, "dxf": m.dxf.clone().unwrap_or_else(dxf),
-                "link": m.link, "naming": m.naming, "post": m.cam.post, "rules": m.cam.rules.is_some(),
+                "link": m.link, "naming": m.naming, "watch": m.watch, "meter": m.meter, "follow": m.follow, "post": m.cam.post, "rules": m.cam.rules.is_some(),
             })
         })
         .collect();
@@ -200,19 +206,24 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
     let mut wake = None;
     if name == "machine.set" {
         let mut new: Machine = arg(a, "machine")?;
-        let old = if new.id == 0 { Link::default() } else { load(lock(&app.0.db).sql(), new.id)?.link };
-        let forgets = send::secret(&old, &mut new.link, a);
-        wake = (new.id != 0 && old != new.link).then_some(send::Place { at: send::At::Machine, id: new.id });
-        link = Some((new.link, forgets));
+        let old = if new.id == 0 { Machine::default() } else { load(lock(&app.0.db).sql(), new.id)? };
+        watch::check(&new)?;
+        let forgets = [
+            send::secret(&old.link, &mut new.link, a),
+            watch::secret(&old.watch, &mut new.watch, a["watch_password"].as_str()),
+            watch::secret(&old.meter, &mut new.meter, a["meter_password"].as_str()),
+        ];
+        wake = (new.id != 0 && old.link != new.link).then_some(send::Place { at: send::At::Machine, id: new.id });
+        link = Some((new, forgets.contains(&true)));
     }
     let guard = lock(&app.0.db);
     let db = &*guard;
     let tx = db.sql().unchecked_transaction()?;
-    let mut secret = String::new();
+    let mut secrets = vec![];
     match name {
         "machine.list" => {}
         "machine.set" => {
-            let new: Machine = arg(a, "machine")?;
+            let new = link.as_ref().map(|l| l.0.clone()).unwrap_or_default();
             let mut m = if new.id == 0 {
                 // Aynı türde bekleyen değerler varsa onlarla başlar; onaylar ve denemeler makineye özeldir.
                 let mut s = sectors::start(db.get("settings"), &new.kind)?;
@@ -228,7 +239,7 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
             m.name = clean(new.name, 60);
             m.note = clean(new.note, 200);
             (m.output, m.dxf, m.naming) = (new.output, new.dxf, new.naming);
-            m.link = link.as_ref().map(|l| l.0.clone()).unwrap_or_default();
+            (m.link, m.watch, m.meter, m.follow) = (new.link, new.watch, new.meter, new.follow);
             ensure!(m.naming.max == 0 || (snp_link::SHORTEST..=200).contains(&m.naming.max), fail(Code::BadNumber, &[&m.naming.max]));
             save(db.sql(), &mut m)?;
         }
@@ -252,7 +263,7 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
             let used = send::waiting(db.sql(), send::Place { at: send::At::Machine, id })?;
             ensure!(used == 0, fail(Code::InUse, &[&m.name, &used]));
             floor::leave(db.sql(), id)?;
-            secret = m.link.secret;
+            secrets = vec![m.link.secret, m.watch.secret, m.meter.secret];
             db.sql().execute("DELETE FROM machine WHERE id = ?1", [id])?;
         }
         _ => return Err(anyhow!("bilinmeyen komut: {name}")),
@@ -264,7 +275,10 @@ pub fn run(app: &App, name: &str, a: &Value) -> Result<Value> {
     out["forgets"] = link.is_some_and(|l| l.1).into();
     tx.commit()?;
     drop(guard);
-    snp_link::vault::remove(&secret);
+    secrets.iter().for_each(|s| snp_link::vault::remove(s));
+    if matches!(name, "machine.set" | "machine.remove") {
+        watch::tick(app)?;
+    }
     if let Some(place) = wake {
         send::wake(app, place)?;
     }

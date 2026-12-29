@@ -33,10 +33,11 @@
 | **Makineye konuşur** | Kerf, giriş ve çıkış, sıra, mikro bağlantı, ortak kesim, benzetim. LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect ve genel ISO kodu. |
 | **İşi yerine ulaştırır** | Dosyayı ağ klasörüne (NAS), FTP / SFTP sunucusuna veya FluidNC, grblHAL, Duet, MASSO denetleyicisine koyar; ortağa programsız açılan tek ZIP verir, etiketi ağdaki Zebra uyumlu yazıcıya basar. Makineyi başlatmaz. |
 | **Atölyeyi gösterir** | Telefon, tablet ve duvar televizyonu yerel ağdan bağlanır, uygulama kurulmaz. Sıradaki iş, duruş nedeni, bozulan parça, rafa giren artık ve termini riske giren siparişi gösteren canlı pano. |
+| **Makineyi okur** | Makinenin çalıştığını, beklediğini veya arızada olduğunu kendisi görür: MTConnect, FluidNC, Duet, MASSO, LinuxCNC. Program adı gönderdiğin dosyayla birebir tutunca kesimi kaydeder. Arayüzü olmayan makinede Shelly akım ölçer yeter; ölçülen elektrik maliyete girer. Yalnız okur, makineye komut göndermez. |
 | **Makineleri kıyaslar** | Aynı işin her makinedeki süresi ve maliyeti yan yana. Gerçek ÷ tahmini süre, duruş ve bozulma raporu; ölçülen kesimlerden süre düzeltmesi önerir, sen onaylarsın. |
 | **ERP'ye bağlanır** | Sipariş, çizim ve plaka stoğu ERP'den gelir; kesilen, bozulan, kullanılan ve artan geri döner. Odoo 19, ERPNext ve Fulcrum hazır gelir; öbürleri için [dosya klasörü veya yerel API](docs/ALISVERIS.md) yeter. ERP'de adet değişirse uyarır, yerleşimini kendiliğinden değiştirmez. |
 
-> Son dört satır indirilebilen 1.0.1 sürümünde yok, sıradaki sürümle gelecek.
+> Son beş satır indirilebilen 1.0.1 sürümünde yok, sıradaki sürümle gelecek.
 
 Sen bir makine, ortak veya yazıcı ekleyip Gönder'e basmadıkça dosyaların bilgisayarından çıkmaz. Atölye ekranını açarsan işleri yalnız onayladığın cihazlar, yalnız yerel ağda görür. ERP bağlantısını da sen eklersin; yalnız yazdığın adresle konuşur. Hesap, abonelik ve reklam yoktur. Türkçe, İngilizce ve Almanca, milimetre ve inç.
 
@@ -50,7 +51,7 @@ Sen bir makine, ortak veya yazıcı ekleyip Gönder'e basmadıkça dosyaların b
     <td><img src="docs/gorsel/maliyet.png" alt="Maliyet ve teklif"><br><b>Maliyet.</b> Her tutarın hesabı açılır, tek tıkla teklife dönüşür.</td>
   </tr>
   <tr>
-    <td><img src="docs/gorsel/atolye-pano.png" alt="Canlı atölye panosu"><br><b>Atölye panosu.</b> Her makinede ne kesiliyor, yüzde kaçta, ne zaman biter.</td>
+    <td><img src="docs/gorsel/atolye-pano.png" alt="Canlı atölye panosu"><br><b>Atölye panosu.</b> Ne kesiliyor, makine gerçekten çalışıyor mu, ne zaman biter.</td>
     <td><img src="docs/gorsel/atolye-telefon.png" alt="Telefonda operatör ekranı"><br><b>Telefonda operatör ekranı.</b> Sıradaki iş, duruş nedeni ve pano; uygulama kurulmaz.</td>
   </tr>
   <tr>

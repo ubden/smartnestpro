@@ -88,7 +88,8 @@ fn runs(db: &rusqlite::Connection, lang: Lang) -> Result<Table> {
     let sql = "SELECT p.number, coalesce(json_extract(p.json, '$.project'), ''), coalesce(json_extract(m.json, '$.name'), ''), r.machine,
             strftime('%Y-%m-%d %H:%M', r.started, 'unixepoch', 'localtime'), strftime('%Y-%m-%d %H:%M', r.ended, 'unixepoch', 'localtime'),
             r.ended - r.started - (SELECT total(ended - started) FROM stop WHERE run = r.id), r.estimated, (SELECT total(ended - started) FROM stop WHERE run = r.id),
-            r.counted, (SELECT total(quantity) FROM program_part WHERE program = p.id), (SELECT total(quantity) FROM scrap WHERE program = p.id)
+            r.counted, (SELECT total(quantity) FROM program_part WHERE program = p.id), (SELECT total(quantity) FROM scrap WHERE program = p.id),
+            CASE WHEN r.metered > 0 THEN round(r.energy / 1000, 3) END
         FROM sheet_run r JOIN program p ON p.id = r.program LEFT JOIN machine m ON m.id = r.machine WHERE r.state = 'done' ORDER BY r.ended DESC";
     let minutes = |s: f64| some((s / 6.0).round() / 10.0);
     let rows = shop::rows(db, sql, [], |r| {
@@ -107,6 +108,7 @@ fn runs(db: &rusqlite::Connection, lang: Lang) -> Result<Table> {
             time(8)?,
             n(r.get::<_, f64>(10)?),
             some(r.get(11)?),
+            r.get::<_, Option<f64>>(12)?.into(),
         ])
     })?;
     let heads = [
@@ -120,6 +122,7 @@ fn runs(db: &rusqlite::Connection, lang: Lang) -> Result<Table> {
         ("Duruş (dk)", "Stopped (min)", "Stillstand (min)", Kind::Number(1), true),
         ("Parça", "Parts", "Teile", I, true),
         ("Bozuk", "Scrap", "Ausschuss", I, true),
+        ("Elektrik (kWh)", "Electricity (kWh)", "Strom (kWh)", Kind::Number(3), true),
     ];
     Ok(table(lang, ("Kesim kayıtları", "Cutting records", "Schnittaufzeichnungen"), &heads, rows))
 }

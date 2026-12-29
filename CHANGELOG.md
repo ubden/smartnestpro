@@ -2,7 +2,7 @@
 
 ## Yayımlanmadı / Unreleased
 
-Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider; atölye telefondan, tabletten ve duvar televizyonundan izlenir; sipariş ERP'den gelir, sonuç ERP'ye döner. / Send a nesting to the machine, a partner or a label printer without leaving the app, follow the shop floor on a phone, a tablet or a wall TV, take orders from your ERP and send the results back.
+Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider; atölye telefondan, tabletten ve duvar televizyonundan izlenir; makinenin durumu kendiliğinden okunur; sipariş ERP'den gelir, sonuç ERP'ye döner. / Send a nesting to the machine, a partner or a label printer without leaving the app, follow the shop floor on a phone, a tablet or a wall TV, read the state of your machines, take orders from your ERP and send the results back.
 
 **Türkçe**
 
@@ -27,6 +27,11 @@ Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider;
 - ERP'de değişen adet, termin ve çizim uyarı olarak görünür; yerleşim kendiliğinden değişmez. ERP'nin malzeme kodu bir kez eşlenir.
 - "Kesildi"yi geri almak ERP'deki kaydı da geri alır; ERP kaydı kesinleştirdiyse elle düzeltilecek yer yazılır.
 - Odoo ve ERPNext bağlantıları gerçek ama boş Odoo 19 ve ERPNext 16 kurulumlarıyla denendi. ERPNext'in iş kartları ve Fulcrum yalnız benzetimle sınandı; Fulcrum "denenmedi" etiketi taşır.
+- **Durumu oku:** pano makinenin çalıştığını, beklediğini, boşta veya arızada olduğunu kendisi görür. MTConnect, FluidNC, Duet, MASSO, LinuxCNC ve Shelly akım ölçer. Yalnız okur; makineye komut gitmez. Kapalı gelir.
+- **Kesimi kendiliğinden kaydet:** makinedeki program adı gönderilen dosyayla birebir tutunca başlangıç, duruş ve bitiş yazılır. Emin olunamayan yerde ve ayrılacak artık varsa sorulur. Bağlantı kopunca durum "bilinmiyor" olur.
+- Shelly ile ölçülen elektrik kesim kaydına ve rapora girer; maliyet ayarındaki güç için düzeltme önerilir.
+- grblHAL'ın durumu okunmaz: bunun için bağlanmak bile süren kesimi bitirir. O kartlar için akım ölçer kullan.
+- Durum okuma MTConnect'in açık kaynak aracısıyla denendi; öbür yollar sahte cihazlarla sınandı, gerçek makinede henüz denenmedi.
 
 **English**
 
@@ -51,6 +56,11 @@ Yerleşim makineye, ortağa ve etiket yazıcısına programdan çıkmadan gider;
 - Quantities, due dates and drawings changed in the ERP show up as warnings; the nesting never changes by itself. Each material code of the ERP is mapped once.
 - Undoing "Cut" also undoes the record in the ERP; if the ERP has made it final, you are told what to correct by hand.
 - The Odoo and ERPNext connections were tried with real, empty installations of Odoo 19 and ERPNext 16. Job cards in ERPNext and Fulcrum were only tested against a simulation; Fulcrum carries the label "untried".
+- **Read status:** the board sees by itself whether a machine is running, waiting, idle or in fault. MTConnect, FluidNC, Duet, MASSO, LinuxCNC and a Shelly power meter. It only reads; no command goes to the machine. Off by default.
+- **Record cutting by itself:** when the program name on the machine is exactly the file that was sent, the start, stops and finish are recorded. Where it cannot be sure, or a remnant has to be kept, it asks. If the connection drops, the state becomes "unknown".
+- Electricity measured with a Shelly is stored with each cut and in the report, and a correction for the power in the cost settings is suggested.
+- The status of grblHAL is not read: merely connecting for it ends a running job. Use a power meter for those boards.
+- Status reading was tried with the open-source MTConnect agent; the other routes were tested against simulated devices, not yet on real machines.
 
 ## 1.0.1
 

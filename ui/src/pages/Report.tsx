@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { call, failure } from "../api";
 import { clock } from "../dialogs/Cost";
-import { arrange, floorName, getFloor, type ScrapReason, type Shift, type StopReason, useFloor } from "../floor";
+import { arrange, floorName, getFloor, kwh, type ScrapReason, type Shift, type StopReason, useFloor } from "../floor";
 import { len, num, percent, t, type Text, unitName } from "../i18n";
 import { loadLinks } from "../links";
 import { get, notify, set } from "../store";
@@ -13,6 +13,8 @@ interface Data {
   machines: { id: number; name: string | null; kind: string | null; runs: number; counted: number; work: number; stopped: number; stop: StopReason | null; ratio: number | null; parts: number; scrap: number; oee: { available: number; pace: number; good: number; total: number } | null }[];
   stops: { reason: StopReason; count: number; seconds: number }[]; scraps: { reason: ScrapReason; quantity: number }[];
   learn: { machine: number; name: string; kind: string; material: string; thickness: number; runs: number; now: number; factor: number }[]; shift: boolean;
+  /** Makineden okunan süreler (sn) ve elektrik (Wh). */ signals: { id: number; name: string | null; kind: string | null; running: number; paused: number; idle: number; fault: number; energy: number | null }[];
+  power: { machine: number; name: string; kind: string; runs: number; now: number; power: number }[];
 }
 
 const SHIFT: Shift = { start: 480, end: 1080, rest: 60, days: [true, true, true, true, true, false, false] };
@@ -29,6 +31,16 @@ export function Report() {
       set({ boot: { ...get().boot!, settings: (await call<Boot>("boot")).settings } });
       void loadLinks();
       notify({ message: t("learned", num(l.factor, 2)), good: true });
+    } catch (e) {
+      notify(failure(e));
+    }
+  };
+  const correct = async (p: Data["power"][number]) => {
+    try {
+      setData(await call<Data>("floor.power", { days: +days, machine: p.machine, power: p.power }));
+      set({ boot: { ...get().boot!, settings: (await call<Boot>("boot")).settings } });
+      void loadLinks();
+      notify({ message: t("pwDone", num(p.power, 1)), good: true });
     } catch (e) {
       notify(failure(e));
     }
@@ -54,6 +66,28 @@ export function Report() {
           {!data.shift && <p className="note">{t("oeeNeeds")}</p>}
           {!!data.stops.length && <><h2>{t("rpStops")}</h2><ul className="bars">{data.stops.map((s) => <li key={s.reason}><span>{t(`sr_${s.reason}`)}</span><i style={{ width: `${(100 * s.seconds) / Math.max(most, 1)}%` }} /><span className="n">{clock(s.seconds)}<small>{s.count} ×</small></span></li>)}</ul></>}
           {!!data.scraps.length && <><h2>{t("rpScraps")}</h2><ul className="bars">{data.scraps.map((s) => <li key={s.reason}><span>{t(`sc_${s.reason}`)}</span><i style={{ width: `${(100 * s.quantity) / data.scraps[0]!.quantity}%` }} /><span className="n">{s.quantity} {t("copies")}</span></li>)}</ul></>}
+        </>
+      )}
+      {!!data?.signals.length && (
+        <>
+          <h2>{t("sgTitle")}</h2>
+          <p className="note">{t("sgText")}</p>
+          <div className="wide-table"><table className="grid">
+            <thead><tr><th>{t("tabMachines1")}</th><th className="n">{t("sgRun")}</th><th className="n">{t("sgPause")}</th><th className="n">{t("sgIdle")}</th><th className="n">{t("sgFault")}</th><th className="n">{t("sgEnergy")}</th></tr></thead>
+            <tbody>{data.signals.map((m) => <tr key={m.id}><td>{name(m)}</td>{([m.running, m.paused, m.idle, m.fault] as const).map((s, i) => <td key={i} className="n">{s ? clock(s) : ""}</td>)}<td className="n">{m.energy === null ? "—" : kwh(m.energy)}</td></tr>)}</tbody>
+          </table></div>
+        </>
+      )}
+      {!!data?.power.length && (
+        <>
+          <h2>{t("pwTitle")}</h2>
+          <p className="note">{t("pwText")}</p>
+          <ul className="learn">{data.power.map((p) => (
+            <li key={p.machine}>
+              <div><b>{floorName({ id: p.machine, name: p.name, kind: p.kind })}</b><small>{t("learnRow", p.runs)}</small></div>
+              <span>{t("pwNow")}<b>{num(p.now, 1)} kW</b></span><span>{t("learnNew")}<b>{num(p.power, 1)} kW</b></span><button className="main" onClick={() => void correct(p)}>{t("learnApply")}</button>
+            </li>
+          ))}</ul>
         </>
       )}
       {!!data?.learn.length && (

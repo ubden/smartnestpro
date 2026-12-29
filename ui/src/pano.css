@@ -22,6 +22,19 @@
 .cut-time { display: grid; gap: 6px; }
 .cut-time p { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cut-time p b { color: var(--ink); font-size: 15px; }
+/* Makineden okunan satır: nokta rengi durumu, yazı da aynısını söyler. */
+.signal { display: grid; gap: 5px; font-size: 13px; }
+.signal p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.signal p b { color: var(--ink); font-weight: 600; }
+.signal i { flex: none; width: .7em; height: .7em; border-radius: 50%; background: var(--muted); }
+.signal.unknown i { border: 2px solid var(--muted); background: none; }
+.signal.running i { background: var(--good); }
+.signal.paused i { background: var(--warn); }
+.signal.fault i { background: var(--cut); }
+.signal .nc-name { min-width: 0; overflow-wrap: anywhere; }
+.signal .why { display: block; overflow-wrap: anywhere; }
+.ask-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 9px 11px; border: 1px solid var(--warn); border-radius: 7px; background: color-mix(in srgb, var(--warn) 9%, transparent); }
+.ask-line p { flex: 1 1 190px; color: var(--ink); }
 .run-bar { height: 10px; border-radius: 5px; overflow: hidden; background: color-mix(in srgb, var(--ink) 10%, transparent); }
 .run-bar i { display: block; height: 100%; background: var(--good); }
 .cut-time.halt .run-bar i { background: var(--warn); }
@@ -138,6 +151,7 @@ dialog.compare-machines { width: 760px; }
 .wall .cut-time p { font-size: .9em; }
 .wall .cut-time p b { font-size: 1.7em; }
 .wall .run-bar { height: .8em; }
+.wall .signal { font-size: .9em; }
 .wall-job { font-size: 1.1em; }
 .wall footer { margin: 0; color: var(--muted); }
 .wall .risks { font-size: .95em; }

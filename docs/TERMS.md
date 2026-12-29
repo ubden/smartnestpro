@@ -33,6 +33,7 @@ The program creates toolpaths and G-code. Cutting machines can cause injury, fir
 - Check sizes, units, the zero point and the safe height at the machine yourself.
 - The program only sends files to a machine; it never starts the cut. The operator checks that the file on the machine is the right job and the right revision.
 - "Started", "Stopped" and "Finished" on the shop floor screen are only records; they do not start or stop a machine and do not replace an emergency stop.
+- The status read from a machine is for information only and may be late or wrong. "Idle" on the board does not mean that it is safe to approach the machine. Have a power meter fitted by a qualified electrician.
 - The machine's safety rules and the operator's judgement always come before the program.
 
 ## Warranty and liability
@@ -45,6 +46,7 @@ The program is provided as is, without any warranty, to the extent permitted by 
 - The program goes online only with your permission: it asks GitHub whether there is a new version and, if you want, downloads it from there. The request contains no files or company details; as with any web request, GitHub sees your IP address. You can turn this off at any time.
 - If you add a machine, a partner or a printer, the program passes the files you send to the address you typed and nowhere else. A package for a partner contains no prices; customer names go in only if you turn them on. Passwords are kept in the password vault of your computer. How the other side uses the files you send is their responsibility.
 - If you turn on the shop floor screen, the program serves a small page on your local network. Only devices you approve can see it, the connection is encrypted, and nothing goes to the internet. Cutting, stop and scrap records are kept per machine; who made an entry is not stored. You decide how long records are kept. The program keeps the name and last connection time of each device until you remove it.
+- If you turn on status reading for a machine, the program reads its state, the name of the running program, its progress and, if measured, its electricity from the address you typed. These are kept on your computer, per machine, for as long as you decide; who works at the machine is not read.
 - If you set up an ERP connection, the program talks only to the address you typed, with the key you gave it. It reads orders, customer names, drawings and sheet stock; if you turn on writing, it sends good and scrapped quantities, material used, remnants, times and the nesting report. The key is kept in the password vault of your computer. Checking a record written to the ERP before you approve it, and following the terms of your ERP provider, is your responsibility. ERP names are trademarks of their owners; Ubden is not affiliated with or endorsed by them.
 - In the browser demo your files do not leave the page either; all work is done inside the browser. The server that hosts the page only sees your visit.
 

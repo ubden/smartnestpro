@@ -2,6 +2,7 @@
 //! sessizce ezilmez, yarıda kopan gönderim makinede gerçek adla yarım dosya bırakmaz.
 mod ftp;
 mod http;
+mod izle;
 mod klasor;
 mod masso;
 mod sftp;
@@ -121,6 +122,11 @@ fn source_has_no_machine_commands() {
         for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
             for word in ["/command", "gcode?", "rr_gcode", "/machine/code", "cyclestart", "feedhold", "/restart", "/load", "/drop"] {
                 assert!(!line.contains(word), "{}: {line}", path.display());
+            }
+            // Durum okuyanlarda ayar değiştiren, röle açan, GRBL'i sürdüren, durduran veya sıfırlayan söz de yoktur.
+            let watching = path.components().any(|c| c.as_os_str() == "watch");
+            for word in ["Switch.", "/relay", "/light", "\"set ", "set {", "b\"~", "b\"!", "\\x18", "\\x8", "\\x9", "$", "POST", "PUT"] {
+                assert!(!watching || !line.contains(word), "{}: {line}", path.display());
             }
         }
     }

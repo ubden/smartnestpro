@@ -42,6 +42,7 @@ ELLE DÜZELTİRSİN
 ATÖLYENİ İZLER
 • Sipariş, plaka stoğu, artık ve revizyonlu parça kütüphanesi
 • "Kesildi" deyince stok düşer, artık parça kendi numarasıyla stoğa döner
+• Makinenin durumunu okur, komut göndermez: MTConnect, FluidNC, Duet, MASSO, LinuxCNC, Shelly akım ölçer (gerçek makinede henüz denenmedi)
 • Sipariş ERP'den gelir, kesim sonucu ERP'ye döner: dosya klasörü, yerel API, Odoo, ERPNext, Fulcrum
 
 BELGELERİNİ HAZIRLAR

@@ -79,6 +79,11 @@ pub fn machines(link: &Link) -> Result<Vec<Machine>> {
     Ok(list.iter().map(|m| Machine { id: text(&m["id"]), name: text(&m["name"]), online: m["connection"] != "offline" }).collect())
 }
 
+/// Makinenin canlı durumu; MASSO Link'in verdiği gibi.
+pub(crate) fn status(link: &Link) -> Result<Value> {
+    ask(&open(link)?, "GET", &format!("/machines/{}/status", machine(link)?), b"")
+}
+
 pub(crate) fn test(link: &Link) -> Result<()> {
     let known = machines(link)?.iter().any(|m| m.id == link.machine.trim());
     if known { Ok(()) } else { Err(Error::new(Fault::Missing, link.machine.trim())) }

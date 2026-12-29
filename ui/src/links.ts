@@ -10,7 +10,10 @@ export type LinkKind = "folder" | "ftp" | "ftps" | "ftps_implicit" | "sftp" | "f
 /** Dosyanın gideceği yol. Parola burada yoktur; `secret` yalnız kasadaki adıdır. */
 export interface Link { kind: LinkKind; host: string; port: number; user: string; path: string; secret: string; key: string; pin: string; machine: string; flash: boolean }
 export interface Naming { pattern: string; max: number; case: "keep" | "upper" | "lower"; plain: boolean; extension: string }
-export interface Machine { id: number; name: string; note: string; kind: string; output: "dxf" | "nc"; dxf: DxfOptions; link: Link; naming: Naming; post: string; rules: boolean }
+export type Reader = "none" | "mtconnect" | "fluidnc" | "duet" | "masso" | "linuxcnc" | "shelly";
+/** Durumun okunduğu yer. Parola burada yoktur; `secret` yalnız kasadaki adıdır. */
+export interface Source { kind: Reader; host: string; port: number; web: number; user: string; secret: string; device: string; path: string; watts: number }
+export interface Machine { id: number; name: string; note: string; kind: string; output: "dxf" | "nc"; dxf: DxfOptions; link: Link; naming: Naming; watch: Source; meter: Source; follow: boolean; post: string; rules: boolean }
 export interface Contents { dxf: boolean; pdf: boolean; parts: boolean; drawings: boolean; labels: boolean; nc: boolean; customers: boolean }
 export interface Target { id: number; name: string; use: "partner" | "printer"; link: Link; mail: string; contents: Contents; lock: string; sign: boolean }
 export interface Delivery {
@@ -24,9 +27,11 @@ interface Log { deliveries: Delivery[]; waiting: number; failed: number }
 export type Tab = "machines" | "targets" | "log";
 
 export const LINK: Link = { kind: "folder", host: "", port: 0, user: "", path: "", secret: "", key: "", pin: "", machine: "", flash: false };
+export const SOURCE: Source = { kind: "none", host: "", port: 0, web: 0, user: "", secret: "", device: "", path: "", watts: 0 };
 export const NAMING: Naming = { pattern: "{no}", max: 0, case: "keep", plain: true, extension: "" };
 export const CONTENTS: Contents = { dxf: true, pdf: true, parts: false, drawings: false, labels: false, nc: false, customers: false };
 export const PORTS: Record<LinkKind, number> = { folder: 0, ftp: 21, ftps: 21, ftps_implicit: 990, sftp: 22, fluidnc: 80, grblhal: 80, duet: 80, masso: 0, raw: 9100 };
+export const READ_PORTS: Record<Reader, number> = { none: 0, mtconnect: 5000, fluidnc: 23, duet: 80, masso: 0, linuxcnc: 5007, shelly: 80 };
 
 export interface Links { active: number; machines: Machine[]; targets: Target[]; deliveries: Delivery[]; waiting: number; failed: number; ready: boolean; tab: Tab; /** Sayfada açık kayıt. */ open: number | null }
 let links: Links = { active: 0, machines: [], targets: [], deliveries: [], waiting: 0, failed: 0, ready: false, tab: "machines", open: null };

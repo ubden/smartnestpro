@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { call, chooseFolder, chooseText, failure } from "../api";
 import { routed } from "../cam";
 import { DxfRows } from "../dialogs/Export";
-import { date, num, type Text, t } from "../i18n";
-import { changeMachine, changeTarget, CONTENTS, type Contents, type Delivery, KINDS, type Link, LINK, linked, type LinkKind, loadLinks, type Machine, machineName, type Naming, NAMING, openLinks, PORTS, putLinks, sending, type Tab, type Target, useLinks } from "../links";
+import { watts } from "../floor";
+import { date, num, percent, type Text, t } from "../i18n";
+import { changeMachine, changeTarget, CONTENTS, type Contents, type Delivery, KINDS, type Link, LINK, linked, type LinkKind, loadLinks, type Machine, machineName, type Naming, NAMING, openLinks, PORTS, putLinks, READ_PORTS, type Reader, sending, SOURCE, type Source, type Tab, type Target, useLinks } from "../links";
 import { notify, set } from "../store";
 import { Check, Choice, Close, Icon, NumberField } from "../ui";
 
-const NEW_MACHINE: Omit<Machine, "dxf"> = { id: 0, name: "", note: "", kind: "laser", output: "dxf", link: LINK, naming: NAMING, post: "", rules: false };
+const NEW_MACHINE: Omit<Machine, "dxf"> = { id: 0, name: "", note: "", kind: "laser", output: "dxf", link: LINK, naming: NAMING, watch: SOURCE, meter: SOURCE, follow: false, post: "", rules: false };
 const DXF: Machine["dxf"] = { original_layers: false, sheet_outline: false, polyline: null, r12: false, layers: { cut: "CUT", mark: "MARK", bend: "BEND", ignore: "IGNORE", sheet: "SHEET", defect: "DEFECT" } };
 const NEW_TARGET: Target = { id: 0, name: "", use: "partner", link: LINK, mail: "", contents: CONTENTS, lock: "", sign: false };
 
@@ -45,7 +46,7 @@ export function MachinesPage() {
                   <tbody>
                     {tab === "machines" ? machines.map((m) => row(m.id, `m${m.id}`, <>
                       <td className="long"><button className="link" onClick={() => show(m.id)}>{machineName(m)}</button> {m.id === active && <span className="state done">{t("activeMachine")}</span>}{m.note && <small className="under">{m.note}</small>}</td>
-                      <td>{t(`m_${m.kind}` as Text)}</td><td className="minor">{t(m.output === "nc" ? "sendsNc" : "sendsDxf")}</td><td className="long"><Where link={m.link} /></td><td className="minor">{when(last("machine", m.id))}</td>
+                      <td>{t(`m_${m.kind}` as Text)}</td><td className="minor">{t(m.output === "nc" ? "sendsNc" : "sendsDxf")}</td><td className="long"><Where link={m.link} />{m.watch.kind !== "none" && <small className="under">{t("watchTitle")}: {t(`wk_${m.watch.kind}`)}</small>}</td><td className="minor">{when(last("machine", m.id))}</td>
                     </>)) : targets.map((x) => row(x.id, `t${x.id}`, <>
                       <td className="long"><button className="link" onClick={() => show(x.id)}>{x.name}</button></td>
                       <td>{t(x.use === "printer" ? "labelPrinter" : "partner")}</td><td className="minor long">{x.use === "printer" ? "ZPL" : contentsOf(x.contents)}</td><td className="long">{linked(x.link) || !x.mail ? <Where link={x.link} /> : x.mail}</td><td className="minor">{when(last("target", x.id))}</td>
@@ -161,6 +162,72 @@ function LinkForm({ value: l, onChange, password, setPassword, kinds, name }: { 
   );
 }
 
+const READERS: Reader[] = ["none", "mtconnect", "fluidnc", "duet", "masso", "linuxcnc", "shelly"];
+interface Seen { ok: boolean; message?: string; reading?: { state: "unknown" | "idle" | "running" | "paused" | "fault"; program: string; percent: number | null; watts: number | null }; devices?: { id: string; name: string }[] }
+
+/** Makinenin durumunun okunduğu yer. `meter`: yalnız elektriği ölçen Shelly. */
+function SourceForm({ value: s, onChange, password, setPassword, machine, meter }: { value: Source; onChange: (s: Source) => void; password: Secret; setPassword: (v: Secret) => void; machine: Machine; meter?: boolean }) {
+  const [result, setResult] = useState<Seen | "busy" | null>(null);
+  const [devices, setDevices] = useState<{ id: string; name: string }[]>([]);
+  const turn = useRef(0);
+  const put = (p: Partial<Source>) => {
+    turn.current++;
+    setResult(null);
+    if ("host" in p || "kind" in p) setDevices([]);
+    onChange({ ...s, ...p });
+  };
+  const test = async () => {
+    const mine = ++turn.current;
+    setResult("busy");
+    const r = await call<Seen>("watch.test", { source: s, machine: machine.id, meter: !!meter, name: machineName(machine), ...(password !== undefined && { password }) }).catch((e): Seen => ({ ok: false, message: failure(e).message }));
+    if (mine !== turn.current) return;
+    setDevices(r.devices ?? []);
+    if (r.ok && s.kind === "masso" && !s.device && r.devices?.length === 1) onChange({ ...s, device: r.devices[0]!.id });
+    setResult(r);
+  };
+  const masso = s.kind === "masso", shelly = s.kind === "shelly", choose = masso || shelly || s.kind === "mtconnect";
+  const seen = result && result !== "busy" ? result : null, open = !!seen?.ok && !s.device && devices.length > 1 && !shelly;
+  const text = ({ reading: r }: Seen) => [shelly && !s.watts ? "" : t(`sg_${r!.state}`), r!.program, r!.percent !== null ? percent(r!.percent / 100) : "", r!.watts !== null ? watts(r!.watts) : ""].filter(Boolean).join(" · ");
+  return (
+    <>
+      {!meter && <label className="full">{t("watchKind")}<select value={s.kind} onChange={(e) => {
+        const kind = e.target.value as Reader;
+        // Dosya gönderilen kartın adresi yeniden yazdırılmaz.
+        put({ ...SOURCE, kind, host: kind === machine.link.kind ? machine.link.host : "", secret: s.secret });
+      }}>{READERS.map((k) => <option key={k} value={k}>{t(`wk_${k}`)}</option>)}</select></label>}
+      {s.kind !== "none" && (
+        <>
+          <p className="note full">{t(`wh_${s.kind}`)}</p>
+          {!masso && (
+            <div className="host full">
+              <label>{t("lkHost")}<input className="text" spellCheck={false} value={s.host} placeholder={t("lkHostHint")} title={t("lkHostHint")} onChange={(e) => put({ host: e.target.value })} /></label>
+              <label>{t("lkPort")}<NumberField integer empty min={1} max={65535} value={s.port || null} placeholder={String(READ_PORTS[s.kind])} label={t("lkPort")} onChange={(v) => put({ port: v ?? 0 })} /></label>
+            </div>
+          )}
+          {s.kind === "fluidnc" && <label>{t("watchWeb")}<NumberField integer empty min={1} max={65535} value={s.web || null} placeholder="80" label={t("watchWeb")} onChange={(v) => put({ web: v ?? 0 })} /></label>}
+          {(shelly || s.kind === "duet" || s.kind === "linuxcnc") && <Password value={password} onChange={(v) => (setPassword(v), setResult(null))} kept={!!s.secret} label="lkPassword" />}
+          {masso && <label className="full">{t("watchFolder")}<input className="text" spellCheck={false} value={s.path} placeholder={t("watchFolderHint")} onChange={(e) => put({ path: e.target.value })} /></label>}
+          {choose && (devices.length > 1 || s.device ? (
+            <label>{t(shelly ? "watchChannel" : "watchDevice")}
+              <select value={s.device} onChange={(e) => put({ device: e.target.value })}>
+                {(!s.device || !masso) && <option value="">{t(devices.length > 1 && !shelly ? "watchPick" : "watchOnly")}</option>}
+                {s.device && !devices.some((d) => d.id === s.device) && <option value={s.device}>{s.device}</option>}
+                {devices.map((d) => <option key={d.id} value={d.id}>{d.name || d.id}</option>)}
+              </select>
+            </label>
+          ) : null)}
+          {shelly && !meter && <><label>{t("watchWatts")}<NumberField empty min={0} max={1e7} value={s.watts || null} placeholder={t("watchWattsHint")} label={t("watchWatts")} onChange={(v) => put({ watts: v ?? 0 })} /></label><p className="note full">{t("watchWattsText")}</p></>}
+          <p className="note full">{t(s.kind === "mtconnect" ? "watchAgent" : "watchUntried")}</p>
+          <div className="full tested">
+            <button type="button" disabled={result === "busy" || (!masso && !s.host.trim())} onClick={() => void test()}>{t(result === "busy" ? "watchReading" : "watchRead")}</button>
+            {seen && (seen.ok ? open ? <p className="problem" role="status"><Icon name="warn" size={16} />{t("watchMany")}</p> : <p className="good" role="status"><Icon name="check" size={16} />{t("watchGood", text(seen))}</p> : <p className="problem" role="alert"><Icon name="warn" size={16} />{seen.message}</p>)}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
 function NamingForm({ value: n, onChange, extension }: { value: Naming; onChange: (n: Naming) => void; extension: string }) {
   const [example, setExample] = useState("");
   const put = (p: Partial<Naming>) => onChange({ ...n, ...p });
@@ -185,11 +252,12 @@ function NamingForm({ value: n, onChange, extension }: { value: Naming; onChange
 function MachineForm({ machine, close }: { machine: Machine; close: () => void }) {
   const { active } = useLinks();
   const [m, setM] = useState(machine);
-  const [password, setPassword] = useState<Secret>();
+  const [password, setPassword] = useState<Secret>(), [watch, setWatch] = useState<Secret>(), [meter, setMeter] = useState<Secret>();
   const put = (p: Partial<Machine>) => setM((m) => ({ ...m, ...p }));
-  const changed = !m.id || password !== undefined || JSON.stringify(m) !== JSON.stringify(machine), chosen = m.id === active;
+  const secrets = { ...(password !== undefined && { password }), ...(watch !== undefined && { watch_password: watch }), ...(meter !== undefined && { meter_password: meter }) };
+  const changed = !m.id || Object.keys(secrets).length > 0 || JSON.stringify(m) !== JSON.stringify(machine), chosen = m.id === active;
   const save = async () => {
-    const id = await changeMachine("machine.set", { machine: m, ...(password !== undefined && { password }) });
+    const id = await changeMachine("machine.set", { machine: m, ...secrets });
     if (id !== null) close();
   };
   return (
@@ -215,6 +283,17 @@ function MachineForm({ machine, close }: { machine: Machine; close: () => void }
         <div className="form"><LinkForm value={m.link} onChange={(link) => put({ link })} password={password} setPassword={setPassword} kinds={MACHINE_KINDS} name={machineName(m)} /></div>
         <h3>{t("nameTitle")}</h3>
         <div className="form"><NamingForm value={m.naming} onChange={(naming) => put({ naming })} extension={m.output === "dxf" ? "dxf" : "nc"} /></div>
+        <h3>{t("watchTitle")}</h3>
+        <p className="note">{t("watchText")}</p>
+        <div className="form"><SourceForm value={m.watch} onChange={(watch) => put({ watch })} password={watch} setPassword={setWatch} machine={m} /></div>
+        {m.watch.kind !== "none" && m.watch.kind !== "shelly" && <Check on={m.follow} label={t("follow")} hint={t("followText")} onChange={(follow) => put({ follow })} />}
+        {m.watch.kind !== "shelly" && (
+          <>
+            <h3>{t("meterTitle")}</h3>
+            <Check on={m.meter.kind === "shelly"} label={t("meterOn")} hint={t("meterText")} onChange={(on) => put({ meter: { ...m.meter, kind: on ? "shelly" : "none" } })} />
+            {m.meter.kind === "shelly" && <div className="form"><SourceForm meter value={m.meter} onChange={(meter) => put({ meter })} password={meter} setPassword={setMeter} machine={m} /></div>}
+          </>
+        )}
       </div>
       <footer>
         {!!m.id && !chosen && <button type="button" className="quiet" onClick={() => void changeMachine("machine.remove", { id: m.id }).then((ok) => ok !== null && close())}>{t("machineRemove")}</button>}

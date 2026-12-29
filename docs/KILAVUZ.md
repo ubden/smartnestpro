@@ -94,6 +94,31 @@ Hazır post'lar: LinuxCNC / QtPlasmaC, GRBL 1.1, Hypertherm EDGE Connect, genel 
 
 **Hangi makinede keseyim?** Maliyet penceresindeki **Makineleri kıyasla**, aynı işin her makinedeki süresini ve maliyetini yan yana gösterir.
 
+## Makinenin durumunu okuma
+
+> **Program yalnız okur; makineyi başlatmaz, durdurmaz, ayarını değiştirmez.** MTConnect yolu açık kaynak aracıyla denendi. Öbür yollar cihazların kaynak koduna ve belgesine göre yazıldı, gerçek cihazda henüz denenmedi.
+
+1. **Makineler** sayfasında makineni aç. **Durumu oku** bölümünde nereden okunacağını seç, adresi yaz ve **Dene**'ye bas; ne okunduğu hemen görünür.
+2. Pano, telefon ve televizyon makinenin çalıştığını, beklediğini, boşta veya arızada olduğunu gösterir.
+3. İstersen **Kesimi kendiliğinden kaydet**'i aç. Makinede çalışan programın adı gönderdiğin dosyayla birebir tutunca başlangıcı, duruşu ve bitişi program yazar.
+
+| Nereden | Ne gerekir | Ne okunur |
+|---|---|---|
+| MTConnect aracısı | Adres ve kapı; makine üreticisi veya servisi verir | Durum, program, satır, bitiş |
+| FluidNC | Telnet ve web kapısı açık | Durum, program, yüzde, bitiş |
+| Duet (RepRapFirmware 3) | Web sayfasının adresi, varsa parolası | Durum, program, yüzde, bitiş |
+| MASSO | MASSO Link bu bilgisayarda açık | Durum, program, yüzde, bitiş |
+| LinuxCNC | `linuxcncrsh` çalışıyor | Durum, program, satır; bittiğini sen onaylarsın |
+| Shelly akım ölçer | Makinenin beslemesine bağlı ölçer | Çalışıyor veya boşta, elektrik; hangi plaka olduğunu bilemez |
+
+- **"Kesildi" ne zaman kendiliğinden yazılır?** Program adı birebir tutar, dosya sonuna kadar gider ve ayrılacak artık yoksa. Öbür durumlarda pano "Bu plaka bitti mi?" diye sorar.
+- **Bağlantı kopunca** pano "bilinmiyor" der; "durdu" demez ve kesimi bitirmez. Başı veya sonu görülmeyen kesimin süresi ölçü sayılmaz.
+- **grblHAL ve başka GRBL kartlarının durumu okunmaz.** grblHAL'da bunun için bağlanmak (Telnet, WebSocket) bile süren kesimi bitirir. Dosya gönderme başka bir yol kullanır. USB ile bağlı kartlar da okunmaz.
+- **Durumu okunamayan makinede** (CypCut / HypCut lazer, birçok plazma, grblHAL) Shelly akım ölçer kullan. Ölçeri elektrikçi bağlasın. "Çalışıyor sayılacak güç" için boştaki ve kesimdeki gücün arasında bir değer yaz.
+- **LinuxCNC'de dikkat:** `linuxcncrsh` kapısı, bağlanan herkese makineyi yönetme izni de verir. Parolalarını değiştir ve güvenlik duvarında kapıyı yalnız bu bilgisayara aç.
+- **Elektrik.** Bir Shelly makinenin beslemesini ölçüyorsa her kesimin elektriği kaydedilir. En az üç kesim ölçülünce **Rapor**, maliyet ayarındaki gücü düzeltmeyi önerir.
+- Okuma yalnız program açıkken yapılır.
+
 ## ERP bağlantısı
 
 > **Önce deneme kipi.** Yeni bağlantı ERP'ye hiçbir şey yazmaz; ne yazacağını **Giden sonuçlar**'da gösterir. İlk birkaç işte oraya bak, doğruysa "Sonuçları ERP'ye yaz"ı aç.

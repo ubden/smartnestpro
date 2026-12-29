@@ -1,7 +1,9 @@
 //! Dosyayı atölyedeki yerine ulaştırır: ağ klasörü, FTP, SFTP, makine denetleyicisi, etiket yazıcısı.
 //! Atölye ekranını da yerel ağda sunar ([`serve`]).
 //!
-//! Değişmez kural: makineye yalnız dosya gönderilir ve geri okunur. Makineyi başlatan, durduran, eksen
+//! Makinenin durumunu da okur ([`watch`]).
+//!
+//! Değişmez kural: makineye yalnız dosya gönderilir, dosya ve durum okunur. Makineyi başlatan, durduran, eksen
 //! oynatan veya G-kodu satırı çalıştıran hiçbir istek bu kitaplıkta yoktur ve eklenmez.
 mod name;
 
@@ -31,6 +33,7 @@ mod tls;
 pub use tls::print;
 #[cfg(not(target_family = "wasm"))]
 pub mod vault;
+pub mod watch;
 
 pub use name::{Case, Naming, SHORTEST, Values, plain};
 pub use place::{Error, Fault, Found, Result, Sent};
@@ -110,12 +113,15 @@ impl Link {
 
     /// Adres yalnız bilgisayar adı veya IP'dir; yapıştırılan `http://…/` sadeleşir.
     pub fn host(&self) -> Result<&str> {
-        let h = self.host.trim();
-        let h = h.split_once("://").map_or(h, |x| x.1).trim_end_matches('/').trim_matches(['[', ']']);
-        let ok =
-            !h.is_empty() && h.chars().all(|c| c.is_alphanumeric() || "-._:%".contains(c)) && (!h.contains(':') || h.parse::<std::net::Ipv6Addr>().is_ok());
-        if ok { Ok(h) } else { Err(Error::new(Fault::Address, h)) }
+        address(&self.host)
     }
+}
+
+fn address(typed: &str) -> Result<&str> {
+    let h = typed.trim();
+    let h = h.split_once("://").map_or(h, |x| x.1).trim_end_matches('/').trim_matches(['[', ']']);
+    let ok = !h.is_empty() && h.chars().all(|c| c.is_alphanumeric() || "-._:%".contains(c)) && (!h.contains(':') || h.parse::<std::net::Ipv6Addr>().is_ok());
+    if ok { Ok(h) } else { Err(Error::new(Fault::Address, h)) }
 }
 
 #[cfg(not(target_family = "wasm"))]

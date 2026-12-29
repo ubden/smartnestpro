@@ -40,12 +40,18 @@ SNP_ODOO_URL=… SNP_ODOO_DB=… SNP_ODOO_KEY=… cargo test --profile hizli -p 
 SNP_ERPNEXT_URL=… SNP_ERPNEXT_USER=… SNP_ERPNEXT_SECRET=… cargo test --profile hizli -p snp-app --test erp real_erpnext
 ```
 
+MTConnect okumasını değiştirdiysen [açık kaynak aracıyla](https://github.com/mtconnect/cppagent/releases) da dene; yolu verilmezse bu test atlanır. / If you changed the MTConnect reader, also try it with the [open-source agent](https://github.com/mtconnect/cppagent/releases); without its path this test is skipped.
+
+```
+SNP_MTCONNECT=…/bin/agent cargo test --profile hizli -p snp-link --test mtconnect
+```
+
 Değişmez kurallar / Rules that always hold:
 
 - Özgün geometri korunur; motor yalnız döndürür ve taşır. / Original geometry is preserved.
 - Bağımsız denetimden geçmeyen yerleşim gösterilmez, dışa aktarılmaz. / A nesting that fails the independent check is never shown or exported.
 - Makine kodu geri okunup yolla karşılaştırılmadan yazılmaz. / Machine code is read back and compared with the toolpath before it is written.
-- `crates/` içinde Tauri tipi olmaz; dosya yalnız kullanıcının eklediği hedefe gider, telemetri eklenmez. ERP'ye deneme kipinde hiçbir şey yazılmaz, aynı kayıt iki kez açılmaz. Makineyi başlatan, durduran veya hareket ettiren istek eklenmez; atölye ekranı yalnız kayıt tutar, kaydı kimin girdiği saklanmaz. / No Tauri types in `crates/`; files go only to targets the user added; no telemetry; a trial writes nothing to an ERP and no record is created twice; no request that starts, stops or moves a machine.
+- `crates/` içinde Tauri tipi olmaz; dosya yalnız kullanıcının eklediği hedefe gider, telemetri eklenmez. ERP'ye deneme kipinde hiçbir şey yazılmaz, aynı kayıt iki kez açılmaz. Makineyi başlatan, durduran veya hareket ettiren istek eklenmez; atölye ekranı yalnız kayıt tutar, kaydı kimin girdiği saklanmaz. Durum okuyan bağdaştırıcı, dosyasının başında yazılı sorulardan başkasını sormaz. / No Tauri types in `crates/`; files go only to targets the user added; no telemetry; a trial writes nothing to an ERP and no record is created twice; no request that starts, stops or moves a machine; a status reader asks only the questions listed at the top of its file.
 - Yeni metin Türkçe, İngilizce ve Almanca birlikte eklenir (`ui/src/texts`, `crates/app/src/messages.rs`). / New texts are added in Turkish, English and German.
 
 ## Lisans / Licence

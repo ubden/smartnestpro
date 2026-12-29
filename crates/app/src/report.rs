@@ -99,7 +99,7 @@ pub fn of(db: &Db, days: i64, t: i64) -> Result<Value> {
     let spoiled = "SELECT s.reason, sum(s.quantity) FROM scrap s JOIN sheet_run r ON r.program = s.program WHERE r.state = 'done' AND r.ended >= ?1 GROUP BY s.reason ORDER BY 2 DESC";
     let spoiled = shop::rows(sql, spoiled, [from], |r| Ok(json!({ "reason": r.get::<_, String>(0)?, "quantity": r.get::<_, i64>(1)? })))?;
     Ok(json!({
-        "days": days, "shift": shift.is_some(), "machines": rows, "scraps": spoiled, "learn": advice(db, t)?,
+        "days": days, "shift": shift.is_some(), "machines": rows, "scraps": spoiled, "learn": advice(db, t)?, "signals": signals(db, from, t)?, "power": measured(db, t)?,
         "stops": reasons.into_iter().map(|(reason, (count, seconds))| json!({ "reason": reason, "count": count, "seconds": seconds })).collect::<Vec<_>>(),
     }))
 }
@@ -140,6 +140,54 @@ fn advice(db: &Db, t: i64) -> Result<Vec<Value>> {
     Ok(out)
 }
 
+/// Makinelerden okunan: hangi durumda ne kadar kaldı (sn), ne kadar elektrik harcandı (Wh).
+fn signals(db: &Db, from: i64, t: i64) -> Result<Vec<Value>> {
+    let list = "SELECT machine, state, sum(min(ended, ?2) - max(started, ?1)), total(energy) FROM machine_log WHERE ended >= ?1 GROUP BY machine, state";
+    let mut sums: BTreeMap<i64, (BTreeMap<String, i64>, f64)> = BTreeMap::new();
+    for (machine, state, seconds, energy) in
+        shop::rows(db.sql(), list, [from, t], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?, r.get::<_, f64>(3)?)))?
+    {
+        let own = sums.entry(machine).or_default();
+        own.0.insert(state, seconds);
+        own.1 += energy;
+    }
+    let names = machines::all(db)?;
+    Ok(sums
+        .into_iter()
+        .map(|(id, (states, energy))| {
+            let (m, of) = (names.iter().find(|m| m.id == id), |k: &str| states.get(k).copied().unwrap_or(0));
+            json!({
+                "id": id, "name": m.map(|m| &m.name), "kind": m.map(|m| &m.kind), "running": of("running"), "paused": of("paused"), "idle": of("idle"), "fault": of("fault"),
+                "energy": (energy > 0.0).then_some(energy),
+            })
+        })
+        .collect())
+}
+
+/// Ölçülen elektriğin kesim saatine düşeni (kW); maliyet ayarındaki güçten ayrılıyorsa önerilir.
+/// Duruşta harcanan da kesime yüklenir, çünkü maliyet yalnız kesim süresini sayar.
+fn measured(db: &Db, t: i64) -> Result<Vec<Value>> {
+    let mut sums: BTreeMap<i64, Vec<(f64, f64)>> = BTreeMap::new();
+    for r in floor::runs(db.sql(), "WHERE r.state = 'done' AND r.counted AND r.metered > 0 AND r.ended >= ?1 ORDER BY r.ended DESC", [t - 365 * DAY])? {
+        let (all, work) = ((r.ended.unwrap_or(t) - r.started) as f64, r.work(t) as f64);
+        let own = sums.entry(r.machine).or_default();
+        // Ölçer kesimin bir bölümünde kapalıysa kalan bölüm tahmin edilir; beşte dördünden azı ölçü değildir.
+        if work > 0.0 && r.metered >= 0.8 * all && own.len() < MOST {
+            own.push((r.energy * all / r.metered.min(all), work));
+        }
+    }
+    let mut out = vec![];
+    for (machine, list) in sums {
+        let Ok(m) = machines::get(db, machine) else { continue };
+        let (energy, work) = list.iter().fold((0.0, 0.0), |s, x| (s.0 + x.0, s.1 + x.1));
+        let power = (energy / work * 3.6 * 100.0).round() / 100.0;
+        if list.len() >= LEAST && power > 0.0 && (power - m.process.power).abs() >= 0.05 * power {
+            out.push(json!({ "machine": machine, "name": m.name, "kind": m.kind, "runs": list.len(), "now": m.process.power, "power": power }));
+        }
+    }
+    Ok(out)
+}
+
 /// Ölçülen ÷ hesaplanan. Ortancadan çok sapan ölçüm (unutulmuş "bitti" gibi) sayılmaz.
 fn factor(pairs: &[(f64, f64)]) -> Option<(f64, usize)> {
     let ratio = |p: &(f64, f64)| p.0 / p.1;
@@ -161,6 +209,17 @@ pub fn learn(db: &Db, machine: i64, material: &str, thickness: f64, factor: f64)
         return db.set("settings", &s);
     }
     machines::change(db, machine, |m| m.process.learn(material, thickness, factor))
+}
+
+/// Ölçülen gücü makinenin maliyet ayarına yazar.
+pub fn power(db: &Db, machine: i64, power: f64) -> Result<()> {
+    ensure!((0.0..=10_000.0).contains(&power), fail(Code::BadNumber, &[&power]));
+    if machine == machines::active(db) {
+        let mut s: Settings = db.get("settings");
+        s.process.power = power;
+        return db.set("settings", &s);
+    }
+    machines::change(db, machine, |m| m.process.power = power)
 }
 
 #[cfg(test)]

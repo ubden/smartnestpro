@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { call } from "../api";
 import { clock } from "../dialogs/Cost";
-import { arrange, type FloorMachine, floorName, hour, type Job, loadFloor, now, putFloor, record, type Run, SCRAPS, type ScrapReason, STOPS, type StopReason, useFloor, worked } from "../floor";
+import { arrange, type FloorMachine, floorName, hour, type Job, kwh, loadFloor, now, putFloor, record, type Run, SCRAPS, type ScrapReason, STOPS, type StopReason, useFloor, watts, worked } from "../floor";
 import { date, len, percent, size, t, type Text, unitName } from "../i18n";
 import { saveTable } from "../output";
 import { notify, set } from "../store";
@@ -60,8 +60,10 @@ export function progress(j: Job, r: Run) {
 export const sheetText = (j: Job) => [[j.material, j.grade].filter(Boolean).join(" "), j.thickness ? `${len(j.thickness)} ${unitName()}` : "", `${size([j.width, j.height])} ${unitName()}`.replace(/ /g, "\u00a0")].filter(Boolean).join(" · ");
 const pieces = (j: Job) => j.parts.reduce((n, p) => n + p.quantity, 0);
 
-function State({ run }: { run: Run | null }) {
-  if (!run) return <span className="state">{t("fs_idle")}</span>;
+/** Kaydı olmayan makinede durumu okuma söylüyorsa "boşta" denmez: kaydı açılmamış bir kesim sürüyor olabilir. */
+function State({ m }: { m: FloorMachine }) {
+  const run = m.now?.run;
+  if (!run) return m.signal && m.signal.state !== null ? null : <span className="state">{t("fs_idle")}</span>;
   return run.state === "running" ? <span className="state done">{t("fs_go")}</span> : <span className="state halt">{t("fs_halt")}</span>;
 }
 
@@ -75,9 +77,47 @@ export function Progress({ job, run }: { job: Job; run: Run }) {
         <span>{t("elapsed", clock(p.done))}</span>
         {p.left === null ? <span>{t("noDuration")}</span> : p.left > 0 ? <span>{t("remaining", clock(p.left))}</span> : <span className="warn">{t("overTime")}</span>}
         {run.end !== null && run.state === "running" && <span>{t("endsAt", hour(run.end))}</span>}
+        {run.energy !== null && <span>{t("sgEnergy")} {kwh(run.energy)}</span>}
       </p>
       {run.stop && <p className="warn">{[t(`sr_${run.stop.reason}`), clock(now() - run.stop.started), run.stop.note].filter(Boolean).join(" · ")}</p>}
-      {run.unsure && <p className="warn">{t("unsureRun")}</p>}
+      {run.unsure && !run.halted && <p className="warn">{t("unsureRun")}</p>}
+      {run.partial && <p>{t("partialRun")}</p>}
+    </div>
+  );
+}
+
+/** Makinenin kendisinden okunan; kesim kaydından ayrı durur. Okunamıyorsa "durdu" değil "bilinmiyor" yazar. */
+function SignalLine({ m, far }: { m: FloorMachine; far?: boolean }) {
+  const s = m.signal;
+  if (!s) return null;
+  const lost = s.state === "unknown", why = s.error ?? s.meter_error;
+  return (
+    <div className={`signal ${s.state ?? "unknown"}`}>
+      {(s.state !== null || s.watts !== null) && (
+        <p>
+          <i />{s.state !== null && <b>{t(`sg_${s.state}`)}</b>}
+          {lost ? s.at !== null && <span>{t("sgLast", hour(s.at))}</span> : s.since !== null && s.state !== null && <span>{clock(Math.max(0, now() - s.since))}</span>}
+          {s.program && <span className="nc-name">{s.program}</span>}
+          {s.percent !== null ? <span>{percent(Math.floor(s.percent) / 100)}</span> : s.line !== null && s.line > 0 && <span>{t("sgLine", s.line)}</span>}
+          {s.watts !== null && <span title={t("sgPower")}>{watts(s.watts)}</span>}
+        </p>
+      )}
+      {s.fault && <p className="warn">{s.fault}</p>}
+      {why && !far && <p className="why">{why}</p>}
+      <Prompt m={m} far={far} />
+    </div>
+  );
+}
+
+/** Makine ile kayıt uyuşmuyorsa sorulur; kendiliğinden bir şey değiştirilmez. */
+function Prompt({ m, far }: { m: FloorMachine; far?: boolean }) {
+  const p = m.signal?.prompt;
+  if (!p) return null;
+  const text = p.what === "done" ? t(p.finished ? "ask_ended" : "ask_halted", hour(p.at)) : p.what === "start" ? t("ask_start", p.number) : p.what === "other" ? t("ask_other", p.number ?? p.name) : p.what === "busy" ? (p.name ? t("ask_unknown", p.name) : t("ask_busy")) : t("ask_quiet");
+  return (
+    <div className="ask-line" role="status">
+      <p>{text}</p>
+      {p.what === "start" && !far && <button className="main" onClick={() => void record("start", { program: p.program, machine: m.id })}><Icon name="check" size={16} />{t("ask_record")}</button>}
     </div>
   );
 }
@@ -87,6 +127,7 @@ function RunButtons({ job, run, ask, more }: { job: Job; run: Run; ask: (a: Ask)
     <div className="run-does">
       <button className="main" onClick={() => ask({ what: "done", job, run })}><Icon name="check" size={16} />{t("doneCut")}</button>
       {run.state === "running" ? <button onClick={() => ask({ what: "stop", job, run })}><Icon name="pause" size={16} />{t("stopCut")}</button> : <button onClick={() => void record("resume", { program: job.program })}><Icon name="play" size={16} />{t("resumeCut")}</button>}
+      {(run.halted || run.stop?.reason === "signal") && <button className="quiet" onClick={() => ask({ what: "stop", job, run })}>{t("stopWhy")}</button>}
       {more && <button className="quiet" onClick={() => ask({ what: "drop", job, run })}>{t("dropCut")}</button>}
     </div>
   );
@@ -96,8 +137,8 @@ const start = (m: FloorMachine, j: Job) => void record("start", { program: j.pro
 
 function Board({ open, pick, ask }: { open: number | null; pick: (id: number) => void; ask: (a: Ask) => void }) {
   const floor = useFloor().floor!;
-  useTick(floor.machines.some((m) => m.now));
-  const busy = floor.machines.some((m) => m.now || m.queue.length || m.recent.length);
+  useTick(floor.machines.some((m) => m.now || m.signal));
+  const busy = floor.machines.some((m) => m.now || m.queue.length || m.recent.length || m.signal);
   if (!busy && !floor.risk.length) return <div className="none"><h2>{t("floorNone")}</h2><p>{t("floorNoneText")}</p></div>;
   return (
     <div className="board">
@@ -105,7 +146,8 @@ function Board({ open, pick, ask }: { open: number | null; pick: (id: number) =>
       <div className="stations">
         {floor.machines.map((m) => (
           <section key={m.id} className="station" aria-label={floorName(m)}>
-            <header><h2>{floorName(m)}</h2><State run={m.now?.run ?? null} /></header>
+            <header><h2>{floorName(m)}</h2><State m={m} /></header>
+            <SignalLine m={m} />
             {m.now && (
               <div className="now">
                 <button className="job-line" aria-expanded={open === m.now.program} onClick={() => pick(m.now!.program)}><Picture job={m.now} /><span><b>{m.now.number}</b><span>{m.now.project}</span><small>{sheetText(m.now)}</small></span></button>
@@ -113,7 +155,7 @@ function Board({ open, pick, ask }: { open: number | null; pick: (id: number) =>
                 <RunButtons job={m.now} run={m.now.run} ask={ask} />
               </div>
             )}
-            {!m.now && !!m.queue[0] && <button className="main begin" onClick={() => start(m, m.queue[0]!)}><Icon name="play" size={16} />{m.queue[0].number}: {t("startCut")}</button>}
+            {!m.now && !!m.queue[0] && m.signal?.prompt?.what !== "start" && <button className="main begin" onClick={() => start(m, m.queue[0]!)}><Icon name="play" size={16} />{m.queue[0].number}: {t("startCut")}</button>}
             {m.queue.length ? (
               <ol className="line">
                 {m.queue.map((j) => (
@@ -244,7 +286,7 @@ function DoneDialog({ job, run, close }: { job: Job; run: Run; close: () => void
   const [rests, setRests] = useState(job.rests.map(() => ({ on: true, location: "", shelf: "" })));
   const [work] = useState(() => worked(run));
   // Düğmeye geç basıldıysa süre çok kısa çıkar; işaretsiz gelir.
-  const [counted, setCounted] = useState(!run.unsure && !(job.seconds && work < 0.4 * job.seconds));
+  const [counted, setCounted] = useState(!run.unsure && !run.partial && !(job.seconds && work < 0.4 * job.seconds));
   const put = (i: number, x: Partial<(typeof rests)[number]>) => setRests(rests.map((r, k) => (k === i ? { ...r, ...x } : r)));
   const done = async () => {
     const r = await record("done", { program: job.program, counted, remnants: rests.flatMap((r, index) => (r.on ? [{ index, location: r.location, shelf: r.shelf }] : [])) });
@@ -272,7 +314,7 @@ function DoneDialog({ job, run, close }: { job: Job; run: Run; close: () => void
           ))}
         </ul>
       )}
-      <Check on={counted} onChange={setCounted} label={t("tookReally", clock(work), job.seconds ? clock(job.seconds) : "—")} hint={t("realTimeHint")} />
+      <Check on={counted} onChange={setCounted} label={t("tookReally", clock(work), job.seconds ? clock(job.seconds) : "—")} hint={t(run.partial ? "partialRun" : "realTimeHint")} />
       <footer><button onClick={close}>{t("cancel")}</button><button className="main" onClick={() => void done()}><Icon name="check" size={16} />{t("saveDone")}</button></footer>
     </Modal>
   );
@@ -302,7 +344,8 @@ function Wall({ close }: { close: () => void }) {
       <div className="wall-stations">
         {floor.machines.map((m) => (
           <section key={m.id} className={m.now ? (m.now.run.state === "running" ? "go" : "halt") : ""}>
-            <header><h2>{floorName(m)}</h2><State run={m.now?.run ?? null} /></header>
+            <header><h2>{floorName(m)}</h2><State m={m} /></header>
+            <SignalLine m={m} far />
             {m.now ? <><p className="wall-job"><b>{m.now.number}</b> {m.now.project}</p><p>{sheetText(m.now)}</p><Progress job={m.now} run={m.now.run} /></> : <p className="wall-job">{m.queue[0] ? t("nextJob", m.queue[0].number) : t("queueEmpty")}</p>}
             <footer>{[t("jobsWaiting", m.waiting), t("todayCut", m.today)].join(" · ")}</footer>
           </section>

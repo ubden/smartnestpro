@@ -89,6 +89,18 @@ ol { margin: 0; padding: 0; list-style: none; }
 .list button > * + * { margin-left: 10px; }
 .list b { display: block; }
 .note { padding: 12px 14px; border-radius: 10px; background: var(--warn-wash); color: var(--warn); }
+.note button { width: 100%; margin-top: 10px; }
+/* Makineden okunan satır: nokta rengi durumu, yazı da aynısını söyler. */
+.signal p { color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+.signal p.bad { color: var(--bad); }
+.signal b { margin-right: 10px; color: var(--ink); }
+.signal i { display: inline-block; width: .7em; height: .7em; margin-right: 8px; border-radius: 50%; background: var(--muted); }
+.signal.unknown i { border: 2px solid var(--muted); background: none; }
+.signal.running i { background: var(--good); }
+.signal.paused i { background: var(--warn); }
+.signal.fault i { background: var(--bad); }
+.signal .note { margin-top: 8px; }
+.signal .note p { color: var(--warn); font-size: inherit; }
 
 /* Pencereler telefonda alttan açılır, tablette ortada durur. */
 .veil { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 14, 17, .55); }
@@ -135,5 +147,6 @@ body.tv .board .number, body.tv .board .pct { font-size: 2.3em; }
 body.tv .bar { height: 1.3vw; border-radius: 1vw; }
 body.tv .chip { font-size: 1em; padding: .2em .8em; }
 body.tv small, body.tv .small { font-size: .85em; }
+body.tv .signal p { font-size: 1em; }
 @media (max-width: 420px) { .tabs button { padding: 4px 10px; } .top img { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .bar i { transition: width 1s linear; } }

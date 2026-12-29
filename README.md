@@ -33,10 +33,11 @@
 | **Talks to the machine** | Kerf, leads, order, micro-joints, common-line cutting, simulation. LinuxCNC / QtPlasmaC, GRBL, Hypertherm EDGE Connect and generic ISO code. |
 | **Delivers the job** | Puts files in a network folder (NAS), on an FTP / SFTP server or on a FluidNC, grblHAL, Duet or MASSO controller, gives partners one ZIP that opens without the app, and prints labels on a Zebra-compatible network printer. It never starts a machine. |
 | **Shows the shop floor** | Phones, tablets and a wall TV connect over the local network, with no app to install. Next job, reasons for stops, scrap, remnants put on a shelf, and a live board with the orders at risk. |
+| **Reads the machine** | Sees by itself whether a machine is running, waiting or in fault: MTConnect, FluidNC, Duet, MASSO, LinuxCNC. Records the cut when the program name is exactly the file you sent. For a machine without an interface a Shelly power meter is enough, and measured electricity goes into the cost. It only reads and sends the machine no commands. |
 | **Compares machines** | Time and cost of the same job on each machine, side by side. Reports on actual ÷ estimated time, stops and scrap; measured cuts suggest a time correction, and you approve it. |
 | **Connects to your ERP** | Orders, drawings and sheet stock come from the ERP; good, scrapped, used and left over go back. Odoo 19, ERPNext and Fulcrum are built in; for any other, [a file folder or the local API](docs/EXCHANGE.md) is enough. If a quantity changes in the ERP it warns you and never changes your nesting by itself. |
 
-> The last four rows are not in the 1.0.1 download yet; they arrive with the next release.
+> The last five rows are not in the 1.0.1 download yet; they arrive with the next release.
 
 Your files stay on your computer unless you add a machine, a partner or a printer and press Send. If you turn on the shop floor screen, only devices you approve see the jobs, and only on your local network. An ERP connection works only if you add it, and talks only to the address you type. No account, no subscription, no ads. English, Turkish and German, millimetres and inches.
 
@@ -50,7 +51,7 @@ Your files stay on your computer unless you add a machine, a partner or a printe
     <td><img src="docs/gorsel/maliyet-en.png" alt="Costs and quote"><br><b>Costs.</b> Every amount shows how it was calculated and becomes a quote with one click.</td>
   </tr>
   <tr>
-    <td><img src="docs/gorsel/atolye-pano-en.png" alt="Live shop floor board"><br><b>Shop floor board.</b> What each machine is cutting, how far it is and when it will finish.</td>
+    <td><img src="docs/gorsel/atolye-pano-en.png" alt="Live shop floor board"><br><b>Shop floor board.</b> What is being cut, whether the machine is really running and when it will finish.</td>
     <td><img src="docs/gorsel/atolye-telefon-en.png" alt="Operator screen on a phone"><br><b>Operator screen on a phone.</b> Next job, reasons for stops and the board, with no app to install.</td>
   </tr>
   <tr>
